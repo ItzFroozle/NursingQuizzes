@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nervous System Revision Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff; /* Light professional blue fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Blue Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Blue Gradient */
+            background: linear-gradient(334deg, #e0f2fe, #f0f9ff, #e0f2fe);
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with green for correctness */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Blue
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1e40af',   /* Blue-800 */
+                        'secondary': '#1e3a8a', /* Blue-900 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Brain Emoji -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Brain">🧠</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Nervous System Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to handle basic formatting and bolding for quiz text
+        function formatText(text) {
+            // Convert bold markdown (**) to HTML strong tags
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        // --- QUIZ DATA (176 questions across 5 sections) ---
+        const allQuizData = [
+            // --- Topic: CNS & Brain Anatomy (41 Questions) ---
+            { topic: "CNS & Brain Anatomy", question: "What are the two components of the Central Nervous System (CNS)?", options: ["Brain and Cranial Nerves", "Spinal Cord and Spinal Nerves", "Brain and Spinal Cord", "Cerebrum and Cerebellum"], answer: "Brain and Spinal Cord", sourcePage: "CNS Structure", summary: "The Central Nervous System (CNS) is composed of the **brain** and the **spinal cord**." },
+            { topic: "CNS & Brain Anatomy", question: "Despite being only 2% of body mass, how much blood from the heart does the 'greedy' brain use?", options: ["2%", "10%", "20%", "50%"], answer: "20%", sourcePage: "Brain Metabolism", summary: "The brain is highly metabolic. It uses **20%** of the blood pumped from the heart and requires a constant supply of glucose and oxygen." },
+            { topic: "CNS & Brain Anatomy", question: "Which part of the brain is the largest and is considered the 'seat of consciousness'?", options: ["Cerebellum", "Brain Stem", "Cerebrum", "Diencephalon"], answer: "Cerebrum", sourcePage: "Cerebrum", summary: "The **Cerebrum** is the largest part of the brain and the seat of consciousness, containing higher intellectual functions." },
+            { topic: "CNS & Brain Anatomy", question: "Which region fine-tunes body movements and maintains balance and posture?", options: ["Cerebellum", "Frontal Lobe", "Brain Stem", "Cerebrum"], answer: "Cerebellum", sourcePage: "Cerebellum", summary: "The **Cerebellum** is the second largest part and is responsible for fine-tuning motor movements and maintaining balance and posture." },
+            { topic: "CNS & Brain Anatomy", question: "Basic involuntary functions, like those managed by the brain stem, include all of the following EXCEPT:", options: ["Breathing", "Heartbeat", "Reasoning (judgement)", "Swallowing"], answer: "Reasoning (judgement)", sourcePage: "Brain Stem", summary: "The **Brain Stem** manages basic involuntary functions like consciousness, breathing, blood pressure, and swallowing. Reasoning is a function of the Frontal Lobe." },
+            { topic: "CNS & Brain Anatomy", question: "Which lobe of the Cerebrum is primarily responsible for vision and visual interpretation?", options: ["Frontal Lobe", "Parietal Lobe", "Temporal Lobe", "Occipital Lobe"], answer: "Occipital Lobe", sourcePage: "Lobes: Occipital", summary: "The **Occipital Lobe** is primarily responsible for vision and processing visual information." },
+            { topic: "CNS & Brain Anatomy", question: "Reasoning, judgment, memory, and speaking (Broca's area) are primarily controlled by which lobe?", options: ["Frontal Lobe", "Parietal Lobe", "Temporal Lobe", "Occipital Lobe"], answer: "Frontal Lobe", sourcePage: "Lobes: Frontal", summary: "The **Frontal Lobe** controls higher-level functions like movement, thinking, reasoning (judgement), and speaking." },
+            { topic: "CNS & Brain Anatomy", question: "How many pairs of spinal nerves branch off from the spinal cord?", options: ["12", "31", "50", "100"], answer: "31", sourcePage: "Spinal Cord", summary: "The spinal cord branches off into **31 pairs** of spinal nerves (plus part of one cranial nerve)." },
+            { topic: "CNS & Brain Anatomy", question: "Understanding language (Wernicke's area) and hearing are major functions of which lobe?", options: ["Frontal Lobe", "Parietal Lobe", "Temporal Lobe", "Occipital Lobe"], answer: "Temporal Lobe", sourcePage: "Lobes: Temporal", summary: "The **Temporal Lobe** is responsible for understanding language, as well as behaviour, memory, and hearing." },
+            { topic: "CNS & Brain Anatomy", question: "The thin, delicate middle layer of the meninges is the:", options: ["Pia Mater", "Dura Mater", "Arachnoid Mater", "Epidural Space"], answer: "Arachnoid Mater", sourcePage: "Meninges", summary: "The meninges layers are Dura Mater (outer), **Arachnoid Mater** (middle, delicate), and Pia Mater (inner, covering the brain surface)." },
+            { topic: "CNS & Brain Anatomy", question: "Cerebrospinal fluid (CSF) primarily functions to:", options: ["Produce white blood cells.", "Transport oxygen to neurons.", "Cushion and protect the brain.", "Filter waste from the blood.", ], answer: "Cushion and protect the brain.", sourcePage: "CSF Function", summary: "CSF acts as a protective fluid, cushioning the brain and spinal cord, and regulating pressure changes." },
+            { topic: "CNS & Brain Anatomy", question: "Where is CSF produced?", options: ["Dura Mater", "Arachnoid Villi", "Choroid Plexus", "Pia Mater"], answer: "Choroid Plexus", sourcePage: "CSF Production", summary: "CSF is produced by the **Choroid Plexus** located within the ventricles of the brain." },
+            { topic: "CNS & Brain Anatomy", question: "The **Blood-Brain Barrier (BBB)** is formed primarily by tight junctions between cells in the walls of the:", options: ["Large arteries", "Capillaries", "Veins", "Ventricles"], answer: "Capillaries", sourcePage: "BBB", summary: "The BBB is formed by **tight junctions** between the endothelial cells of brain capillaries, selectively controlling which substances can enter the brain." },
+            { topic: "CNS & Brain Anatomy", question: "Which structure of the brain connects the two hemispheres, allowing them to communicate?", options: ["Thalamus", "Hypothalamus", "Corpus Callosum", "Medulla Oblongata"], answer: "Corpus Callosum", sourcePage: "Brain Structure", summary: "The **Corpus Callosum** is a massive bundle of nerve fibers that facilitates communication between the left and right cerebral hemispheres." },
+            { topic: "CNS & Brain Anatomy", question: "The region of the brain that acts as a sensory 'relay station' for almost all incoming sensory information (except smell) is the:", options: ["Hypothalamus", "Thalamus", "Pons", "Amygdala"], answer: "Thalamus", sourcePage: "Diencephalon", summary: "The **Thalamus** is located in the diencephalon and serves as the main relay center for sensory and motor signals to the cerebral cortex." },
+            { topic: "CNS & Brain Anatomy", question: "Which area of the brain controls body temperature, hunger, thirst, and links the nervous system to the endocrine system?", options: ["Thalamus", "Hypothalamus", "Cerebellum", "Pons"], answer: "Hypothalamus", sourcePage: "Diencephalon", summary: "GThe **Hypothalamus** is vital for maintaining homeostasis, controlling temperature, hunger, thirst, and the release of pituitary hormones." },
+            { topic: "CNS & Brain Anatomy", question: "The spinal cord ends around which vertebral level in adults?", options: ["T1-T2", "L1-L2", "S1-S2", "C5-C6"], answer: "L1-L2", sourcePage: "Spinal Cord Termination", summary: "The adult spinal cord typically terminates between the **L1 and L2 vertebrae**, a point known as the conus medullaris." },
+            { topic: "CNS & Brain Anatomy", question: "White matter in the CNS is primarily composed of:", options: ["Neuron cell bodies", "Unmyelinated axons", "Myelinated axons", "Dendrites"], answer: "Myelinated axons", sourcePage: "White/Grey Matter", summary: "**White matter** is named for the whitish appearance of the **myelin sheath**, which covers bundles of axons." },
+            { topic: "CNS & Brain Anatomy", question: "Grey matter in the CNS is primarily composed of:", options: ["Myelinated axons", "Schwann cells", "Neuron cell bodies and dendrites", "Nodes of Ranvier"], answer: "Neuron cell bodies and dendrites", sourcePage: "White/Grey Matter", summary: "**Grey matter** contains the cell bodies, dendrites, axon terminals, and unmyelinated axons." },
+            { topic: "CNS & Brain Anatomy", question: "The outermost layer of the cerebrum, responsible for complex cognitive functions, is the:", options: ["Medulla", "Cerebral Cortex", "Corpus Striatum", "Basal Ganglia"], answer: "Cerebral Cortex", sourcePage: "Cerebral Cortex", summary: "The **Cerebral Cortex** is the highly folded outer layer of the cerebrum, responsible for language, memory, and consciousness." },
+            { topic: "CNS & Brain Anatomy", question: "The **Parietal Lobe** primarily processes which types of sensations?", options: ["Vision and hearing", "Motor coordination", "Touch, temperature, and pain", "Olfaction (smell)"], answer: "Touch, temperature, and pain", sourcePage: "Lobes: Parietal", summary: "The **Parietal Lobe** contains the primary somatosensory cortex, which processes sensations of touch, temperature, pressure, and pain." },
+            { topic: "CNS & Brain Anatomy", question: "Which region of the brainstem regulates respiration and heart rate, vital for survival?", options: ["Midbrain", "Pons", "Cerebellum", "Medulla Oblongata"], answer: "Medulla Oblongata", sourcePage: "Brain Stem", summary: "The **Medulla Oblongata** is the lowest part of the brainstem, controlling autonomic functions like breathing and heart rate." },
+            { topic: "CNS & Brain Anatomy", question: "What is the term for the grooves or indentations on the surface of the cerebrum?", options: ["Gyri", "Sulci", "Fissures", "Ventricles"], answer: "Sulci", sourcePage: "Cerebrum Surface", summary: "**Sulci** are the shallow grooves or depressions; Gyri are the raised folds." },
+            { topic: "CNS & Brain Anatomy", question: "What is the term for the raised folds or ridges on the surface of the cerebrum?", options: ["Gyri", "Sulci", "Fissures", "Ventricles"], answer: "Gyri", sourcePage: "Cerebrum Surface", summary: "**Gyri** are the raised ridges or convolutions on the surface of the cerebrum." },
+            { topic: "CNS & Brain Anatomy", question: "Which type of hemorrhage occurs **between the dura mater and the arachnoid mater**?", options: ["Epidural hemorrhage", "Subdural hemorrhage", "Intracerebral hemorrhage", "Subarachnoid hemorrhage"], answer: "Subdural hemorrhage", sourcePage: "Meningeal Spaces", summary: "A **Subdural hemorrhage** occurs in the space between the dura mater and the arachnoid mater, often caused by tearing bridging veins." },
+            { topic: "CNS & Brain Anatomy", question: "A patient's inability to recognize objects, people, or sounds despite having normal sensory function is termed:", options: ["Aphasia", "Apraxia", "Agnosia", "Ataxia"], answer: "Agnosia", sourcePage: "Clinical Terms", summary: "**Agnosia** is the inability to process sensory information and recognize objects, suggesting damage to the parietal or temporal lobes." },
+            { topic: "CNS & Brain Anatomy", question: "The specific area in the frontal lobe responsible for the production of speech (motor control of the tongue and mouth) is:", options: ["Wernicke's Area", "Broca's Area", "Primary Visual Cortex", "Somatosensory Cortex"], answer: "Broca's Area", sourcePage: "Lobes: Frontal", summary: "**Broca's Area** controls the motor aspects of speech production; damage results in expressive aphasia." },
+            { topic: "CNS & Brain Anatomy", question: "A patient who can speak clearly but cannot understand written or spoken language likely has damage to:", options: ["Broca's Area", "Primary Motor Cortex", "Wernicke's Area", "Cerebellum"], answer: "Wernicke's Area", sourcePage: "Lobes: Temporal", summary: "**Wernicke's Area** in the temporal lobe is critical for language comprehension; damage results in receptive aphasia." },
+            { topic: "CNS & Brain Anatomy", question: "The spinal nerves carry information both to and from the CNS, making them primarily **Mixed** nerves.", options: ["True", "False"], answer: "True", sourcePage: "Spinal Nerves", summary: "Spinal nerves are **mixed** because they contain both sensory (afferent) and motor (efferent) fibers." },
+            { topic: "CNS & Brain Anatomy", question: "A **Fissure** is defined as a groove that is generally deeper than a sulcus, separating large regions of the brain.", options: ["True", "False"], answer: "True", sourcePage: "Cerebrum Surface", summary: "Fissures are deep indentations, such as the longitudinal fissure that separates the two cerebral hemispheres." },
+            { topic: "CNS & Brain Anatomy", question: "The bundle of spinal nerves extending past the end of the spinal cord (L1/L2) is called the:", options: ["Filum terminale", "Conus medullaris", "Cauda Equina", "Foramen magnum"], answer: "Cauda Equina", sourcePage: "Spinal Cord", summary: "The **Cauda Equina** (horse's tail) is the bundle of spinal nerves that descends from the conus medullaris." },
+            { topic: "CNS & Brain Anatomy", question: "The **dorsal horn** (posterior horn) of the spinal cord gray matter contains:", options: ["Motor neuron cell bodies", "Autonomic control centers", "Sensory neuron cell bodies and interneurons", "Myelinated axons"], answer: "Sensory neuron cell bodies and interneurons", sourcePage: "Spinal Cord Cross-Section", summary: "The **dorsal (posterior) horn** receives sensory input; the ventral (anterior) horn contains motor neurons." },
+            { topic: "CNS & Brain Anatomy", question: "Which region of the brain is the main interface between the nervous and endocrine systems via its control of the pituitary gland?", options: ["Pons", "Thalamus", "Hypothalamus", "Midbrain"], answer: "Hypothalamus", sourcePage: "Diencephalon", summary: "The **Hypothalamus** controls the pituitary gland, making it the critical link between the nervous and endocrine systems." },
+            { topic: "CNS & Brain Anatomy", question: "What fluid-filled spaces lie deep within the brain and contain cerebrospinal fluid (CSF)?", options: ["Meningeal spaces", "Ventricles", "Dural sinuses", "Subarachnoid space"], answer: "Ventricles", sourcePage: "Brain Structure", summary: "The brain contains four main **Ventricles** (two lateral, third, and fourth) that are continuous with the central canal of the spinal cord." },
+            { topic: "CNS & Brain Anatomy", question: "A stroke affecting the **Primary Motor Cortex** (precentral gyrus) in the right hemisphere would result in paralysis on which side of the body?", options: ["Right side", "Left side", "Both sides", "Only the face"], answer: "Left side", sourcePage: "Cerebral Cortex", summary: "Motor control is **contralateral**; the right hemisphere controls the left side of the body." },
+            { topic: "CNS & Brain Anatomy", question: "The process of reabsorbing old CSF back into the bloodstream occurs via which structure?", options: ["Choroid Plexus", "Arachnoid Villi", "Dural Sinus", "Ependymal Cells"], answer: "Arachnoid Villi", sourcePage: "CSF Circulation", summary: "**Arachnoid Villi** (or granulations) project into the dural sinuses and allow the CSF to be filtered and reabsorbed into the venous blood." },
+            { topic: "CNS & Brain Anatomy", question: "Difficulty with motor speech articulation, despite having intact comprehension, is known as:", options: ["Receptive Aphasia", "Dysarthria", "Agnosia", "Apraxia"], answer: "Dysarthria", sourcePage: "Clinical Terms", summary: "**Dysarthria** is difficulty articulating words due to muscle weakness or incoordination, often from brainstem or cerebellar damage." },
+            { topic: "CNS & Brain Anatomy", question: "Which major brain structure sits superior to the spinal cord and inferior to the cerebrum, acting as a crucial conduction pathway?", options: ["Thalamus", "Cerebellum", "Basal Ganglia", "Brain Stem"], answer: "Brain Stem", sourcePage: "Brain Regions", summary: "The **Brain Stem** (Midbrain, Pons, Medulla) connects the brain to the spinal cord and acts as a relay station and control center for vital functions." },
+            { topic: "CNS & Brain Anatomy", question: "The tough, outermost layer of the meninges, offering the most protection to the brain, is the:", options: ["Pia Mater", "Arachnoid Mater", "Dura Mater", "Subdural Space"], answer: "Dura Mater", sourcePage: "Meninges", summary: "The **Dura Mater** is the thick, tough, outer membrane of the meninges." },
+            { topic: "CNS & Brain Anatomy", question: "Which structure is primarily concerned with processing emotions, survival instincts, and memory formation (part of the limbic system)?", options: ["Cerebellum", "Hypothalamus", "Amygdala", "Pons"], answer: "Amygdala", sourcePage: "Limbic System", summary: "The **Amygdala** is a key structure in the limbic system involved in processing fear, pleasure, and emotional memories." },
+            { topic: "CNS & Brain Anatomy", question: "The specialized cells lining the ventricles that help move CSF are called:", options: ["Astrocytes", "Microglia", "Ependymal Cells", "Oligodendrocytes"], answer: "Ependymal Cells", sourcePage: "Glial Cells", summary: "**Ependymal cells** line the fluid-filled ventricles and produce/circulate CSF with their cilia." },
+
+
+            // --- Topic: PNS & Autonomic System (39 Questions) ---
+            { topic: "PNS & Autonomic System", question: "What are the two main divisions of the nervous system?", options: ["Brain and Spinal Cord", "Somatic and Autonomic", "Central and Peripheral", "Sympathetic and Parasympathetic"], answer: "Central and Peripheral", sourcePage: "Nervous System", summary: "The nervous system is first divided into the **Central Nervous System (CNS)** and the **Peripheral Nervous System (PNS)**." },
+            { topic: "PNS & Autonomic System", question: "The Peripheral Nervous System (PNS) is divided into which two sub-systems?", options: ["Central and Peripheral", "Brain and Spinal Cord", "Somatic and Autonomic", "Sympathetic and Parasympathetic"], answer: "Somatic and Autonomic", sourcePage: "PNS Divisions", summary: "The PNS breaks down into the **Somatic Nervous System** (voluntary control) and the **Autonomic Nervous System** (involuntary control)." },
+            { topic: "PNS & Autonomic System", question: "Which system is known as the **voluntary** nervous system and controls skeletal muscles?", options: ["Somatic Nervous System", "Autonomic Nervous System", "Sympathetic System", "Parasympathetic System"], answer: "Somatic Nervous System", sourcePage: "Somatic System", summary: "The **Somatic Nervous System** is the 'voluntary' system, controlling conscious actions like moving skeletal muscles." },
+            { topic: "PNS & Autonomic System", question: "Which system is known as the **involuntary** nervous system and regulates bodily functions like smooth muscle and glands?", options: ["Somatic Nervous System", "Autonomic Nervous System", "Central Nervous System", "Skeletal System"], answer: "Autonomic Nervous System", sourcePage: "Autonomic System", summary: "The **Autonomic Nervous System** is the 'involuntary' system, monitoring and correcting the inner state, controlling smooth muscles and glands." },
+            { topic: "PNS & Autonomic System", question: "The Autonomic Nervous System is further divided into the Sympathetic and...?", options: ["Somatic System", "Cranial System", "Parasympathetic System", "Central System"], answer: "Parasympathetic System", sourcePage: "ANS Divisions", summary: "The Autonomic Nervous System is composed of the **Sympathetic** and **Parasympathetic** nervous systems, which act as antagonists (opposites)." },
+            { topic: "PNS & Autonomic System", question: "Which system is responsible for the 'fight, flight or freeze' stress response?", options: ["Sympathetic Nervous System", "Parasympathetic Nervous System", "Somatic Nervous System", "Central Nervous System"], answer: "Sympathetic Nervous System", sourcePage: "Sympathetic", summary: "The **Sympathetic system** primes the body for action and survival situations, known as the 'fight, flight or freeze' response." },
+            { topic: "PNS & Autonomic System", question: "Which system is responsible for the 'rest and digest' response and maintains homeostasis?", options: ["Sympathetic Nervous System", "Parasympathetic Nervous System", "Somatic Nervous System", "Central Nervous System"], answer: "Parasympathetic Nervous System", sourcePage: "Parasympathetic", summary: "The **Parasympathetic system** restores the body to a calm state, often called the 'rest and digest' or 'feed and breed' response." },
+            { topic: "PNS & Autonomic System", question: "What is the effect of the **Parasympathetic** nervous system on the pupils?", options: ["Dilate pupils", "Constrict pupils", "No effect", "Make pupils blurry"], answer: "Constrict pupils", sourcePage: "ANS Effects", summary: "The **Parasympathetic** system (rest and digest) **constricts** the pupils to protect the retina from excessive light." },
+            { topic: "PNS & Autonomic System", question: "What is the effect of the **Sympathetic** nervous system on the heartbeat?", options: ["Slow heartbeat", "Increase heartbeat", "Stop heartbeat", "No effect"], answer: "Increase heartbeat", sourcePage: "ANS Effects", summary: "The **Sympathetic** system (fight or flight) **increases** the heartbeat to prime the body for action." },
+            { topic: "PNS & Autonomic System", question: "The primary neurotransmitter released by **all** preganglionic neurons in the ANS is:", options: ["Norepinephrine", "Dopamine", "Acetylcholine (ACh)", "Serotonin"], answer: "Acetylcholine (ACh)", sourcePage: "ANS Neurotransmitters", summary: "All preganglionic neurons (both sympathetic and parasympathetic) release **Acetylcholine (ACh)** at the ganglion." },
+            { topic: "PNS & Autonomic System", question: "The primary neurotransmitter released by **Sympathetic** postganglionic neurons targeting the heart and smooth muscle is:", options: ["GABA", "Acetylcholine (ACh)", "Norepinephrine", "Glutamate"], answer: "Norepinephrine", sourcePage: "ANS Neurotransmitters", summary: "Sympathetic postganglionic neurons typically release **Norepinephrine** (or epinephrine in the adrenal medulla), preparing the body for action." },
+            { topic: "PNS & Autonomic System", question: "Which term describes nerve signals traveling **TO** the CNS (sensory information)?", options: ["Efferent", "Afferent", "Motor", "Interneuron"], answer: "Afferent", sourcePage: "Signal Direction", summary: "**Afferent** neurons carry sensory information **A**way from the periphery **to** the CNS." },
+            { topic: "PNS & Autonomic System", question: "Which term describes nerve signals traveling **AWAY** from the CNS (motor commands)?", options: ["Afferent", "Efferent", "Sensory", "Association"], answer: "Efferent", sourcePage: "Signal Direction", summary: "**Efferent** neurons carry motor commands **E**xiting the CNS **away** to effectors like muscles and glands." },
+            { topic: "PNS & Autonomic System", question: "The structure in the PNS containing a cluster of neuron cell bodies is called a:", options: ["Nucleus", "Tract", "Ganglion", "Fascicle"], answer: "Ganglion", sourcePage: "PNS Terminology", summary: "A **Ganglion** is a collection of neuron cell bodies in the PNS; the equivalent structure in the CNS is a Nucleus." },
+            { topic: "PNS & Autonomic System", question: "What is the effect of the **Sympathetic** nervous system on the digestive system (peristalsis)?", options: ["Increases motility", "Decreases motility", "No effect", "Increases absorption"], answer: "Decreases motility", sourcePage: "ANS Effects", summary: "In a stress response, the Sympathetic system diverts blood away from the digestive tract, leading to **decreased motility and secretion**." },
+            { topic: "PNS & Autonomic System", question: "In the Parasympathetic system, the preganglionic neurons are generally **long** and the postganglionic neurons are **short**.", options: ["True", "False"], answer: "True", sourcePage: "ANS Anatomy", summary: "Parasympathetic preganglionic neurons travel nearly all the way to the target organ before synapsing with very short postganglionic neurons." },
+            { topic: "PNS & Autonomic System", question: "The **Vagus Nerve (Cranial Nerve X)** is a key component of which ANS division?", options: ["Somatic System", "Sympathetic System", "Parasympathetic System", "Enteric System"], answer: "Parasympathetic System", sourcePage: "Cranial Nerves (X)", summary: "The **Vagus nerve** provides extensive parasympathetic innervation to the heart, lungs, and most abdominal organs." },
+            { topic: "PNS & Autonomic System", question: "The somatic nervous system's output pathway uses how many neurons from the CNS to the skeletal muscle target?", options: ["One neuron", "Two neurons", "Three neurons", "Four neurons"], answer: "One neuron", sourcePage: "Somatic System", summary: "The somatic motor pathway uses a **single motor neuron** that extends directly from the CNS to the skeletal muscle." },
+            { topic: "PNS & Autonomic System", question: "The ANS uses a two-neuron chain to reach its target organ. These neurons are:", options: ["Sensory and Motor", "Afferent and Efferent", "Interneuron and Motor", "Preganglionic and Postganglionic"], answer: "Preganglionic and Postganglionic", sourcePage: "ANS Anatomy", summary: "The ANS pathway consists of a **preganglionic** neuron synapsing with a **postganglionic** neuron outside the CNS." },
+            { topic: "PNS & Autonomic System", question: "Which receptor type does Acetylcholine (ACh) bind to on skeletal muscle fibers to initiate contraction?", options: ["Adrenergic receptors", "Nicotinic receptors", "Muscarinic receptors", "Dopamine receptors"], answer: "Nicotinic receptors", sourcePage: "Neurotransmitter Receptors", summary: "**Nicotinic receptors** are found at the neuromuscular junction and respond to ACh released by somatic motor neurons." },
+            { topic: "PNS & Autonomic System", question: "Which receptor type does Norepinephrine bind to in the sympathetic system?", options: ["Cholinergic receptors", "Adrenergic receptors", "Serotonin receptors", "GABA receptors"], answer: "Adrenergic receptors", sourcePage: "Neurotransmitter Receptors", summary: "Norepinephrine and epinephrine bind to **Adrenergic receptors** (Alpha and Beta) on target organs." },
+            { topic: "PNS & Autonomic System", question: "The clinical use of **Beta-Blockers** targets which division of the ANS?", options: ["Somatic System", "Sympathetic System", "Parasympathetic System", "Enteric System"], answer: "Sympathetic System", summary: "Beta-Blockers interfere with the action of norepinephrine on the heart and blood vessels, thereby dampening the effects of the **Sympathetic** nervous system." },
+            { topic: "PNS & Autonomic System", question: "Which ANS division is considered to be a 'craniosacral' outflow?", options: ["Sympathetic", "Somatic", "Enteric", "Parasympathetic"], answer: "Parasympathetic", sourcePage: "ANS Anatomy", summary: "The **Parasympathetic** nervous system fibers originate in the brain (cranial nerves) and the sacral region of the spinal cord (S2-S4)." },
+            { topic: "PNS & Autonomic System", question: "Which ANS division is considered to be a 'thoracolumbar' outflow?", options: ["Sympathetic", "Somatic", "Enteric", "Parasympathetic"], answer: "Sympathetic", sourcePage: "ANS Anatomy", summary: "The **Sympathetic** nervous system fibers originate in the thoracic and lumbar regions of the spinal cord (T1-L2)." },
+            { topic: "PNS & Autonomic System", question: "When a nurse administers Atropine, which ANS receptor is being blocked to reduce salivation and other secretions?", options: ["Nicotinic", "Adrenergic", "Muscarinic", "Dopaminergic"], answer: "Muscarinic", sourcePage: "Clinical Pharmacology", summary: "Atropine is a Muscarinic receptor antagonist, blocking the effects of ACh on parasympathetic targets, leading to dry mouth and pupil dilation." },
+            { topic: "PNS & Autonomic System", question: "Receptors that sense blood pressure and are involved in the autonomic control of the heart are called:", options: ["Chemoreceptors", "Baroreceptors", "Mechanoreceptors", "Nociceptors"], answer: "Baroreceptors", sourcePage: "ANS Receptors", summary: "**Baroreceptors** detect changes in blood pressure, triggering reflex adjustments via the ANS to maintain homeostasis." },
+            { topic: "PNS & Autonomic System", question: "Motor nerves that control the voluntary movement of the eyes originate from the brain, making them:", options: ["Spinal Nerves", "Somatic Afferent Nerves", "Cranial Nerves", "Autonomic Efferent Nerves"], answer: "Cranial Nerves", sourcePage: "Nerve Types", summary: "The eye muscles are controlled by **Cranial Nerves** (III, IV, VI) which are part of the somatic PNS." },
+            { topic: "PNS & Autonomic System", question: "The Enteric Nervous System (ENS) is often called the 'second brain' because it is a network of neurons embedded in the walls of the:", options: ["Kidneys", "Lungs", "Heart", "Digestive Tract"], answer: "Digestive Tract", sourcePage: "ENS", summary: "The **Enteric Nervous System (ENS)** independently regulates the functions of the digestive tract." },
+            { topic: "PNS & Autonomic System", question: "The only cranial nerve that extends into the abdomen and chest cavity is the:", options: ["Olfactory (I)", "Optic (II)", "Trigeminal (V)", "Vagus (X)"], answer: "Vagus (X)", sourcePage: "Cranial Nerves (X)", summary: "The **Vagus nerve (CN X)** is unique as it controls and senses functions in the thoracic and abdominal viscera." },
+            { topic: "PNS & Autonomic System", question: "What is the primary effect of the **Parasympathetic** nervous system on the urinary bladder?", options: ["Inhibits contraction (retains urine)", "Stimulates contraction (urination)", "Increases blood flow", "Dilates arteries"], answer: "Stimulates contraction (urination)", sourcePage: "ANS Effects", summary: "During rest and digest, the Parasympathetic system **stimulates bladder contraction** and relaxes sphincters to promote voiding." },
+            { topic: "PNS & Autonomic System", question: "The function of the Autonomic Nervous System is primarily:", options: ["Conscious movement", "Maintaining homeostasis", "Processing visual data", "Complex reasoning"], answer: "Maintaining homeostasis", sourcePage: "ANS Function", summary: "The ANS regulates internal organs and involuntary functions to keep the body's internal environment stable (**homeostasis**)." },
+            { topic: "PNS & Autonomic System", question: "Pre-ganglionic neurons in the Sympathetic system are typically **short** and the post-ganglionic neurons are **long**.", options: ["True", "False"], answer: "True", sourcePage: "ANS Anatomy", summary: "Sympathetic preganglionic neurons synapse close to the spinal cord (in the chain ganglia), leading to long postganglionic fibers." },
+            { topic: "PNS & Autonomic System", question: "What does the term **Neuropathy** generally describe?", options: ["Inflammation of the brain", "Damage or disease affecting nerves outside the CNS", "A type of brain tumour", "Chronic back pain"], answer: "Damage or disease affecting nerves outside the CNS", sourcePage: "Clinical Pathology", summary: "**Neuropathy** refers to disease or damage of the peripheral nerves, common in conditions like diabetes." },
+            { topic: "PNS & Autonomic System", question: "When the Sympathetic nervous system is activated, what happens to bronchial smooth muscle in the lungs?", options: ["Constriction (narrowing)", "Dilation (widening)", "No change", "Increased mucus production"], answer: "Dilation (widening)", sourcePage: "ANS Effects", summary: "Sympathetic activation causes **bronchodilation** to maximize airflow for 'fight or flight'." },
+            { topic: "PNS & Autonomic System", question: "When the Parasympathetic nervous system is activated, what happens to bronchial smooth muscle in the lungs?", options: ["Constriction (narrowing)", "Dilation (widening)", "No change", "Increased heart rate"], answer: "Constriction (narrowing)", sourcePage: "ANS Effects", summary: "Parasympathetic activation causes mild **bronchoconstriction** as high airflow is not needed during 'rest and digest'." },
+            { topic: "PNS & Autonomic System", question: "Which type of sensory receptors detect muscle stretch and are vital for proprioception?", options: ["Free nerve endings", "Tactile discs", "Muscle spindles", "Lamellar corpuscles"], answer: "Muscle spindles", sourcePage: "Proprioception", summary: "**Muscle spindles** are specialized stretch receptors that provide the brain with information about muscle length, crucial for balance and movement." },
+            { topic: "PNS & Autonomic System", question: "A **Plexus** in the PNS is best described as a:", options: ["Single, straight nerve", "Branching network of intersecting nerves", "Collection of nerve cell bodies", "Protective membrane around a nerve"], answer: "Branching network of intersecting nerves", sourcePage: "Plexus", summary: "A **nerve plexus** is an interwoven network of ventral rami of spinal nerves (e.g., brachial plexus, lumbar plexus)." },
+            { topic: "PNS & Autonomic System", question: "What type of nerve fiber transmits impulses from the brain to the muscles and glands?", options: ["Afferent fiber", "Sensory fiber", "Efferent (Motor) fiber", "Interneuron fiber"], answer: "Efferent (Motor) fiber", sourcePage: "Fiber Types", summary: "**Efferent** fibers are motor nerves that carry commands away from the CNS to control effectors." },
+            { topic: "PNS & Autonomic System", question: "What is the primary site of sympathetic ganglia, where preganglionic neurons synapse?", options: ["Cerebellum", "Ventral horn", "Sympathetic chain (trunk)", "Adrenal medulla"], answer: "Sympathetic chain (trunk)", sourcePage: "ANS Anatomy", summary: "Most sympathetic preganglionic neurons synapse in the **sympathetic chain ganglia**, which runs alongside the vertebral column." },
+
+            // --- Topic: Neuron Anatomy & Function (35 Questions) ---
+            { topic: "Neuron Anatomy & Function", question: "How does the Nervous System send messages?", options: ["Hormones", "Electrical impulses", "Chemical messengers", "Blood flow"], answer: "Electrical impulses", sourcePage: "Control Systems", summary: "The nervous system uses **electrical impulses** (action potentials) to send rapid messages, while the endocrine system uses hormones." },
+            { topic: "Neuron Anatomy & Function", question: "Which part of a neuron **receives** signals from other neurons?", options: ["Axon", "Cell Body", "Dendrites", "Myelin Sheath"], answer: "Dendrites", sourcePage: "Motor Neuron Anatomy", summary: "**Dendrites** are the branches of a neuron's cell body that are responsible for receiving signals from other neurons." },
+            { topic: "Neuron Anatomy & Function", question: "Which part of a neuron is a long extension that **relays** nerve impulses away from the cell body?", options: ["Axon", "Cell Body", "Dendrites", "Synapse"], answer: "Axon", sourcePage: "Motor Neuron Anatomy", summary: "The **Axon** is the long extension that relays nerve impulses from the cell body to the axon terminal." },
+            { topic: "Neuron Anatomy & Function", question: "What is the function of the Myelin Sheath?", options: ["Receives signals", "Contains the nucleus", "Acts as insulation", "Releases neurotransmitters"], answer: "Acts as insulation", sourcePage: "Motor Neuron Anatomy", summary: "The **Myelin Sheath** is made of Schwann cells (PNS) or Oligodendrocytes (CNS) and acts as insulation, dramatically speeding up the impulse." },
+            { topic: "Neuron Anatomy & Function", question: "What is the name for the connection/junction between two neurons?", options: ["Node of Ranvier", "Axon Terminal", "Synapse", "Cell Body"], answer: "Synapse", sourcePage: "Motor Neuron Anatomy", summary: "A **Synapse** is the connection where signals are passed (usually via neurotransmitters) from one neuron to another." },
+            { topic: "Neuron Anatomy & Function", question: "What are the chemical signalling molecules released by an axon terminal at a synapse called?", options: ["Hormones", "Electrical impulses", "Neurotransmitters", "Receptors"], answer: "Neurotransmitters", sourcePage: "Motor Neuron Anatomy", summary: "Synaptic transmission involves the release of signalling molecules called **neurotransmitters** from the axon terminal to the next neuron." },
+            { topic: "Neuron Anatomy & Function", question: "What is the electrical potential difference across the membrane of a resting neuron?", options: ["Action potential", "Threshold potential", "Resting membrane potential", "Depolarization"], answer: "Resting membrane potential", sourcePage: "Neuron Physiology", summary: "The **Resting Membrane Potential** is typically about $-70\\text{mV}$, indicating a polarized state where the inside is negative relative to the outside." },
+            { topic: "Neuron Anatomy & Function", question: "Which ion **rushes INTO** the neuron cell during the **depolarization** phase of the action potential?", options: ["Potassium ($K^+$)", "Calcium ($Ca^{2+}$)", "Sodium ($Na^+$)", "Chloride ($Cl^-$)"], answer: "Sodium ($Na^+$)", sourcePage: "Action Potential", summary: "The opening of voltage-gated **Sodium channels** allows $Na^+$ to rush in, causing the inside of the cell to become positively charged (depolarization)." },
+            { topic: "Neuron Anatomy & Function", question: "The period after a nerve impulse when a second impulse is impossible or very difficult to initiate is called the:", options: ["Threshold period", "Synaptic delay", "Refractory period", "Accommodation period"], answer: "Refractory period", sourcePage: "Action Potential", summary: "The **Refractory Period** ensures that action potentials travel in only one direction and limits the firing frequency of the neuron." },
+            { topic: "Neuron Anatomy & Function", question: "Action potentials travel down myelinated axons much faster through a process called:", options: ["Electrotonic conduction", "Simple diffusion", "Saltatory conduction", "Chemical transmission"], answer: "Saltatory conduction", sourcePage: "Myelin Sheath", summary: "**Saltatory conduction** is the jumping of the action potential from one Node of Ranvier to the next, significantly increasing speed." },
+            { topic: "Neuron Anatomy & Function", question: "In the CNS, the myelin sheath is formed by which type of glial cell?", options: ["Schwann cells", "Astrocytes", "Microglia", "Oligodendrocytes"], answer: "Oligodendrocytes", sourcePage: "Glial Cells (CNS)", summary: "**Oligodendrocytes** form the myelin sheath around axons within the Central Nervous System (CNS)." },
+            { topic: "Neuron Anatomy & Function", question: "In the PNS, the myelin sheath is formed by which type of glial cell?", options: ["Schwann cells", "Astrocytes", "Ependymal cells", "Oligodendrocytes"], answer: "Schwann cells", sourcePage: "Glial Cells (PNS)", summary: "**Schwann cells** form the myelin sheath around axons within the Peripheral Nervous System (PNS)." },
+            { topic: "Neuron Anatomy & Function", question: "Which type of glial cell is known for performing phagocytosis (cellular cleanup) and immune defense in the CNS?", options: ["Astrocytes", "Oligodendrocytes", "Microglia", "Satellite cells"], answer: "Microglia", sourcePage: "Glial Cells", summary: "**Microglia** are the small, migratory immune cells of the CNS, acting as phagocytes to remove debris and pathogens." },
+            { topic: "Neuron Anatomy & Function", question: "Which of these is the primary **excitatory** neurotransmitter in the CNS, often linked to learning and memory?", options: ["GABA", "Acetylcholine", "Glutamate", "Serotonin"], answer: "Glutamate", sourcePage: "Neurotransmitters", summary: "**Glutamate** is the most common excitatory neurotransmitter, crucial for signal transmission and synaptic plasticity (learning)." },
+            { topic: "Neuron Anatomy & Function", question: "Which of these is the primary **inhibitory** neurotransmitter in the brain, responsible for calming nervous activity?", options: ["GABA", "Glutamate", "Dopamine", "Norepinephrine"], answer: "GABA", sourcePage: "Neurotransmitters", summary: "**GABA** (Gamma-aminobutyric acid) is the main inhibitory neurotransmitter; many anti-anxiety medications (benzodiazepines) enhance its effect." },
+            { topic: "Neuron Anatomy & Function", question: "What is the crucial event that occurs when the neuron's membrane potential reaches $-55\\text{mV}$ (the activation level)?", options: ["Hyperpolarization", "Resting Phase", "Threshold", "Repolarization"], answer: "Threshold", sourcePage: "Action Potential", summary: "When the membrane reaches the **Threshold** ($approx -55\\text{mV}$), voltage-gated $\\text{Na}^+$ channels rapidly open, initiating the action potential." },
+            { topic: "Neuron Anatomy & Function", question: "The influx of which ion into the axon terminal triggers the release of neurotransmitters into the synapse?", options: ["Sodium ($Na^+$)", "Potassium ($K^+$)", "Calcium ($Ca^{2+}$)", "Chloride ($Cl^-$)"], answer: "Calcium ($Ca^{2+}$)", sourcePage: "Synaptic Transmission", summary: "The arrival of the action potential opens voltage-gated **Calcium channels**, and the influx of $Ca^{2+}$ triggers exocytosis of synaptic vesicles." },
+            { topic: "Neuron Anatomy & Function", question: "The process of restoring the negative charge inside the neuron, primarily through the outflow of $K^+$ ions, is called:", options: ["Depolarization", "Hyperpolarization", "Repolarization", "Threshold"], answer: "Repolarization", sourcePage: "Action Potential", summary: "**Repolarization** is the phase where $\\text{K}^+$ channels open and $\\text{K}^+$ ions exit the cell, bringing the membrane potential back down to a negative value." },
+            { topic: "Neuron Anatomy & Function", question: "The $\\text{Na}^+/\\text{K}^+$ pump restores the ion concentrations after an action potential by pumping:", options: ["$3\\text{ Na}^+$ in and $2\\text{ K}^+$ out", "$2\\text{ Na}^+$ in and $3\\text{ K}^+$ out", "$3\\text{ Na}^+$ out and $2\\text{ K}^+$ in", "$2\\text{ Na}^+$ out and $3\\text{ K}^+$ in"], answer: "$3\\text{ Na}^+$ out and $2\\text{ K}^+$ in", sourcePage: "Neuron Pumps", summary: "The $\\text{Na}^+/\\text{K}^+$ pump actively transports **3 sodium ions OUT** of the cell and **2 potassium ions IN** to maintain the resting potential gradient." },
+            { topic: "Neuron Anatomy & Function", question: "What structures are the small gaps found in the myelin sheath along the axon?", options: ["Synapses", "Axon terminals", "Dendritic spines", "Nodes of Ranvier"], answer: "Nodes of Ranvier", sourcePage: "Myelin Sheath", summary: "The **Nodes of Ranvier** are unmyelinated gaps where the action potential is regenerated during saltatory conduction." },
+            { topic: "Neuron Anatomy & Function", question: "The principle that a neuron either fires a full action potential or does not fire at all is known as the:", options: ["Refractory period", "All-or-None principle", "Accommodation principle", "Spatial summation"], answer: "All-or-None principle", sourcePage: "Action Potential", summary: "The **All-or-None Principle** states that once the stimulus reaches the threshold, the action potential will always occur at maximal amplitude." },
+            { topic: "Neuron Anatomy & Function", question: "Which glial cells are large and star-shaped, helping to form the blood-brain barrier and regulate the chemical environment?", options: ["Microglia", "Astrocytes", "Ependymal cells", "Schwann cells"], answer: "Astrocytes", sourcePage: "Glial Cells", summary: "**Astrocytes** are the most numerous glial cells, providing structural and metabolic support to neurons and the BBB." },
+            { topic: "Neuron Anatomy & Function", question: "The neurotransmitter **Acetylcholine (ACh)** is crucial for what function in the somatic nervous system?", options: ["Inhibitory control", "Skeletal muscle contraction", "Pain modulation", "Sleep regulation"], answer: "Skeletal muscle contraction", sourcePage: "Neurotransmitters", summary: "ACh is the primary neurotransmitter at the neuromuscular junction, triggering skeletal muscle contraction." },
+            { topic: "Neuron Anatomy & Function", question: "The process where multiple presynaptic neurons fire simultaneously to reach a postsynaptic neuron's threshold is called:", options: ["Temporal Summation", "Spatial Summation", "Reflex Summation", "Action Potential"], answer: "Spatial Summation", sourcePage: "Synaptic Integration", summary: "**Spatial Summation** involves multiple impulses arriving from different locations (space) at the same time." },
+            { topic: "Neuron Anatomy & Function", question: "The process where a single presynaptic neuron fires rapidly in quick succession to reach a postsynaptic neuron's threshold is called:", options: ["Temporal Summation", "Spatial Summation", "Divergence", "Convergence"], answer: "Temporal Summation", sourcePage: "Synaptic Integration", summary: "**Temporal Summation** involves impulses arriving close together in time from a single source." },
+            { topic: "Neuron Anatomy & Function", question: "What distinguishes a **Chemical Synapse** from an **Electrical Synapse**?", options: ["Use of myelin", "Use of neurotransmitters", "Speed of transmission", "Location in the CNS"], answer: "Use of neurotransmitters", sourcePage: "Synapse Types", summary: "Chemical synapses use **neurotransmitters** and involve a short delay; electrical synapses use gap junctions for immediate ion flow." },
+            { topic: "Neuron Anatomy & Function", question: "The class of neurotransmitters that includes Dopamine, Norepinephrine, and Epinephrine are known as:", options: ["Amino Acids", "Peptides", "Catecholamines", "Gases"], answer: "Catecholamines", sourcePage: "Neurotransmitters", summary: "**Catecholamines** are a class of monoamines, derived from the amino acid tyrosine, which function as neurotransmitters (e.g., in the sympathetic system)." },
+            { topic: "Neuron Anatomy & Function", question: "Clinical depression is often linked to low levels of which neurotransmitter, crucial for mood, sleep, and appetite?", options: ["GABA", "Dopamine", "Acetylcholine", "Serotonin"], answer: "Serotonin", sourcePage: "Clinical Neurotransmitters", summary: "Many antidepressants work by increasing the availability of **Serotonin** in the synaptic cleft." },
+            { topic: "Neuron Anatomy & Function", question: "Which term describes the state when the inside of the neuron becomes *more negative* than the resting potential (inhibitory)?", options: ["Depolarization", "Repolarization", "Hyperpolarization", "Threshold"], answer: "Hyperpolarization", sourcePage: "Action Potential", summary: "**Hyperpolarization** makes the neuron less likely to fire an action potential because it moves the membrane potential further from the threshold." },
+            { topic: "Neuron Anatomy & Function", question: "In unmyelinated axons, nerve impulse transmission relies on continuous conduction, which is **slower** than saltatory conduction.", options: ["True", "False"], answer: "True", sourcePage: "Myelin Sheath", summary: "Continuous conduction is slower because voltage-gated channels must open sequentially along the entire length of the axon." },
+            { topic: "Neuron Anatomy & Function", question: "The region where the axon extends from the cell body and where the action potential is typically initiated is the:", options: ["Dendritic spine", "Axon hillock", "Node of Ranvier", "Synaptic cleft"], answer: "Axon hillock", sourcePage: "Neuron Anatomy", summary: "The **Axon Hillock** is the point of summation for all incoming signals and determines whether the threshold for an action potential is met." },
+            { topic: "Neuron Anatomy & Function", question: "A **Nucleus** in the CNS is anatomically equivalent to a **Ganglion** in the PNS, as both represent clusters of:", options: ["Axons", "Myelin", "Cell Bodies", "Synaptic Vesicles"], answer: "Cell Bodies", sourcePage: "CNS/PNS Terminology", summary: "Both Nucleus (CNS) and Ganglion (PNS) refer to collections of neuron **cell bodies**." },
+            { topic: "Neuron Anatomy & Function", question: "The primary function of **Interneurons** (Association Neurons) is to:", options: ["Transmit signals to muscles/glands.", "Carry sensory input to the brain.", "Connect sensory and motor neurons within the CNS.", "Form the blood-brain barrier."], answer: "Connect sensory and motor neurons within the CNS.", sourcePage: "Neuron Types", summary: "**Interneurons** are found entirely within the CNS and form the complex circuits necessary for thought, memory, and reflex integration." },
+            { topic: "Neuron Anatomy & Function", question: "Dopamine is associated with the brain's reward and pleasure centers. A deficiency is strongly linked to which movement disorder?", options: ["Alzheimer's Disease", "Huntington's Disease", "Parkinson's Disease", "Multiple Sclerosis"], answer: "Parkinson's Disease", sourcePage: "Clinical Neurotransmitters", summary: "**Parkinson's Disease** is characterized by the degeneration of dopamine-producing neurons in the substantia nigra." },
+            { topic: "Neuron Anatomy & Function", question: "Which drug class is designed to inhibit the reuptake of Serotonin, thereby leaving more in the synapse to elevate mood?", options: ["MAO Inhibitors", "SSRIs", "Tricyclics", "Atypical Antipsychotics"], answer: "SSRIs", sourcePage: "Clinical Pharmacology", summary: "**SSRIs** (Selective Serotonin Reuptake Inhibitors) are the most common class of antidepressants and work by blocking serotonin reabsorption." },
+
+
+            // --- Topic: Senses, Reflexes & Nerves (41 Questions) ---
+            { topic: "Senses, Reflexes & Nerves", question: "How many pairs of cranial nerves are there in the back of your brain?", options: ["10", "12", "31", "100 million"], answer: "12", sourcePage: "Cranial Nerves", summary: "There are **12 paired cranial nerves** that send electrical signals between your brain, neck, face, and torso." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (I) is responsible for the sense of smell?", options: ["Optic", "Olfactory", "Vagus", "Facial"], answer: "Olfactory", sourcePage: "CN I", summary: "Cranial nerve **I** is the **Olfactory** nerve, which controls the sense of smell (a purely sensory nerve)." },
+            { topic: "Senses, Reflexes & Nerves", question: "The mnemonic 'Some Say Marry Money...' helps remember what property of cranial nerves?", options: ["Their location", "Their function", "Sensory, motor, or both", "Their name"], answer: "Sensory, motor, or both", sourcePage: "CN Mnemonic", summary: "The mnemonic indicates whether each cranial nerve is **Sensory (S), Motor (M), or Both (B)**." },
+            { topic: "Senses, Reflexes & Nerves", question: "In a reflex arc, what is the **control center** that processes the signal from the sensory neuron?", options: ["Brain", "Spinal cord", "Receptor", "Effector (Muscle)"], answer: "Spinal cord", sourcePage: "Reflex Arc", summary: "In a simple reflex arc, the **Spinal Cord** acts as the control center, quickly relaying the signal to the motor neuron without immediate brain involvement." },
+            { topic: "Senses, Reflexes & Nerves", question: "What is the correct order for a simple reflex arc?", options: ["Receptor -> Motor Neuron -> Spinal Cord -> Sensory Neuron -> Effector", "Receptor -> Sensory Neuron -> Spinal Cord -> Motor Neuron -> Effector", "Effector -> Sensory Neuron -> Brain -> Motor Neuron -> Receptor", "Spinal Cord -> Sensory Neuron -> Receptor -> Motor Neuron -> Effector"], answer: "Receptor -> Sensory Neuron -> Spinal Cord -> Motor Neuron -> Effector", sourcePage: "Reflex Arc Order", summary: "The standard order is: Stimulus -> **Receptor -> Sensory Neuron -> Spinal Cord -> Motor Neuron -> Effector**." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which type of receptor is responsible for sensing temperature?", options: ["Baroreceptors", "Thermoreceptors", "Photoreceptors", "Nociceptors"], answer: "Thermoreceptors", sourcePage: "Receptors: Thermo", summary: "**Thermoreceptors** are receptors, found in the skin, that sense changes in temperature." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which type of receptor is responsible for sensing pain?", options: ["Mechanoreceptors", "Thermoreceptors", "Photoreceptors", "Nociceptors"], answer: "Nociceptors", sourcePage: "Receptors: Noci", summary: "**Nociceptors** are receptors, found everywhere, that are responsible for sensing pain." },
+            { topic: "Senses, Reflexes & Nerves", question: "Photoreceptors are found in the eyes and are responsible for sensing what?", options: ["Pressure", "Movement", "Light", "Pain"], answer: "Light", sourcePage: "Receptors: Photo", summary: "**Photoreceptors** are receptors found in the eyes that sense light." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (II) is responsible for the ability to see?", options: ["Olfactory", "Optic", "Vagus", "Oculomotor"], answer: "Optic", sourcePage: "CN II", summary: "Cranial nerve **II** is the **Optic** nerve, which controls the ability to see (a purely sensory nerve)." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (V) is the main sensory nerve of the face and controls muscles for chewing?", options: ["Facial", "Trigeminal", "Trochlear", "Hypoglossal"], answer: "Trigeminal", sourcePage: "CN V", summary: "The **Trigeminal nerve (CN V)** is a large mixed nerve providing sensation to the face and motor control to the muscles of mastication." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (VII) controls the muscles of facial expression (e.g., smiling, frowning)?", options: ["Vagus", "Accessory", "Glossopharyngeal", "Facial"], answer: "Facial", sourcePage: "CN VII", summary: "The **Facial nerve (CN VII)** is mixed, controlling motor function for facial expression and taste sensation for the anterior tongue." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (VIII) is responsible for hearing and balance?", options: ["Vestibulocochlear", "Abducens", "Oculomotor", "Hypoglossal"], answer: "Vestibulocochlear", sourcePage: "CN VIII", summary: "The **Vestibulocochlear nerve (CN VIII)** is sensory, with two branches: cochlear (hearing) and vestibular (balance)." },
+            { topic: "Senses, Reflexes & Nerves", question: "Loss of the gag reflex in a patient indicates possible damage to which cranial nerve?", options: ["Optic (II)", "Oculomotor (III)", "Vagus (X)", "Hypoglossal (XII)"], answer: "Vagus (X)", sourcePage: "CN X", summary: "The **Vagus nerve (CN X)** is essential for swallowing, speech, and parasympathetic control; loss of the gag reflex is a classic sign of its damage." },
+            { topic: "Senses, Reflexes & Nerves", question: "The reflex responsible for quickly withdrawing a limb from a painful stimulus is the:", options: ["Stretch reflex", "Crossed extensor reflex", "Withdrawal (Flexor) reflex", "Tendon reflex"], answer: "Withdrawal (Flexor) reflex", sourcePage: "Reflex Types", summary: "The **Withdrawal (Flexor) reflex** is a polysynaptic reflex that rapidly pulls a part of the body away from a damaging stimulus." },
+            { topic: "Senses, Reflexes & Nerves", question: "A **Monosynaptic Reflex** involves a direct synapse between which two types of neurons?", options: ["Interneuron and Motor", "Sensory and Interneuron", "Sensory and Motor", "Two Motor Neurons"], answer: "Sensory and Motor", sourcePage: "Reflex Types", summary: "A **Monosynaptic reflex** (like the simple stretch reflex) involves only one synapse: the sensory neuron directly synapses with the motor neuron." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which type of sensory receptor responds to mechanical pressure or distortion (e.g., touch, vibration)?", options: ["Chemoreceptors", "Nociceptors", "Mechanoreceptors", "Thermoreceptors"], answer: "Mechanoreceptors", sourcePage: "Receptors: Mechano", summary: "**Mechanoreceptors** respond to physical deformation caused by pressure, stretch, vibration, or touch." },
+            { topic: "Senses, Reflexes & Nerves", question: "Taste and smell rely on which general category of sensory receptor?", options: ["Mechanoreceptors", "Thermoreceptors", "Chemoreceptors", "Photoreceptors"], answer: "Chemoreceptors", sourcePage: "Receptors: Chemo", summary: "**Chemoreceptors** detect chemical stimuli in the environment (taste, smell, and blood $\\text{O}_2$/$\\text{CO}_2$ levels)." },
+            { topic: "Senses, Reflexes & Nerves", question: "Proprioception is the sense of:", options: ["Taste and smell", "Balance and spatial orientation of the body", "Temperature extremes", "Sound and vibration"], answer: "Balance and spatial orientation of the body", sourcePage: "Receptors: Proprio", summary: "**Proprioception** is the unconscious sense of the position of the body parts in relation to each other, mediated by muscle spindles and joint receptors." },
+            { topic: "Senses, Reflexes & Nerves", question: "The **Stretch Reflex** is activated when:", options: ["A painful stimulus is applied.", "A muscle is unexpectedly stretched.", "The eyes are exposed to bright light.", "The body needs to regulate temperature."], answer: "A muscle is unexpectedly stretched.", sourcePage: "Reflex Types", summary: "The **Stretch Reflex** (like the knee-jerk reflex) is a monosynaptic reflex that causes muscle contraction in response to sudden, unexpected muscle lengthening." },
+            { topic: "Senses, Reflexes & Nerves", question: "What is the primary action of the **Oculomotor Nerve (CN III)**?", options: ["Vision", "Smell", "Controls most eye movements and pupil constriction", "Facial sensation"], answer: "Controls most eye movements and pupil constriction", sourcePage: "CN III", summary: "The **Oculomotor nerve (CN III)** controls four of the six extrinsic eye muscles and provides parasympathetic control for pupil constriction." },
+            { topic: "Senses, Reflexes & Nerves", question: "A patient with **Bell's Palsy** suffers from paralysis of the muscles of facial expression, indicating damage to which cranial nerve?", options: ["Abducens (VI)", "Facial (VII)", "Accessory (XI)", "Trigeminal (V)"], answer: "Facial (VII)", sourcePage: "Clinical Pathology", summary: "**Bell's Palsy** is often caused by inflammation or damage to the **Facial nerve (CN VII)**." },
+            { topic: "Senses, Reflexes & Nerves", question: "The **Abducens Nerve (CN VI)** controls the lateral rectus muscle, which moves the eyeball:", options: ["Upward", "Inward (medially)", "Outward (laterally)", "Downward"], answer: "Outward (laterally)", sourcePage: "CN VI", summary: "The **Abducens nerve (CN VI)** allows the eye to abduct or move **outward** (laterally)." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (IX) is responsible for swallowing, control of the parotid salivary gland, and taste on the posterior tongue?", options: ["Hypoglossal", "Vagus", "Glossopharyngeal", "Accessory"], answer: "Glossopharyngeal", sourcePage: "CN IX", summary: "The **Glossopharyngeal nerve (CN IX)** is mixed, managing sensation from the throat and posterior taste, and motor control for swallowing." },
+            { topic: "Senses, Reflexes & Nerves", question: "When light hits the eye, the **Pupillary Reflex** causes the pupil to constrict, which is mediated by which ANS division?", options: ["Sympathetic", "Somatic Motor", "Parasympathetic", "Enteric"], answer: "Parasympathetic", sourcePage: "ANS Reflexes", summary: "Pupil constriction is a **Parasympathetic** reflex mediated by the Oculomotor nerve (CN III)." },
+            { topic: "Senses, Reflexes & Nerves", question: "The primary nerve in the lower extremity that travels down the posterior thigh and leg is the body's largest nerve, called the:", options: ["Femoral nerve", "Sciatic nerve", "Brachial plexus", "Axillary nerve"], answer: "Sciatic nerve", sourcePage: "Spinal Nerves", summary: "The **Sciatic nerve** is the largest and longest nerve in the body, originating from the sacral plexus." },
+            { topic: "Senses, Reflexes & Nerves", question: "Pain originating from a visceral organ but perceived as coming from a superficial area (e.g., shoulder pain during a heart attack) is known as:", options: ["Phantom pain", "Referred pain", "Neuropathic pain", "Somatic pain"], answer: "Referred pain", sourcePage: "Sensory Perception", summary: "**Referred pain** occurs because visceral and somatic sensory fibers enter the spinal cord at the same level." },
+            { topic: "Senses, Reflexes & Nerves", question: "The sensory receptors that provide information about the body's position in space are collectively known as:", options: ["Baroreceptors", "Exteroceptors", "Interoceptors", "Proprioceptors"], answer: "Proprioceptors", sourcePage: "Receptor Types", summary: "**Proprioceptors** monitor the degree of muscle stretch, tendon tension, and joint movement." },
+            { topic: "Senses, Reflexes & Nerves", question: "Damage to the **Cochlear** portion of the Vestibulocochlear nerve (CN VIII) would result in:", options: ["Vertigo (dizziness)", "Inability to see", "Deafness (hearing loss)", "Loss of taste"], answer: "Deafness (hearing loss)", sourcePage: "CN VIII", summary: "The Cochlear branch is responsible for **hearing**; the Vestibular branch is responsible for balance." },
+            { topic: "Senses, Reflexes & Nerves", question: "The **Patellar Reflex** (knee jerk) is an example of a simple:", options: ["Polysynaptic reflex", "Superficial reflex", "Withdrawal reflex", "Stretch reflex"], answer: "Stretch reflex", sourcePage: "Reflex Types", summary: "The knee jerk is the most common example of a **Stretch Reflex** (monosynaptic)." },
+            { topic: "Senses, Reflexes & Nerves", question: "In the **Crossed Extensor Reflex**, the motor response involves extension of the limb on the **opposite** side of the painful stimulus.", options: ["True", "False"], answer: "True", sourcePage: "Reflex Types", summary: "This reflex supports the body when the stimulated leg is withdrawn; the opposite leg must **extend** to bear the weight." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which layer of connective tissue directly surrounds the entire nerve (the entire bundle of fascicles)?", options: ["Endoneurium", "Perineurium", "Epineurium", "Neurolemma"], answer: "Epineurium", sourcePage: "Nerve Structure", summary: "The **Epineurium** is the dense connective tissue sheath that encloses the entire peripheral nerve." },
+            { topic: "Senses, Reflexes & Nerves", question: "A **Fascicle** within a nerve is a bundle of:", options: ["Blood vessels", "Myelin sheaths", "Axons", "Cell Bodies"], answer: "Axons", sourcePage: "Nerve Structure", summary: "Nerve fibers (axons) are grouped into bundles called **Fascicles**, which are surrounded by the perineurium." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which type of sensory receptor detects internal body conditions like $\\text{pH}$ and $\\text{O}_2$ levels in the blood?", options: ["Nociceptors", "Interoceptors", "Exteroceptors", "Proprioceptors"], answer: "Interoceptors", sourcePage: "Receptor Types", summary: "**Interoceptors** (visceroceptors) respond to stimuli within the body's internal environment." },
+            { topic: "Senses, Reflexes & Nerves", question: "The ability to distinguish two close points of touch on the skin (two-point discrimination) is a measure of the sensitivity of:", options: ["Nociceptors", "Tactile Receptors", "Thermoreceptors", "Baroreceptors"], answer: "Tactile Receptors", sourcePage: "Tactile Sensation", summary: "This clinical test assesses the density and sensitivity of **Tactile Receptors** (mechanoreceptors) in the skin." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (XI) controls the sternocleidomastoid and trapezius muscles (head and shoulder movement)?", options: ["Vagus", "Hypoglossal", "Accessory", "Trigeminal"], answer: "Accessory", sourcePage: "CN XI", summary: "The **Accessory nerve (CN XI)** is a motor nerve controlling two major muscles involved in neck and shoulder movement." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which cranial nerve (XII) is primarily motor, controlling tongue movements for speech and swallowing?", options: ["Facial", "Glossopharyngeal", "Vagus", "Hypoglossal"], answer: "Hypoglossal", sourcePage: "CN XII", summary: "The **Hypoglossal nerve (CN XII)** provides motor control to the muscles of the tongue." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which nerve, part of the brachial plexus, is most commonly damaged in shoulder dislocations, resulting in deltoid muscle paralysis?", options: ["Median nerve", "Ulnar nerve", "Axillary nerve", "Radial nerve"], answer: "Axillary nerve", sourcePage: "Plexus Nerves", summary: "The **Axillary nerve** innervates the deltoid and teres minor muscles; it is highly vulnerable in shoulder injuries." },
+            { topic: "Senses, Reflexes & Nerves", question: "The **Phrenic nerve**, which arises from the cervical plexus, is critical because it innervates the:", options: ["Biceps muscle", "Tongue", "Diaphragm", "Heart"], answer: "Diaphragm", sourcePage: "Cervical Plexus", summary: "The **Phrenic nerve** controls the **diaphragm**, the primary muscle of breathing. Damage to it can cause respiratory arrest." },
+            { topic: "Senses, Reflexes & Nerves", question: "The loss of the sense of smell is medically termed:", options: ["Aphasia", "Dysphagia", "Anosmia", "Amnesia"], answer: "Anosmia", sourcePage: "Clinical Terms", summary: "**Anosmia** is the medical term for the complete loss of the sense of smell (Olfaction)." },
+            { topic: "Senses, Reflexes & Nerves", question: "A **Polysynaptic Reflex** is one that involves at least one:", options: ["Sensory neuron", "Motor neuron", "Interneuron", "Efferent neuron"], answer: "Interneuron", sourcePage: "Reflex Types", summary: "A **Polysynaptic reflex** involves one or more **Interneurons** between the sensory and motor components, creating a more complex response." },
+            { topic: "Senses, Reflexes & Nerves", question: "Which of the following is NOT primarily a motor cranial nerve?", options: ["Oculomotor (III)", "Trochlear (IV)", "Abducens (VI)", "Vestibulocochlear (VIII)"], answer: "Vestibulocochlear (VIII)", sourcePage: "CN Mnemonic", summary: "CN VIII (**Vestibulocochlear**) is a purely **sensory** nerve for hearing and balance." },
+
+            // --- Topic: Development & Pathology (39 Questions) ---
+            { topic: "Development & Pathology", question: "What is the first of the 5 senses to develop in a foetus, starting at 12 weeks gestation?", options: ["Hearing", "Sight", "Taste", "Touch"], answer: "Touch", sourcePage: "Lifespan: Pre-Natal", summary: "At 12 weeks gestation, the foetus starts to develop its first sense: **touch**, which begins on the hands and feet." },
+            { topic: "Development & Pathology", question: "While the human brain reaches full size by early childhood, when do the synapses typically finish developing and maturing?", options: ["By age 5", "By the late twenties", "In early childhood", "During infancy (0-18 months)"], answer: "By the late twenties", sourcePage: "Lifespan: Infancy-Adolescence", summary: "The brain reaches its full size early, but **synaptogenesis** (connection forming) continues until the late twenties." },
+            { topic: "Development & Pathology", question: "What part of the neuron is damaged or replaced by plaques in **Multiple Sclerosis (MS)**?", options: ["The Axon", "The Myelin", "The Dendrite", "The Cell Body"], answer: "The Myelin", sourcePage: "Multiple Sclerosis", summary: "MS is a disease characterized by the development of demyelinated white matter (**plaques**) which replace the protective **myelin sheath**, slowing signal transmission." },
+            { topic: "Development & Pathology", question: "Which of these is a common symptom of **Multiple Sclerosis (MS)**?", options: ["Increased coordination", "Muscle weakness or paralysis", "Improved hearing", "Rapid heartbeat"], answer: "Muscle weakness or paralysis", sourcePage: "Multiple Sclerosis", summary: "Symptoms of MS include muscle weakness (leading to possible **paralysis**), loss of coordination, altered sensations, and visual disturbances." },
+            { topic: "Development & Pathology", question: "Diminished motor control and slower functions like vasoconstriction in ageing are primarily due to:", options: ["Slower nerve impulses", "Increased cognitive function", "Autoimmune disease", "The brain reaching full size"], answer: "Slower nerve impulses", sourcePage: "Lifespan: Ageing", summary: "Motor control diminishes with age due to slower nerve impulses and the cumulative loss of neurons." },
+            { topic: "Development & Pathology", question: "Which neurological disorder is characterized by the accumulation of **amyloid plaques** and **neurofibrillary tangles**?", options: ["Parkinson's Disease", "Huntington's Disease", "Alzheimer's Disease", "Epilepsy"], answer: "Alzheimer's Disease", sourcePage: "Alzheimer's", summary: "**Alzheimer's Disease** is defined by these abnormal protein deposits, which lead to severe memory loss and cognitive decline." },
+            { topic: "Development & Pathology", question: "A **stroke** caused by a blocked blood vessel (lack of blood flow to the brain) is classified as:", options: ["Hemorrhagic", "Embolic", "Ischemic", "Aneurysmal"], answer: "Ischemic", sourcePage: "Stroke Types", summary: "An **Ischemic stroke** is the most common type, caused by a blockage (clot) in an artery." },
+            { topic: "Development & Pathology", question: "A **stroke** caused by a ruptured blood vessel (bleeding into the brain tissue) is classified as:", options: ["Ischemic", "Thrombotic", "Embolic", "Hemorrhagic"], answer: "Hemorrhagic", sourcePage: "Stroke Types", summary: "A **Hemorrhagic stroke** is caused by bleeding, often due to hypertension or aneurysm rupture." },
+            { topic: "Development & Pathology", question: "In a patient with Parkinson's Disease, symptoms like tremors and rigid movements are due to the loss of neurons that produce:", options: ["Acetylcholine", "Dopamine", "Serotonin", "GABA"], answer: "Dopamine", sourcePage: "Parkinson's Disease", summary: "Parkinson's results from the death of **dopamine**-producing neurons in the substantia nigra, leading to poor motor control." },
+            { topic: "Development & Pathology", question: "The rapid, uncontrolled electrical activity in the brain that characterizes an epileptic seizure is primarily caused by an imbalance between which two types of neurons?", options: ["Sensory and Motor", "Afferent and Efferent", "Excitatory and Inhibitory", "Preganglionic and Postganglionic"], answer: "Excitatory and Inhibitory", sourcePage: "Epilepsy", summary: "Seizures occur when there is excessive firing of **excitatory** neurons (like glutamate) or insufficient dampening by **inhibitory** neurons (like GABA)." },
+            { topic: "Development & Pathology", question: "A congenital defect where the neural tube fails to close completely, often resulting in damage to the spinal cord, is called:", options: ["Hydrocephalus", "Cerebral Palsy", "Spina Bifida", "Encephalitis"], answer: "Spina Bifida", sourcePage: "Developmental Defects", summary: "**Spina Bifida** is a congenital neural tube defect affecting the formation of the spinal cord and/or vertebral column." },
+            { topic: "Development & Pathology", question: "In early childhood, the process of eliminating excess, redundant synapses to improve the efficiency of brain circuits is called:", options: ["Synaptogenesis", "Myelination", "Synaptic pruning", "Neurogenesis"], answer: "Synaptic pruning", sourcePage: "Lifespan: Infancy-Adolescence", summary: "**Synaptic pruning** refines the brain's circuitry by eliminating weak or unused synaptic connections, making remaining circuits more efficient." },
+            { topic: "Development & Pathology", question: "During the first year of life, what major process significantly increases the speed of nerve impulse transmission?", options: ["Synaptic pruning", "Neurogenesis", "Myelination", "Axon hillock development"], answer: "Myelination", sourcePage: "Lifespan: Infancy", summary: "**Myelination** progresses rapidly during infancy, insulating axons and allowing for faster nerve signal transmission, which supports motor development." },
+            { topic: "Development & Pathology", question: "What is the main pathological feature of Amyotrophic Lateral Sclerosis (ALS)?", options: ["Loss of dopamine neurons", "Degeneration of upper and lower motor neurons", "Amyloid plaque accumulation", "Myelin destruction"], answer: "Degeneration of upper and lower motor neurons", sourcePage: "ALS", summary: "**ALS** is characterized by the progressive death of motor neurons, leading to muscle weakness, atrophy, and eventual paralysis." },
+            { topic: "Development & Pathology", question: "A patient presenting with acute facial paralysis on one side (Bell's Palsy) is most likely suffering from inflammation of which cranial nerve?", options: ["Vagus (X)", "Trigeminal (V)", "Facial (VII)", "Optic (II)"], answer: "Facial (VII)", sourcePage: "Clinical Pathology", summary: "**Bell's Palsy** is idiopathic inflammation of the **Facial nerve (CN VII)**, causing motor weakness on one side of the face." },
+            { topic: "Development & Pathology", question: "The temporary symptoms of numbness, slurred speech, and weakness that precede a full stroke are called:", options: ["Epileptic aura", "Transient Ischemic Attack (TIA)", "Cerebral Edema", "Hydrocephalus"], answer: "Transient Ischemic Attack (TIA)", sourcePage: "Stroke Terminology", summary: "A **TIA** is a 'mini-stroke' caused by temporary cerebral ischemia; it serves as a strong warning sign for a potential full stroke." },
+            { topic: "Development & Pathology", question: "Chronic, persistent pain that persists after the primary injury has healed and involves changes in the nervous system is called:", options: ["Acute pain", "Referred pain", "Somatic pain", "Neuropathic pain"], answer: "Neuropathic pain", sourcePage: "Pain Types", summary: "**Neuropathic pain** is caused by damage or disease affecting the somatosensory nervous system itself, often described as burning or shooting pain." },
+            { topic: "Development & Pathology", question: "Excessive accumulation of cerebrospinal fluid (CSF) in the brain ventricles is a condition known as:", options: ["Encephalitis", "Meningitis", "Hydrocephalus", "Cerebral Atrophy"], answer: "Hydrocephalus", sourcePage: "Pathology", summary: "**Hydrocephalus** ('water on the brain') can be caused by overproduction of CSF, or more commonly, by an obstruction in its flow or reabsorption." },
+            { topic: "Development & Pathology", question: "In ageing, the brain loses weight and volume, primarily due to:", options: ["Increased myelination", "Reduced glucose uptake", "Neuron death (apoptosis) and synaptic loss", "Overproduction of dopamine"], answer: "Neuron death (apoptosis) and synaptic loss", sourcePage: "Lifespan: Ageing", summary: "Ageing is associated with natural **atrophy** (shrinkage) of the brain mass due to programmed neuron death and decreased synaptic density." },
+            { topic: "Development & Pathology", question: "What is the medical term for difficulty swallowing, a common complication of stroke and neurological disease?", options: ["Aphasia", "Dysphagia", "Ataxia", "Dysarthria"], answer: "Dysphagia", sourcePage: "Clinical Terms", summary: "**Dysphagia** is the medical term for difficulty or discomfort in swallowing." },
+            { topic: "Development & Pathology", question: "A patient experiencing a sudden, brief loss of consciousness followed by seizure activity is likely suffering from:", options: ["TIA", "Focal Seizure", "Generalised Seizure", "Multiple Sclerosis"], answer: "Generalised Seizure", sourcePage: "Epilepsy", summary: "A **Generalised Seizure** involves both hemispheres and typically results in immediate loss of consciousness and bilateral motor activity (e.g., tonic-clonic)." },
+            { topic: "Development & Pathology", question: "Inflammation of the meninges, often caused by a bacterial or viral infection, is called:", options: ["Encephalitis", "Myelitis", "Meningitis", "Neurosis"], answer: "Meningitis", sourcePage: "Pathology", summary: "**Meningitis** is inflammation of the protective membranes surrounding the brain and spinal cord, and it is a medical emergency." },
+            { topic: "Development & Pathology", question: "What is the cardinal sign of suspected meningeal irritation, where the patient resists passive flexion of the neck?", options: ["Babinski's sign", "Tinel's sign", "Nuchal rigidity", "Kernig's sign"], answer: "Nuchal rigidity", sourcePage: "Clinical Signs", summary: "**Nuchal rigidity** (stiff neck) is a key clinical finding in patients with meningitis or subarachnoid hemorrhage." },
+            { topic: "Development & Pathology", question: "Which developmental stage is characterized by the highest rate of Synaptogenesis (formation of new synapses)?", options: ["Adolescence", "Infancy (0-2 years)", "Middle Childhood", "Adulthood"], answer: "Infancy (0-2 years)", sourcePage: "Lifespan: Infancy", summary: "The brain undergoes explosive **synaptogenesis** during infancy to rapidly build functional pathways in response to sensory input." },
+            { topic: "Development & Pathology", question: "The primary challenge in treating Parkinson's Disease with **Dopamine** is that the drug cannot cross the:", options: ["Blood-Brain Barrier", "Synaptic Cleft", "Myelin Sheath", "Axon Hillock"], answer: "Blood-Brain Barrier", sourcePage: "Clinical Pharmacology", summary: "Pure dopamine cannot cross the **BBB**, requiring the use of precursors like Levodopa ($\\text{L}-\\text{DOPA}$) which *can* cross it." },
+            { topic: "Development & Pathology", question: "Clinical assessment of neurological function frequently uses the **Glasgow Coma Scale (GCS)** to evaluate:", options: ["Motor strength and coordination", "Level of consciousness", "Cranial nerve function", "Sensory discrimination"], answer: "Level of consciousness", sourcePage: "Clinical Assessment", summary: "The GCS is a standardized tool used to assess a patient's **level of consciousness** based on eye, verbal, and motor responses." },
+            { topic: "Development & Pathology", question: "Damage to the **Cerebellum** is most likely to result in which symptom?", options: ["Loss of memory", "Auditory hallucinations", "Ataxia (lack of coordinated movement)", "Expressive aphasia"], answer: "Ataxia (lack of coordinated movement)", sourcePage: "Clinical Pathology", summary: "The cerebellum controls coordination and balance; damage typically leads to **ataxia**, characterized by gait abnormality and uncoordinated movements." },
+            { topic: "Development & Pathology", question: "A TBI patient whose pupils are fixed and dilated is likely to have sustained damage to the midbrain or high levels of pressure on which nerve?", options: ["Optic (II)", "Oculomotor (III)", "Trochlear (IV)", "Abducens (VI)"], answer: "Oculomotor (III)", sourcePage: "Clinical Signs", summary: "Pupillary constriction is controlled by CN III (**Oculomotor**); compression of this nerve (e.g., by herniation) causes pupillary dilation." },
+            { topic: "Development & Pathology", question: "During the ageing process, decreased elasticity in blood vessel walls can lead to a higher risk of which type of stroke?", options: ["Ischemic (clot)", "Hemorrhagic (bleed)", "TIA", "Embolic"], answer: "Hemorrhagic (bleed)", sourcePage: "Lifespan: Ageing", summary: "Hardening and weakening of arteries (arteriosclerosis) increase the risk of rupture, leading to a **Hemorrhagic stroke**." },
+            { topic: "Development & Pathology", question: "The clinical presentation of a patient suddenly being unable to move the left arm and leg suggests a vascular event in the:", options: ["Cerebellum", "Right frontal lobe", "Left temporal lobe", "Spinal cord"], answer: "Right frontal lobe", sourcePage: "Clinical Signs", summary: "Motor function is contralateral (opposite side); loss of left-side movement suggests damage (like a stroke) in the **right motor cortex** (frontal lobe)." },
+            { topic: "Development & Pathology", question: "Which infectious disease causes inflammation of the brain tissue itself and is often viral in origin?", options: ["Meningitis", "Hydrocephalus", "Encephalitis", "Myelitis"], answer: "Encephalitis", sourcePage: "Pathology", summary: "**Encephalitis** is inflammation of the brain parenchyma (tissue), distinct from meningitis (meningeal inflammation)." },
+            { topic: "Development & Pathology", question: "The most common first symptom of Multiple Sclerosis (MS) is often:", options: ["Severe memory loss", "Visual disturbances (optic neuritis)", "Hand tremors (resting)", "Loss of dopamine"], answer: "Visual disturbances (optic neuritis)", sourcePage: "Multiple Sclerosis", summary: "Inflammation of the optic nerve (**optic neuritis**) is frequently the initial presenting symptom of MS." },
+            { topic: "Development & Pathology", question: "Infants are tested for the **Babinski reflex** (toes fan out when sole is stroked). After what age should this reflex normally disappear?", options: ["6 months", "12 months", "2 years", "5 years"], answer: "2 years", sourcePage: "Lifespan: Infancy", summary: "The Babinski reflex is normal in infants but should disappear by about **2 years**; its persistence suggests neurological immaturity or damage." },
+            { topic: "Development & Pathology", question: "The term used to describe general mental deterioration, including memory loss and impaired reasoning, is:", options: ["Aphasia", "Dementia", "Delirium", "Amnesia"], answer: "Dementia", sourcePage: "Clinical Terms", summary: "**Dementia** is the chronic, progressive decline in cognitive function severe enough to interfere with daily life." },
+            { topic: "Development & Pathology", question: "Which area is responsible for generating movement but is severely affected by the dopamine deficiency in Parkinson's disease?", options: ["Cerebellum", "Primary Motor Cortex", "Basal Ganglia", "Hippocampus"], answer: "Basal Ganglia", sourcePage: "Parkinson's Disease", summary: "The **Basal Ganglia** (including the substantia nigra) are crucial for initiating and smoothly executing movement; they are the primary site of pathology in Parkinson's." },
+            { topic: "Development & Pathology", question: "What is the main pathological consequence of an uncontrolled **hemorrhagic stroke**?", options: ["Ischemia (lack of $\\text{O}_2$)", "Compression (due to swelling/bleeding)", "Demyelination", "Reduced CSF absorption"], answer: "Compression (due to swelling/bleeding)", sourcePage: "Stroke Types", summary: "Bleeding into the brain tissue not only starves tissue but also causes mass effect and high intracranial pressure, leading to **compression** damage." },
+            { topic: "Development & Pathology", question: "The phase of a seizure characterized by sudden muscle stiffening (rigidity) is called the:", options: ["Tonic phase", "Clonic phase", "Absence phase", "Postictal phase"], answer: "Tonic phase", sourcePage: "Epilepsy", summary: "The **Tonic phase** involves generalized muscle contraction and rigidity." },
+            { topic: "Development & Pathology", question: "The phase of a seizure characterized by rhythmic, jerking muscle contractions is called the:", options: ["Tonic phase", "Clonic phase", "Aura phase", "Postictal phase"], answer: "Clonic phase", sourcePage: "Epilepsy", summary: "The **Clonic phase** involves intermittent contraction and relaxation of muscles, causing jerking movements." },
+            { topic: "Development & Pathology", question: "The period immediately following a seizure, characterized by confusion, drowsiness, and headache, is the:", options: ["Clonic phase", "Tonic phase", "Aura phase", "Postictal phase"], answer: "Postictal phase", sourcePage: "Epilepsy", summary: "The **Postictal phase** is the recovery period after a seizure, often marked by transient neurological deficits." },
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [...new Set(allQuizData.map(q => q.topic))].sort();
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatText(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatText(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Check for exact string match
+            const isCorrect = selectedOption === correctAnswer;
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.textContent.trim() === correctAnswer.replace(/\*\*/g, '')) { 
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                const formattedCorrectAnswer = formatText(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatText(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

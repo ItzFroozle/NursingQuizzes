@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renal System Quiz (Science for Nursing)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light professional gray fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (New Blue/Teal Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Blue/Teal Gradient */
+            background: linear-gradient(334deg, #bfdbfe, #eff6ff, #bfdbfe); /* Blue-100 to Blue-50 */
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Correct/Incorrect feedback colors remain standard Green/Red */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Blue/Teal for Renal System
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1d4ed8', /* Blue 700 - Deep Blue */
+                        'secondary': '#1e3a8a', /* Blue 900 - Darker Blue */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Drop/Water Emoji for Renal System -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Toilet">🚽</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Renal System Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Topic buttons will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                    Choose New Topic
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to correctly format LaTeX style math strings, particularly subscripts
+        function formatMath(text) {
+            // 1. Convert bold markdown (**) to HTML strong tags
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 2. Process LaTeX-style math notation ($...$)
+            formattedText = formattedText.replace(/\$(.*?)\$/g, (match, p1) => {
+                // Inside the math environment, replace __{subscript} with <sub>subscript</sub>
+                let mathContent = p1.replace(/_\{(.*?)\}/g, '<sub>$1</sub>')
+                                        .replace(/\^\{(.*?)\}/g, '<sup>$1</sup>') // Handle superscripts if present
+                                        .replace(/\^([a-zA-Z0-9+\s-])/g, '<sup>$1</sup>') // Handle single character superscripts
+                                        .replace(/_([a-zA-Z0-9+\s-])/g, '<sub>$1</sub>'); // Handle single character subscripts
+                
+                // *** FIX: Remove \text{} command to display inner text correctly ***
+                mathContent = mathContent.replace(/\\text\{(.*?)\}/g, '$1');
+                
+                // Wrap the entire math expression in a span for a monospace font if needed, otherwise just return content
+                return `<span class="font-mono">${mathContent}</span>`;
+            });
+
+            return formattedText;
+        }
+
+        // --- QUIZ DATA (205 Questions across 5 topics for Renal System) ---
+        const allQuizData = [
+            // --- SECTION 1: STRUCTURE & ANATOMY (50 QUESTIONS) ---
+            { topic: "Structure & Anatomy", question: "Which of the following components is **NOT** part of the urinary tract?", options: ["Kidneys", "Nephron", "Ureter", "Urethra"], answer: "Nephron", sourcePage: "Structure (p. 3)", summary: "The $\\text{Nephron}$ is the functional unit **inside** the kidney, while the others form the main $\\text{Urinary Tract}$." },
+            { topic: "Structure & Anatomy", question: "Where are the kidneys primarily located in the body?", options: ["Pelvic cavity", "Lower chest, fully protected by the rib cage", "Abdomen, attached to the back wall and partially in the rib cage", "Thoracic cavity"], answer: "Abdomen, attached to the back wall and partially in the rib cage", sourcePage: "Kidney Location (p. 4)", summary: "The kidneys are $\\text{retroperitoneal}$ (behind the abdominal cavity lining) and partially protected by the lower ribs." },
+            { topic: "Structure & Anatomy", question: "Approximately what percentage of the blood in the $\\text{Aorta}$ is diverted to the kidneys for filtration?", options: ["5%", "10%", "25%", "50%"], answer: "25%", sourcePage: "Kidney (p. 5)", summary: "About **25%** of cardiac output flows through the renal arteries for filtration." },
+            { topic: "Structure & Anatomy", question: "Blood leaves the kidney via the $\\text{Renal Vein}$ and flows into which large vessel?", options: ["Aorta", "Superior Vena Cava", "Inferior Vena Cava", "Pulmonary Artery"], answer: "Inferior Vena Cava", sourcePage: "Kidney (p. 5)", summary: "Filtered blood returns to the systemic circulation via the **Inferior Vena Cava**." },
+            { topic: "Structure & Anatomy", question: "Which statement is **TRUE** regarding the kidney's function in the renal system?", options: ["It is responsible for urine storage.", "It is responsible for urine secretion.", "It does the majority of the work, including hormone secretions, but does not secrete urine.", "Its only function is filtering waste."], answer: "It does the majority of the work, including hormone secretions, but does not secrete urine.", sourcePage: "Kidney (p. 5)", summary: "The kidney **creates** urine but the urinary bladder **stores** and the $\\text{Urethra}$ **eliminates/secretes** the urine." },
+            { topic: "Structure & Anatomy", question: "What is the name of the $\\text{functional unit}$ of the kidney?", options: ["Glomerulus", "Renal Tubule", "Ureter", "Nephron"], answer: "Nephron", sourcePage: "Nephron (p. 6)", summary: "The **Nephron** is the microscopic, functional filtration unit." },
+            { topic: "Structure & Anatomy", question: "Where does the $\\text{Nephron}$ filter out waste, water, and dissolved molecules from the blood?", options: ["Renal Tubule", "Loop of Henle", "Glomerulus", "Collecting Duct"], answer: "Glomerulus", sourcePage: "Nephron (p. 6)", summary: "**Filtration** occurs in the **Glomerulus** and $\\text{Bowman's Capsule}$." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Nephron}$ reabsorbs nutrients and some water in which part of its structure?", options: ["Glomerulus", "Bowman's Capsule", "Tubule", "Collecting Duct"], answer: "Tubule", sourcePage: "Nephron (p. 6)", summary: "The $\\text{Renal Tubule}$ (including the $\\text{Proximal}$ and $\\text{Distal Tubules}$) is where $\\text{Reabsorption}$ occurs." },
+            { topic: "Structure & Anatomy", question: "What is the muscular tube that transfers urine from the kidney to the bladder?", options: ["Urethra", "Renal Artery", "Ureter", "Vena Cava"], answer: "Ureter", sourcePage: "Ureter (p. 8)", summary: "The **Ureter** is the tube connecting the kidney to the bladder." },
+            { topic: "Structure & Anatomy", question: "The movement of urine through the $\\text{Ureter}$ is assisted by $\\text{peristalsis}$, which is defined as:", options: ["Voluntary muscle contraction", "Wave-like movements of muscle", "Gravity alone", "High pressure from the kidney"], answer: "Wave-like movements of muscle", sourcePage: "Ureter (p. 8)", summary: "**Peristalsis** is the involuntary, wave-like contraction of smooth muscle that pushes contents forward." },
+            { topic: "Structure & Anatomy", question: "The bladder is described as a muscular sac that typically holds how much urine before elimination is required?", options: ["50-100 mls", "400-600 mls", "1000-1200 mls", "Over 2000 mls"], answer: "400-600 mls", sourcePage: "Bladder (p. 9)", summary: "The bladder usually holds around **400-600 mls** of urine." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Urethra}$ transfers urine from the bladder to the external opening and is controlled by two:", options: ["Valves", "Nerves", "Muscles", "Sphincters"], answer: "Sphincters", sourcePage: "Urethra (p. 10)", summary: "The flow is controlled by an involuntary and a voluntary **Sphincter**." },
+            { topic: "Structure & Anatomy", question: "Which of the two $\\text{Urethral Sphincters}$ is under conscious, voluntary control?", options: ["The distal sphincter", "The external sphincter", "The internal sphincter", "The proximal sphincter"], answer: "The external sphincter", sourcePage: "Urethra (p. 10)", summary: "The $\\text{External Sphincter}$ is the one we learn to control for $\\text{Urination}$." },
+            { topic: "Structure & Anatomy", question: "During urination, the sphincters $\\text{open}$ and the bladder muscles:", options: ["Relax", "Contract", "Close", "Stay rigid"], answer: "Contract", sourcePage: "Urethra (p. 10)", summary: "Contraction of the bladder muscle (detrusor muscle) pushes the urine out." },
+            { topic: "Structure & Anatomy", question: "The main artery supplying blood to the kidney is the:", options: ["Aorta", "Renal Artery", "Renal Vein", "Inferior Vena Cava"], answer: "Renal Artery", sourcePage: "Structure Diagram (p. 11)", summary: "The **Renal Artery** branches directly from the $\\text{Aorta}$ to supply the kidney." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Renal Vein}$ carries blood **away** from the kidney after filtration.", options: ["True", "False"], answer: "True", sourcePage: "Structure Diagram (p. 11)", summary: "The $\\text{Renal Vein}$ collects the filtered blood and takes it to the $\\text{IVC}$." },
+            { topic: "Structure & Anatomy", question: "The process of forming urine includes $\\text{Filtration, Reabsorption, Secretion}$, and finally:", options: ["Excretion", "Dialysis", "Digestion", "Absorption"], answer: "Excretion", sourcePage: "Urine Formation (p. 16)", summary: "**Excretion** is the final step where urine leaves the body." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Glomerulus}$ is a network of capillaries where the blood is filtered.", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "The $\\text{Glomerulus}$ is the site of plasma filtration." },
+            { topic: "Structure & Anatomy", question: "What structure surrounds the $\\text{Glomerulus}$ and collects the filtrate?", options: ["Renal Tubule", "Loop of Henle", "Bowman's Capsule", "Collecting Duct"], answer: "Bowman's Capsule", sourcePage: "Urine Formation Diagram (p. 17)", summary: "The $\\text{Bowman's Capsule}$ encases the $\\text{Glomerulus}$." },
+            { topic: "Structure & Anatomy", question: "In the $\\text{Nephron}$, the blood vessel that takes blood **to** the glomerulus is the:", options: ["Efferent Arteriole", "Afferent Arteriole", "Peritubular Capillary", "Renal Artery"], answer: "Afferent Arteriole", sourcePage: "Urine Formation Diagram (p. 17)", summary: "The **Afferent Arteriole** brings blood **in** to the glomerulus for filtration." },
+            { topic: "Structure & Anatomy", question: "In the $\\text{Nephron}$, the blood vessel that takes blood **away** from the glomerulus is the:", options: ["Afferent Arteriole", "Efferent Arteriole", "Renal Vein", "Cortical Radiate Artery"], answer: "Efferent Arteriole", sourcePage: "Urine Formation Diagram (p. 17)", summary: "The **Efferent Arteriole** carries blood **away** from the glomerulus." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Peritubular Capillaries}$ surround the $\\text{Renal Tubule}$ and are involved in:", options: ["Secretion only", "Filtration only", "Reabsorption and Secretion", "Urine storage"], answer: "Reabsorption and Secretion", sourcePage: "Urine Formation Diagram (p. 17)", summary: "The $\\text{Peritubular Capillaries}$ are essential for returning needed substances to the blood (reabsorption) and adding more waste (secretion)." },
+            { topic: "Structure & Anatomy", question: "The waste product $\\text{Urea}$ is primarily derived from the breakdown of:", options: ["Carbohydrates", "Fats", "Protein", "Nucleic Acid"], answer: "Protein", sourcePage: "Waste Removal (p. 15)", summary: "**Urea** is the main nitrogenous waste product from **protein** metabolism." },
+            { topic: "Structure & Anatomy", question: "The waste product $\\text{Uric Acid}$ is primarily derived from the breakdown of:", options: ["Carbohydrates", "Protein", "Nucleic Acid", "Muscle Tissue"], answer: "Nucleic Acid", sourcePage: "Waste Removal (p. 15)", summary: "**Uric Acid** comes from the catabolism of $\\text{Nucleic Acid}$ (DNA/RNA) in the body." },
+            { topic: "Structure & Anatomy", question: "The waste product $\\text{Creatinine}$ is primarily derived from the activity of:", options: ["Protein breakdown", "Fat digestion", "Muscle activity and digesting meat", "Nucleic acid breakdown"], answer: "Muscle activity and digesting meat", sourcePage: "Waste Removal (p. 15)", summary: "**Creatinine** is a byproduct of $\\text{Creatine}$ phosphate metabolism in muscle." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Renal Artery}$ carries **unfiltered** blood to the kidney.", options: ["True", "False"], answer: "True", sourcePage: "Structure Diagram (p. 11)", summary: "This artery is the supply line for filtration." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Bladder}$ muscle is called the:", options: ["Renal Detrusor", "Urethra Muscle", "Peristaltic Muscle", "Detrusor Muscle"], answer: "Detrusor Muscle", sourcePage: "Ageing (p. 23)", summary: "The $\\text{Detrusor Muscle}$ is the muscular wall of the bladder." },
+            { topic: "Structure & Anatomy", question: "Which component of the $\\text{Nephron}$ is primarily responsible for filtering out waste, water, and dissolved molecules?", options: ["Tubule", "Collecting Duct", "Glomerulus", "Ureter"], answer: "Glomerulus", sourcePage: "Nephron (p. 6)", summary: "Filtration starts in the **Glomerulus**." },
+            { topic: "Structure & Anatomy", question: "The ureters are muscular tubes whose function is solely dependent on gravity to move urine to the bladder.", options: ["True", "False"], answer: "False", sourcePage: "Ureter (p. 8)", summary: "The $\\text{Ureters}$ rely on $\\text{peristalsis}$ (wave-like movements) in addition to gravity." },
+            { topic: "Structure & Anatomy", question: "The $\\text{involuntary}$ sphincter controls the flow of urine from the bladder into the urethra.", options: ["True", "False"], answer: "True", sourcePage: "Urethra (p. 10)", summary: "The $\\text{Internal Urethral Sphincter}$ is involuntary." },
+            { topic: "Structure & Anatomy", question: "In the $\\text{Nephron}$, the movement of substances from the blood back into the $\\text{Tubule}$ is called:", options: ["Filtration", "Reabsorption", "Secretion", "Excretion"], answer: "Secretion", sourcePage: "Nephron (p. 6)", summary: "**Secretion** moves additional waste from blood into the $\\text{Tubule}$ after filtration." },
+            { topic: "Structure & Anatomy", question: "Where is the $\\text{involuntary}$ urethral sphincter located relative to the bladder?", options: ["Distal end of the urethra", "In the ureter", "At the neck of the bladder", "Mid-urethra"], answer: "At the neck of the bladder", sourcePage: "Urethra (p. 10)", summary: "The $\\text{Internal Urethral Sphincter}$ is located at the junction of the bladder and $\\text{Urethra}$." },
+            { topic: "Structure & Anatomy", question: "What is the function of $\\text{Peritubular Capillaries}$ that surround the renal tubules?", options: ["Initial filtration of blood", "Hormone production", "Reabsorption and secretion", "Storing urine"], answer: "Reabsorption and Secretion", sourcePage: "Urine Formation Diagram (p. 17)", summary: "These capillaries are the site of exchange for the $\\text{Tubule}$." },
+            { topic: "Structure & Anatomy", question: "The kidneys are located in the $\\text{abdominal}$ cavity, attached to the back wall.", options: ["True", "False"], answer: "True", sourcePage: "Kidney Location (p. 4)", summary: "They are $\\text{retroperitoneal}$ (behind the abdominal cavity)." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Nephron}$ creates urine by the end of the $\\text{Secretion}$ step.", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "Once $\\text{Secretion}$ is complete, the remaining fluid is $\\text{Urine}$." },
+            { topic: "Structure & Anatomy", question: "Which part of the renal system is responsible for allowing urination to be $\\text{infrequent}$ and $\\text{controlled}$?", options: ["Urethra", "Kidneys", "Ureter", "Bladder"], answer: "Bladder", sourcePage: "Bladder (p. 9)", summary: "The $\\text{Bladder}$'s storage function allows for control." },
+            { topic: "Structure & Anatomy", question: "If the $\\text{Afferent Arteriole}$ vasoconstricts (narrows), the pressure in the $\\text{Glomerulus}$ will typically:", options: ["Increase", "Decrease", "Stay the same", "Cause reabsorption to stop"], answer: "Decrease", sourcePage: "Urine Formation Diagram (p. 17)", summary: "Restricting flow $\\text{in}$ causes filtration pressure to $\\text{Decrease}$." },
+            { topic: "Structure & Anatomy", question: "If the $\\text{Efferent Arteriole}$ vasoconstricts (narrows), the pressure in the $\\text{Glomerulus}$ will typically:", options: ["Increase", "Decrease", "Stay the same", "Cause reabsorption to increase"], answer: "Increase", sourcePage: "Urine Formation Diagram (p. 17)", summary: "Restricting flow $\\text{out}$ causes filtration pressure to $\\text{Increase}$." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Adrenal Glands}$ sit on top of the kidneys.", options: ["True", "False"], answer: "True", sourcePage: "Structure Diagram (p. 11)", summary: "These glands are part of the $\\text{Endocrine System}$ but are anatomically related." },
+            { topic: "Structure & Anatomy", question: "The final fluid that leaves the $\\text{Kidney}$ contains $\\text{Urea, Uric Acid, Creatine, Toxins, and Excess Fluid}$.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "These are the main waste products excreted." },
+            { topic: "Structure & Anatomy", question: "Which of the following describes the location of the $\\text{Kidney}$?", options: ["Fully anterior in the abdominal cavity", "Posterior to the $\\text{Inferior Vena Cava}$", "Attached to the back wall of the abdomen", "Attached to the diaphragm"], answer: "Attached to the back wall of the abdomen", sourcePage: "Kidney Location (p. 4)", summary: "They are $\\text{retroperitoneal}$ and fixed to the back wall." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Glomerular Filtration Rate}$ ($\text{GFR}$) is monitored to check the function of the:", options: ["Bladder", "Ureters", "Nephrons", "Urethra"], answer: "Nephrons", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The $\\text{GFR}$ is a measure of how well the **Nephrons** are filtering blood." },
+            { topic: "Structure & Anatomy", question: "Filtration is the process where plasma moves from the $\\text{Glomerulus}$ into the $\\text{Bowman's Capsule}$?", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "This is the first step of urine production." },
+            { topic: "Structure & Anatomy", question: "Which substance is an abnormal finding in the urine, indicating failure of the $\\text{Glomerular}$ filter?", options: ["Urea", "Creatinine", "Protein", "Excess Water"], answer: "Protein", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Large molecules like $\\text{Protein}$ should not pass through the healthy $\\text{Glomerulus}$." },
+            { topic: "Structure & Anatomy", question: "In the $\\text{Nephron}$, the $\\text{Tubule}$ is where the majority of $\\text{Reabsorption}$ and $\\text{Secretion}$ processes take place.", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "The $\\text{Tubules}$ fine-tune the filtrate to create urine." },
+            { topic: "Structure & Anatomy", question: "The final tube that carries urine out of the body is the $\\text{Urethra}$?", options: ["True", "False"], answer: "True", sourcePage: "Urethra (p. 10)", summary: "The $\\text{Urethra}$ is the exit duct." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Kidneys}$ are connected to the $\\text{Bladder}$ by two tubes called the $\\text{Ureters}$?", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 3)", summary: "One $\\text{Ureter}$ from each $\\text{Kidney}$." },
+            { topic: "Structure & Anatomy", question: "What is the primary function of the $\\text{Bladder}$?", options: ["Hormone secretion", "Blood filtration", "Urine storage", "Waste removal"], answer: "Urine storage", sourcePage: "Bladder (p. 9)", summary: "The bladder stores urine before elimination." },
+            { topic: "Structure & Anatomy", question: "The **Efferent Arteriole** is generally narrower than the $\\text{Afferent Arteriole}$ to help maintain high pressure in the glomerulus.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation Diagram (p. 17)", summary: "The high resistance of the $\\text{Efferent Arteriole}$ maintains the filtration pressure." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Kidneys}$ secrete $\\text{Urine}$.", options: ["True", "False"], answer: "False", sourcePage: "Kidney (p. 5)", summary: "The $\\text{Kidneys}$ produce urine, but the $\\text{Urethra}$ secretes/eliminates it." },
+            { topic: "Structure & Anatomy", question: "The $\\text{Nephron}$ creates $\\text{Urine}$.", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "The $\\text{Nephron}$ is the functional unit that produces urine." },
+            { topic: "Structure & Anatomy", question: "The tube that carries urine from the kidney to the bladder is the $\\text{Urethra}$?", options: ["True", "False"], answer: "False", sourcePage: "Structure (p. 3)", summary: "This tube is the $\\text{Ureter}$." },
+
+            // --- SECTION 2: URINE FORMATION & OSMOREGULATION (55 QUESTIONS) ---
+            { topic: "Urine Formation & Osmoregulation", question: "The process of urine production begins with $\\text{Blood Flow}$ into the kidney from which artery?", options: ["Renal Vein", "Inferior Vena Cava", "Aorta", "Pulmonary Artery"], answer: "Aorta", sourcePage: "Urine Formation (p. 16)", summary: "Blood enters the kidney via the $\\text{Renal Artery}$, which branches off the **Aorta**." },
+            { topic: "Urine Formation & Osmoregulation", question: "The first step of urine formation, where waste, water, and dissolved molecules are filtered out of the blood, is called:", options: ["Reabsorption", "Secretion", "Filtration", "Excretion"], answer: "Filtration", sourcePage: "Urine Formation (p. 16)", summary: "**Filtration** occurs in the $\\text{Glomerulus}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The step where nutrients, some waste, and some water are moved $\\text{back into the blood}$ from the tubule is called:", options: ["Filtration", "Reabsorption", "Secretion", "Excretion"], answer: "Reabsorption", sourcePage: "Urine Formation (p. 16)", summary: "**Reabsorption** prevents essential substances from being lost in the urine." },
+            { topic: "Urine Formation & Osmoregula", question: "The step where additional waste is moved from the blood back $\\text{into the tubule}$ (from the peritubular capillaries) is called:", options: ["Filtration", "Reabsorption", "Secretion", "Excretion"], answer: "Secretion", sourcePage: "Urine Formation (p. 16)", summary: "**Secretion** ensures that certain wastes and excess ions are efficiently removed." },
+            { topic: "Urine Formation & Osmoregulation", question: "The remaining fluid that leaves the kidney (containing urea, toxins, and excess fluid) is officially called:", options: ["Filtrate", "Plasma", "Urine", "Lymph"], answer: "Urine", sourcePage: "Urine Formation (p. 16)", summary: "**Urine** is the final product ready for $\\text{Excretion}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The entire process of urine production and fluid balance is heavily controlled by:", options: ["Digestion", "Peristalsis", "Osmoregulation", "Muscle Contraction"], answer: "Osmoregulation", sourcePage: "Urine Formation (p. 16)", summary: "**Osmoregulation** is the control of the internal balance between water and dissolved molecules." },
+            { topic: "Urine Formation & Osmoregulation", question: "$\\text{Osmosis}$ is defined as the movement of water across a membrane from:", options: ["High to low solute concentration", "Low to high water concentration", "High to low solvent concentration", "Low to low solute concentration"], answer: "High to low solvent concentration", sourcePage: "Osmoregulation (p. 18)", summary: "**Osmosis** is the movement of $\\text{water (solvent)}$ from an area of **high solvent** concentration to low solvent concentration." },
+            { topic: "Urine Formation & Osmoregulation", question: "When a red blood cell is placed in a $\\text{Hypertonic}$ solution (high solute concentration outside), water moves **out**, causing the cell to:", options: ["Swell (Lysis)", "Stay the same", "Shrink (Crenation)", "Burst"], answer: "Shrink (Crenation)", sourcePage: "Osmoregulation Diagram (p. 18)", summary: "**Hypertonic** means higher solute outside, causing water to leave the cell and $\\text{Shrink}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "When a red blood cell is placed in a $\\text{Isotonic}$ solution, what is the net movement of water?", options: ["Water moves rapidly out", "Water moves rapidly in", "No net movement", "Water moves in, but only slightly"], answer: "No net movement", sourcePage: "Osmoregulation Diagram (p. 18)", summary: "**Isotonic** means equal solute concentration, so there is **No net movement** of water." },
+            { topic: "Urine Formation & Osmoregulation", question: "When a red blood cell is placed in a $\\text{Hypotonic}$ solution (low solute concentration outside), water moves **in**, causing the cell to:", options: ["Shrink (Crenation)", "Swell (Lysis)", "Stay the same", "Pump out salt"], answer: "Swell (Lysis)", sourcePage: "Osmoregulation Diagram (p. 18)", summary: "**Hypotonic** means lower solute outside, causing water to enter the cell and $\\text{Swell}$ (and possibly burst/lyse)." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Antidiuretic Hormone (ADH)}$ is secreted by which gland?", options: ["Adrenal Gland", "Kidney", "Thyroid", "Pituitary"], answer: "Pituitary", sourcePage: "ADH (p. 19)", summary: "The **Pituitary** gland secretes $\\text{ADH}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The primary action of $\\text{ADH}$ is to stimulate the kidneys to reabsorb:", options: ["Sodium", "Urea", "Protein", "Water"], answer: "Water", sourcePage: "ADH (p. 19)", summary: "ADH acts on the collecting ducts to increase permeability to **Water**, thus conserving it." },
+            { topic: "Urine Formation & Osmoregulation", question: "ADH is secreted in response to $\\text{low fluid levels}$ in the body, which is sensed as:", options: ["High solute concentration (too thick)", "Low solute concentration (too dilute)", "High $\\text{pH}$", "Low $\\text{Creatinine}$"], answer: "High solute concentration (too thick)", sourcePage: "ADH (p. 19)", summary: "Low fluid volume leads to **High solute concentration** (osmolality), triggering $\\text{ADH}$ release." },
+            { topic: "Urine Formation & Osmoregulation", question: "By stimulating $\\text{Water Reabsorption}$, $\\text{ADH}$ effectively:", options: ["Increases urine production", "Reduces urine production", "Increases blood $\\text{pH}$", "Decreases blood volume"], answer: "Reduces urine production", sourcePage: "ADH (p. 19)", summary: "More water retained means less water excreted as urine, thus **Reducing urine production**." },
+            { topic: "Urine Formation & Osmoregulation", question: "The kidney secretes the hormone $\\text{Renin}$, which primarily regulates:", options: ["Blood $\\text{pH}$", "Calcium levels", "Extracellular fluid (blood and tissue fluids)", "Uric acid concentration"], answer: "Extracellular fluid (blood and tissue fluids)", sourcePage: "Renin (p. 19)", summary: "**Renin** initiates the $\\text{RAAS}$ cascade, which regulates fluid volume and subsequently **Blood Pressure**." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Reabsorption}$ step of urine formation occurs mostly from the $\\text{Tubule}$ back into the:", options: ["Glomerulus", "Afferent Arteriole", "Peritubular Capillaries", "Ureter"], answer: "Peritubular Capillaries", sourcePage: "Urine Formation Diagram (p. 17)", summary: "Needed substances are reabsorbed into the blood carried by the **Peritubular Capillaries**." },
+            { topic: "Urine Formation & Osmoregulation", question: "Filtration is a $\\text{non-selective}$ process where small molecules are pushed out of the blood.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "Filtration simply relies on size and pressure, making it $\\text{non-selective}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The kidneys monitor and manage the concentration of $\\text{water}$ and $\\text{salt}$ in the blood.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is the essence of $\\text{Osmoregulation}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "Which term means the movement of water (solvent) across a membrane from high solvent concentration to low solvent concentration?", options: ["Diffusion", "Filtration", "Active transport", "Osmosis"], answer: "Osmosis", sourcePage: "Osmoregulation (p. 18)", summary: "This is the definition of $\\text{Osmosis}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "If the concentration of solutes in the blood is $\\text{too high}$, $\\text{ADH}$ is secreted to $\\text{save water}$ and reduce urine volume.", options: ["True", "False"], answer: "True", sourcePage: "ADH (p. 19)", summary: "High solute concentration indicates dehydration, triggering $\\text{ADH}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The final volume of urine is determined by how much $\\text{water}$ is $\\text{reabsorbed}$ in the $\\text{Tubules}$ and $\\text{Collecting Ducts}$?", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "Water reabsorption controls the final concentration and volume of urine." },
+            { topic: "Urine Formation & Osmoregulation", question: "What substance is secreted into the urine as a result of protein breakdown?", options: ["Creatinine", "Uric Acid", "Urea", "Glucose"], answer: "Urea", sourcePage: "Waste Removal (p. 15)", summary: "The main product of amino acid (protein) catabolism is $\\text{Urea}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Peritubular Capillaries}$ are essential for transferring **reabsorbed** nutrients back into the general circulation.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation Diagram (p. 17)", summary: "They pick up the reabsorbed substances." },
+            { topic: "Urine Formation & Osmoregulation", question: "In the $\\text{Glomerulus}$, what provides the driving force for $\\text{Filtration}$?", options: ["Osmotic pressure", "Active transport", "Blood pressure", "Hormones"], answer: "Blood pressure", sourcePage: "Urine Formation (p. 16)", summary: "High $\\text{Blood Pressure}$ in the $\\text{Glomerulus}$ pushes plasma out." },
+            { topic: "Urine Formation & Osmoregulation", question: "The hormone $\\text{Renin}$ is secreted by the $\\text{Kidney}$ in response to:", options: ["Low potassium", "High blood volume", "Low blood pressure", "High $\\text{pH}$"], answer: "Low blood pressure", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The kidney secretes **Renin** when it senses **Low blood pressure** to initiate a cascade that raises $\\text{BP}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Kidney}$ is responsible for the $\\text{reabsorption}$ of $\\text{Calcium}$ and $\\text{Phosphate}$ levels.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The kidneys play a major role in mineral balance." },
+            { topic: "Urine Formation & Osmoregulation", question: "If the body has $\\text{excess fluid}$, $\\text{ADH}$ secretion would be:", options: ["Increased", "Decreased", "Unchanged", "Irrelevant"], answer: "Decreased", sourcePage: "ADH (p. 19)", summary: "If fluid is high, the body wants to excrete it, so $\\text{ADH}$ is **Decreased**." },
+            { topic: "Urine Formation & Osmoregulation", question: "The movement of urine from the $\\text{Bladder}$ through the $\\text{Urethra}$ to exit the body is called $\\text{Excretion}$ or:", options: ["Secretion", "Micturition", "Filtration", "Dialysis"], answer: "Micturition", sourcePage: "Urine Formation (p. 16)", summary: "Micturition is the medical term for $\\text{Urination}$ (Excretion)." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Tubule}$ primarily reabsorbs $\\text{nutrients}$ and $\\text{some water}$ back into the blood.", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "Essential components are retrieved here." },
+            { topic: "Urine Formation & Osmoregulation", question: "Which waste product is used to monitor $\\text{GFR}$ as it is consistently filtered and mostly **not reabsorbed**?", options: ["Urea", "Glucose", "Uric Acid", "Creatinine"], answer: "Creatinine", sourcePage: "Waste Removal (p. 15)", summary: "Serum **Creatinine** levels are used as an indicator of $\\text{GFR}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Kidney}$ activates $\\text{Vitamin D}$ to control $\\text{calcium}$ levels.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is crucial for bone health and mineral balance." },
+            { topic: "Urine Formation & Osmoregulation", question: "If a patient has $\\text{Hyponatremia}$ (low sodium in blood), the kidneys would likely increase $\\text{salt reabsorption}$ to compensate.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The kidneys monitor and manage $\\text{salt}$ concentration." },
+            { topic: "Urine Formation & Osmoregulation", question: "In the $\\text{Nephron}$, the $\\text{reabsorption}$ step is $\\text{selective}$ (regulated), unlike $\\text{filtration}$.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "The $\\text{Tubules}$ use transporters and hormones to selectively reabsorb only what is needed." },
+            { topic: "Urine Formation & Osmoregulation", question: "The definition of $\\text{Hypertonic}$ is a solution having a $\\text{lower}$ solute concentration than inside the cell.", options: ["True", "False"], answer: "False", sourcePage: "Osmoregulation Diagram (p. 18)", summary: "$\\text{Hypertonic}$ means $\\text{higher}$ solute concentration (water flows out)." },
+            { topic: "Urine Formation & Osmoregulation", question: "The hormone $\\text{ADH}$ prevents urine production when secreted.", options: ["True", "False"], answer: "True", sourcePage: "ADH (p. 19)", summary: "By forcing $\\text{water reabsorption}$, it effectively stops the formation of new urine." },
+            { topic: "Urine Formation & Osmoregulation", question: "The total output of urine is regulated to control the body's $\\text{fluid balance}$ and $\\text{blood volume}$?", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 13)", summary: "Controlling output is the primary way to regulate volume." },
+            { topic: "Urine Formation & Osmoregulation", question: "Urine is transported from the $\\text{Kidney}$ to the $\\text{Bladder}$ through $\\text{Peristalsis}$ and gravity.", options: ["True", "False"], answer: "True", sourcePage: "Ureter (p. 8)", summary: "Peristaltic waves in the $\\text{Ureter}$ assist the flow." },
+            { topic: "Urine Formation & Osmoregulation", question: "Renin secretion by the kidney regulates the amount of $\\text{extracellular fluid}$ which in turn regulates $\\text{blood pressure}$.", options: ["True", "False"], answer: "True", sourcePage: "Renin (p. 19)", summary: "Volume regulation is a key mechanism for $\\text{BP}$ control." },
+            { topic: "Urine Formation & Osmoregulation", question: "The movement of water (solvent) from $\\text{low to high solute}$ concentration is an alternative definition for:", options: ["Diffusion", "Filtration", "Osmosis", "Active transport"], answer: "Osmosis", sourcePage: "Osmoregulation (p. 18)", summary: "The movement is towards the higher solute side." },
+            { topic: "Urine Formation & Osmoregulation", question: "In the $\\text{Nephron}$, what is the final structure that collects the filtrate from multiple tubules?", options: ["Bowman's Capsule", "Loop of Henle", "Collecting Duct", "Ureter"], answer: "Collecting Duct", sourcePage: "Urine Formation Diagram (p. 17)", summary: "The $\\text{Collecting Duct}$ concentrates the urine under $\\text{ADH}$ influence." },
+            { topic: "Urine Formation & Osmoregulation", question: "The waste product $\\text{Creatinine}$ is primarily used as a marker for assessing kidney function.", options: ["True", "False"], answer: "True", sourcePage: "Waste Removal (p. 15)", summary: "It helps calculate $\\text{GFR}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Glomerulus}$ primarily filters small molecules like $\\text{Glucose}$, $\\text{Amino Acids}$, and $\\text{Ions}$ out of the blood.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "These smaller molecules pass through the filter barrier." },
+            { topic: "Urine Formation & Osmoregulation", question: "The term $\\text{Osmoregulation}$ is used to describe the kidney's control of $\\text{fluid balance}$ in the body.", options: ["True", "False"], answer: "True", sourcePage: "Osmoregulation (p. 18)", summary: "It is the control of water and salt balance." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Reabsorption}$ step is responsible for returning $\\text{over 99%}$ of the filtered water back to the blood.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "The majority of the filtered volume must be $\\text{Reabsorbed}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "If the body is $\\text{over-hydrated}$, the pituitary gland would secrete $\\text{more ADH}$ to increase water reabsorption.", options: ["True", "False"], answer: "False", sourcePage: "ADH (p. 19)", summary: "If over-hydrated, $\\text{ADH}$ would be $\\text{suppressed}$ to allow water to be excreted." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Bladder}$'s capacity is generally equivalent to the amount of urine produced in a full day.", options: ["True", "False"], answer: "False", sourcePage: "Bladder (p. 9)", summary: "The daily output is much higher (over 1L) than the bladder capacity ($\\text{400-600 mls}$)." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Tubule}$ is where the $\\text{final urine concentration}$ is mostly adjusted.", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "Final adjustments of $\\text{water}$ and $\\text{solute}$ occur in the $\\text{Distal Tubule}$ and $\\text{Collecting Duct}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Uric Acid}$ waste product is primarily eliminated by the kidney.", options: ["True", "False"], answer: "True", sourcePage: "Waste Removal (p. 15)", summary: "It is filtered and secreted." },
+            { topic: "Urine Formation & Osmoregulation", question: "The kidney regulates $\\text{Blood Pressure}$ by controlling the amount of $\\text{Salt}$ and $\\text{Water}$ that is reabsorbed.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "More salt and water reabsorbed $\\to$ higher blood volume $\\to$ higher $\\text{BP}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "In the $\\text{Hypotonic}$ state for a red blood cell, the solute concentration is $\\text{lower}$ outside the cell.", options: ["True", "False"], answer: "True", sourcePage: "Osmoregulation Diagram (p. 18)", summary: "This causes water to rush in." },
+            { topic: "Urine Formation & Osmoregulation", question: "The flow of urine from the kidney into the ureter is facilitated by the muscle layer of the ureter.", options: ["True", "False"], answer: "True", sourcePage: "Ureter (p. 8)", summary: "The muscle layer performs $\\text{Peristalsis}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "Which hormone produced by the kidney is involved in regulating $\\text{blood pressure}$?", options: ["Antidiuretic Hormone (ADH)", "Erythropoietin (EPO)", "Calcitriol", "Renin"], answer: "Renin", sourcePage: "Renin (p. 19)", summary: "Renin is the key enzyme that initiates the $\\text{RAAS}$ system." },
+            { topic: "Urine Formation & Osmoregulation", question: "Waste products are $\\text{filtered}$ out of the blood and $\\text{secreted}$ back into the tubules.", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "Wastes are removed via both $\\text{Filtration}$ and $\\text{Secretion}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The majority of the $\\text{filtration}$ of blood occurs in the $\\text{Glomerulus}$?", options: ["True", "False"], answer: "True", sourcePage: "Nephron (p. 6)", summary: "This is the primary filtration site." },
+            { topic: "Urine Formation & Osmoregulation", question: "If the body has $\\text{high fluid levels}$, the involuntary $\\text{sphincter}$ would contract more strongly.", options: ["True", "False"], answer: "False", sourcePage: "ADH (p. 19)", summary: "High fluid levels would suppress $\\text{ADH}$ to $\\text{increase urination}$, not contract the $\\text{sphincter}$." },
+            { topic: "Urine Formation & Osmoregulation", question: "The $\\text{Reabsorption}$ process in the $\\text{Nephron}$ includes the retrieval of $\\text{Glucose}$ and $\\text{Amino Acids}$?", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "These are essential nutrients that must be saved." },
+            { topic: "Urine Formation & Osmoregulation", question: "$\\text{Creatinine}$ is a waste product that is $\\text{reabsorbed}$ back into the blood from the $\\text{Tubule}$.", options: ["True", "False"], answer: "False", sourcePage: "Waste Removal (p. 15)", summary: "It is mostly **not** reabsorbed, making it a good $\\text{GFR}$ marker." },
+            { topic: "Urine Formation & Osmoregulation", question: "The final step of urine flow is $\\text{Urination}$ through the $\\text{Urethra}$?", options: ["True", "False"], answer: "True", sourcePage: "Urine Formation (p. 16)", summary: "This is the $\\text{Excretion}$ stage." },
+
+            // --- SECTION 3: HOMEOSTASIS & ENDOCRINE ROLE (40 QUESTIONS) ---
+            { topic: "Homeostasis & Endocrine Role", question: "The general definition of $\\text{Homeostasis}$ is the stability of internal conditions maintained by living organisms, often described as:", options: ["Filtration and drainage", "Keep things balanced", "Systemic control", "Muscle contraction"], answer: "Keep things balanced", sourcePage: "Homeostasis Definition (p. 21)", summary: "**Homeostasis** literally means 'stable state'." },
+            { topic: "Homeostasis & Endocrine Role", question: "Which of the following is $\\text{NOT}$ a function of the renal system in maintaining $\\text{Homeostasis}$?", options: ["Regulates waste and toxin levels", "Regulates blood glucose levels directly", "Regulates blood $\\text{pH}$ (acidity)", "Regulates fluid level and blood volume"], answer: "Regulates blood glucose levels directly", sourcePage: "Homeostasis Role (p. 20)", summary: "Glucose is regulated primarily by the $\\text{Endocrine System}$ ($\\text{Pancreas}$). While the kidney reabsorbs glucose, it is $\\text{not}$ the primary regulator." },
+            { topic: "Homeostasis & Endocrine Role", question: "The renal system regulates $\\text{blood volume}$ by controlling the output of:", options: ["Hormones", "Electrolytes", "Urine", "Renin"], answer: "Urine", sourcePage: "Homeostasis Role (p. 20)", summary: "Less $\\text{Urine}$ output means more volume retained, which increases $\\text{Blood Volume}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidneys regulate $\\text{blood pressure}$ by secreting $\\text{Renin}$, which raises blood pressure by increasing the amount of:", options: ["Adrenaline", "Angiotensin $\\text{II}$", "Antidiuretic Hormone ($\text{ADH}$)", "Calcium"], answer: "Angiotensin $\\text{II}$", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "**Renin** activates the $\\text{RAAS}$ cascade, leading to the formation of $\\text{Angiotensin II}$ (a powerful vasoconstrictor)." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidneys regulate $\\text{blood $\\text{pH}$}$ (acidity) by adjusting the excretion or reabsorption of:", options: ["Urea", "Phosphate", "Bicarbonate and Hydrogen ions", "Sodium and Chloride"], answer: "Bicarbonate and Hydrogen ions", sourcePage: "Homeostasis Role (p. 20)", summary: "The kidney works with the $\\text{respiratory system}$ to manage $\\text{pH}$ by handling $\\text{Bicarbonate}$ and $\\text{Hydrogen ions}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidneys regulate $\\text{blood oxygen levels}$ by producing which hormone that stimulates red blood cell production in the bone marrow?", options: ["Renin", "Angiotensin $\\text{II}$", "Erythropoietin ($\text{EPO}$)", "Calcitriol"], answer: "Erythropoietin ($\text{EPO}$)", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "**Erythropoietin** ($\text{EPO}$) is released in response to $\\text{Hypoxia}$ (low $\\text{O}_{2}$)." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney ensures $\\text{Calcium}$ and $\\text{Phosphate}$ levels are healthy by activating a form of which vitamin?", options: ["Vitamin $\\text{A}$", "Vitamin $\\text{C}$", "Vitamin $\\text{D}$", "Vitamin $\\text{K}$"], answer: "Vitamin $\\text{D}$", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The kidney converts $\\text{Vitamin D}$ into its active form ($\\text{Calcitriol}$) for calcium homeostasis." },
+            { topic: "Homeostasis & Endocrine Role", question: "A patient with chronic kidney disease may develop $\\text{Anemia}$ (low red blood cell count) due to a deficiency in which kidney hormone?", options: ["Renin", "Angiotensin $\\text{II}$", "Antidiuretic Hormone ($\text{ADH}$)", "Erythropoietin ($\text{EPO}$)", ], answer: "Erythropoietin ($\text{EPO}$)", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Reduced kidney function leads to less **EPO**, causing $\\text{Anemia}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney monitors and regulates the concentration of $\\text{Salt}$ and $\\text{Water}$ in the blood.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is its osmoregulatory function." },
+            { topic: "Homeostasis & Endocrine Role", question: "If blood pressure is $\\text{too low}$, the kidney increases $\\text{Renin}$ production to help raise $\\text{BP}$.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Renin is a direct response to $\\text{Hypotension}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The renal system is the body's filtration and $\\text{drainage}$ system.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 13)", summary: "It manages fluid removal and waste." },
+            { topic: "Homeostasis & Endocrine Role", question: "Regulating $\\text{blood $\\text{pH}$}$ is a critical homeostatic role of the kidneys.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "It prevents $\\text{acidosis}$ or $\\text{alkalosis}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The $\\text{Glomerular Filtration Rate}$ ($\text{GFR}$) is monitored to ensure the kidney is effectively removing:", options: ["Hormones", "Water", "Waste from the blood", "Calcium"], answer: "Waste from the blood", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "$\\text{GFR}$ is the main measure of filtration efficiency for $\\text{waste}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney is the main site for converting $\\text{Vitamin $\\text{D}$}$ into its active form.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is the active $\\text{Vitamin D}$ form, $\\text{Calcitriol}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The primary way the kidney regulates $\\text{blood volume}$ is through the hormone $\\text{Erythropoietin}$ ($\text{EPO}$).", options: ["True", "False"], answer: "False", sourcePage: "Homeostasis Role (p. 20)", summary: "Volume is regulated by $\\text{ADH}$ and $\\text{Renin/Angiotensin II}$ ($\text{RAAS}$), not primarily $\\text{EPO}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "If the $\\text{Kidney}$ is working correctly, it prevents large molecules like $\\text{Protein}$ from escaping into the urine.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The $\\text{Glomerular}$ filter should block $\\text{Protein}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney's ability to maintain a healthy balance of $\\text{Salt}$ and $\\text{Water}$ is a process called $\\text{Osmoregulation}$?", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "Osmoregulation is the $\\text{water}$ and $\\text{solute}$ balance." },
+            { topic: "Homeostasis & Endocrine Role", question: "The hormone $\\text{Renin}$ ultimately leads to $\\text{vasoconstriction}$ (narrowing of vessels) to increase $\\text{BP}$?", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is a key action of $\\text{Angiotensin II}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The process of maintaining internal stability is called $\\text{Homeostasis}$?", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Definition (p. 21)", summary: "This is the core concept." },
+            { topic: "Homeostasis & Endocrine Role", question: "Which hormone is secreted by the pituitary to regulate $\\text{water reabsorption}$ in the kidney?", options: ["Renin", "Erythropoietin", "Antidiuretic Hormone ($\text{ADH}$)", "Angiotensin $\\text{II}$"], answer: "Antidiuretic Hormone ($\text{ADH}$)", sourcePage: "ADH (p. 19)", summary: "ADH is the $\\text{water-saving}$ hormone." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney's role in $\\text{Phosphate}$ homeostasis involves regulating its $\\text{reabsorption}$ in the kidney.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "The $\\text{Tubules}$ control how much $\\text{Phosphate}$ is reabsorbed or excreted." },
+            { topic: "Homeostasis & Endocrine Role", question: "Which substance's level in the blood is often used to estimate $\\text{GFR}$?", options: ["Urea", "Protein", "Creatinine", "Glucose"], answer: "Creatinine", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Blood $\\text{Creatinine}$ is used to estimate $\\text{eGFR}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "If a patient is $\\text{acidotic}$ (blood $\\text{pH}$ is low), the kidney will increase the excretion of $\\text{Hydrogen ions}$ ($\text{acid}$).", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "The kidney compensates for $\\text{Acidosis}$ by removing $\\text{acid}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney's role in $\\text{blood pressure}$ is to $\\text{sense}$ the pressure in its own blood vessels and respond with $\\text{Renin}$ production.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This local sensing is key to the $\\text{RAAS}$ system." },
+            { topic: "Homeostasis & Endocrine Role", question: "The $\\text{Renal System}$ is responsible for regulating $\\text{blood electrolytes}$?", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "Electrolytes include $\\text{Sodium, Potassium, Chloride}$, etc." },
+            { topic: "Homeostasis & Endocrine Role", question: "The primary stimulus for $\\text{Erythropoietin}$ ($\text{EPO}$) release is $\\text{low oxygen levels}$ in the blood.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Low $\\text{O}_{2}$ (Hypoxia) triggers $\\text{EPO}$ to stimulate $\\text{RBC}$ production." },
+            { topic: "Homeostasis & Endocrine Role", question: "The active form of $\\text{Vitamin D}$ synthesized by the kidney helps make $\\text{strong bones}$ by controlling $\\text{Calcium}$.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is the final pathway for $\\text{Vitamin D}$ activation." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney is the main organ for removing $\\text{water-soluble toxins}$ from the body.", options: ["True", "False"], answer: "True", sourcePage: "Waste Removal (p. 15)", summary: "It filters and excretes $\\text{water-soluble}$ substances." },
+            { topic: "Homeostasis & Endocrine Role", question: "If the kidney fails, the ability to regulate $\\text{Blood Pressure, $\\text{pH}$}$, and $\\text{Blood Volume}$ is severely disrupted.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Renal failure disrupts all these homeostatic functions." },
+            { topic: "Homeostasis & Endocrine Role", question: "The renal system secretes and $\\text{receives}$ hormones as part of its regulatory function.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 13)", summary: "It secretes $\\text{Renin}$ and $\\text{EPO}$ and receives $\\text{ADH}$ and $\\text{Aldosterone}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The conversion of $\\text{Vitamin $\\text{D}$}$ to its active form is an $\\text{endocrine}$ function of the kidney.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "It involves the production of a $\\text{hormone}$ ($\\text{Calcitriol}$)." },
+            { topic: "Homeostasis & Endocrine Role", question: "In maintaining $\\text{Homeostasis}$, the kidney works with the $\\text{Lungs}$ to control $\\text{Blood $\\text{pH}$}$?", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "The $\\text{Lungs}$ remove $\\text{CO}_{2}$ (acid), and the $\\text{Kidney}$ adjusts $\\text{Bicarbonate}$ and $\\text{Hydrogen}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "Which hormone is secreted by the $\\text{Adrenal Gland}$ and acts on the kidney to promote $\\text{Sodium}$ reabsorption?", options: ["Renin", "ADH", "Erythropoietin", "Aldosterone"], answer: "Aldosterone", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "While not explicitly in the $\\text{PPt}$, the $\\text{RAAS}$ system includes $\\text{Aldosterone}$ from the $\\text{Adrenal Gland}$ acting on the $\\text{Kidney}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The $\\text{Kidney}$'s primary role is described as the body's filtration and drainage system.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 13)", summary: "This summarizes its $\\text{fluid}$ and $\\text{waste}$ management." },
+            { topic: "Homeostasis & Endocrine Role", question: "The $\\text{Kidney}$ regulates the amount of water in the body, which directly impacts $\\text{blood pressure}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "More water $\\to$ more volume $\\to$ higher $\\text{BP}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "The $\\text{Homeostatic}$ function of the $\\text{Kidney}$ includes regulating $\\text{Electrolytes}$ like $\\text{Sodium, Potassium}$, and $\\text{Chloride}$?", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "Electrolyte balance is crucial." },
+            { topic: "Homeostasis & Endocrine Role", question: "The $\\text{Kidneys}$ are the only organs involved in the regulation of $\\text{blood pressure}$.", options: ["True", "False"], answer: "False", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "The $\\text{Cardiovascular}$ and $\\text{Nervous Systems}$ are also heavily involved." },
+            { topic: "Homeostasis & Endocrine Role", question: "The primary purpose of $\\text{Homeostasis}$ is to keep the body's internal conditions in a state of flux.", options: ["True", "False"], answer: "False", sourcePage: "Homeostasis Definition (p. 21)", summary: "The goal is $\\text{stability}$ or $\\text{balance}$." },
+            { topic: "Homeostasis & Endocrine Role", question: "If the $\\text{Kidney}$ cannot activate $\\text{Vitamin D}$, a person might develop $\\text{weak bones}$ (osteoporosis).", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Active $\\text{Vitamin D}$ is needed for $\\text{Calcium}$ absorption." },
+            { topic: "Homeostasis & Endocrine Role", question: "The kidney produces $\\text{Erythropoietin}$ ($\text{EPO}$) in response to $\\text{Hypotension}$ (low blood pressure).", options: ["True", "False"], answer: "False", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "EPO is released in response to $\\text{Hypoxia}$ (low $\\text{O}_{2}$), $\\text{not low BP}$ (that is $\\text{Renin}$)." },
+
+            // --- SECTION 4: LIFESPAN & AGEING (40 QUESTIONS) ---
+            { topic: "Lifespan & Ageing", question: "From the moment a baby is born, their renal system functions the same as an adult's, except for the:", options: ["Filtration efficiency", "Volume excreted in urine output", "Need for $\\text{ADH}$", "Number of nephrons"], answer: "Volume excreted in urine output", sourcePage: "Childhood-Adulthood (p. 23)", summary: "The $\\text{anatomical}$ and $\\text{functional}$ aspects are the same, but the **Volume excreted** is proportional to size." },
+            { topic: "Lifespan & Ageing", question: "Which anatomical feature is $\\text{different}$ in a baby's renal system compared to a fully grown adult?", options: ["The location of the kidneys", "The structure of the $\\text{Nephron}$", "The anatomy is the same, just smaller", "The bladder capacity is higher"], answer: "The anatomy is the same, just smaller", sourcePage: "Childhood-Adulthood (p. 23)", summary: "The structures are fully formed and functional, just smaller." },
+            { topic: "Lifespan & Ageing", question: "With $\\text{Ageing}$, the number of $\\text{Nephrons}$ in the kidney generally:", options: ["Increases", "Remains stable", "Decreases", "Increases in size"], answer: "Decreases", sourcePage: "Ageing (p. 23)", summary: "There is a progressive $\\text{Decrease}$ in the number of functional $\\text{Nephrons}$." },
+            { topic: "Lifespan & Ageing", question: "With $\\text{Ageing}$, the $\\text{Glomerular Filtration Rate}$ ($\text{GFR}$) generally:", options: ["Increases", "Remains stable", "Decreases", "Becomes erratic"], answer: "Decreases", sourcePage: "Ageing (p. 23)", summary: "Fewer $\\text{Nephrons}$ and other changes lead to a **Decrease in $\\text{GFR}$**." },
+            { topic: "Lifespan & Ageing", question: "As a person $\\text{Ages}$, the $\\text{Renal Tubules}$ function $\\text{less effectively}$ in processes like reabsorption and secretion.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "The $\\text{Tubules}$ are less efficient at fine-tuning the filtrate." },
+            { topic: "Lifespan & Ageing", question: "A key consequence of aging on kidney function is the reduced ability to $\\text{concentrate urine}$ (meaning urine is often $\\text{more dilute}$).", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "The kidney struggles to conserve $\\text{Water}$ under hormonal control." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Detrusor Muscle}$ (bladder muscle) is a smooth muscle that $\\text{contracts}$ to expel urine.", options: ["True", "False"], answer: "True", sourcePage: "Urethra (p. 10)", summary: "Contraction of the $\\text{Detrusor}$ causes urination." },
+            { topic: "Lifespan & Ageing", question: "The aging process reduces the ability of the $\\text{Detrusor Muscle}$ to $\\text{contract}$, which contributes to:", options: ["Increased bladder capacity", "Decreased urination frequency", "Increased urgency and frequency of urination", "Better sphincter control"], answer: "Increased urgency and frequency of urination", sourcePage: "Ageing (p. 23)", summary: "Reduced contractility leads to incomplete emptying and signals for $\\text{Urgency}$." },
+            { topic: "Lifespan & Ageing", question: "What event in a woman's life is listed as relaxing the $\\text{urethral sphincter}$ and $\\text{pelvic floor}$, increasing the risk of $\\text{incontinence}$?", options: ["Menopause", "Childbirth", "Severe illness", "Aging itself"], answer: "Childbirth", sourcePage: "Ageing (p. 23)", summary: "**Childbirth** can cause physical stress and damage to the supporting structures." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{GFR}$ is a measure of the volume of fluid filtered from the blood into $\\text{Bowman's Capsule}$ per unit of time.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is the definition of $\\text{GFR}$." },
+            { topic: "Lifespan & Ageing", question: "As $\\text{GFR}$ decreases with age, the kidney's ability to excrete waste like $\\text{Creatinine}$ is reduced.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "A lower $\\text{GFR}$ means poorer $\\text{waste}$ removal." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Kidney}$'s ability to $\\text{concentrate urine}$ is mostly determined by its ability to reabsorb $\\text{salt}$ and $\\text{water}$ in the $\\text{Tubules}$ and $\\text{Collecting Ducts}$?", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "The countercurrent mechanism responsible for concentration becomes less effective." },
+            { topic: "Lifespan & Ageing", question: "The effect of aging on the bladder muscle leads to $\\text{urinary retention}$ (incomplete emptying).", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "Reduced contractility of the $\\text{Detrusor}$ causes the bladder to hold residual urine." },
+            { topic: "Lifespan & Ageing", question: "If the $\\text{Renal Tubules}$ function $\\text{less effectively}$ with age, the reabsorption of essential $\\text{nutrients}$ may be compromised.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "The $\\text{Tubules}$ are responsible for $\\text{nutrient}$ reabsorption." },
+            { topic: "Lifespan & Ageing", question: "A child's urine output volume is typically $\\text{higher}$ per $\\text{kg}$ of body weight than an adult's.", options: ["True", "False"], answer: "True", sourcePage: "Childhood-Adulthood (p. 23)", summary: "Their proportionally higher metabolic rate leads to higher volume output." },
+            { topic: "Lifespan & Ageing", question: "The major $\\text{long-term}$ consequence of a $\\text{decreasing GFR}$ is the accumulation of $\\text{waste products}$ in the blood.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "This accumulation is the definition of $\\text{Renal Failure}$ or $\\text{CKD}$." },
+            { topic: "Lifespan & Ageing", question: "The involuntary $\\text{sphincter}$ is located at the neck of the $\\text{Bladder}$ and relaxes when the bladder is $\\text{full}$?", options: ["True", "False"], answer: "True", sourcePage: "Urethra (p. 10)", summary: "Its relaxation triggers the urge to $\\text{Urinate}$." },
+            { topic: "Lifespan & Ageing", question: "The risk of $\\text{Incontinence}$ increases with age, particularly in women after $\\text{Childbirth}$?", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "Weakening of the $\\text{pelvic floor}$ is a contributing factor." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Renal System}$ is $\\text{fully functional}$ from the moment of birth.", options: ["True", "False"], answer: "True", sourcePage: "Childhood-Adulthood (p. 23)", summary: "Unlike the $\\text{foetal circulation}$ that bypasses the $\\text{Lungs}$, the $\\text{Renal System}$ is immediately operational." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Kidney}$ becomes $\\text{less able}$ to concentrate urine due to the loss of $\\text{Nephrons}$ and $\\text{Tubule}$ function.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "This impairs the ability to conserve $\\text{Water}$." },
+            { topic: "Lifespan & Ageing", question: "A decrease in $\\text{GFR}$ with age is a completely $\\text{normal physiological}$ change.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "It is an expected part of the aging process." },
+            { topic: "Lifespan & Ageing", question: "The volume of $\\text{urine output}$ is a $\\text{key indicator}$ of kidney function in both adults and children.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Low output can indicate $\\text{Acute Renal Failure}$." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Urethra}$ is controlled by a voluntary $\\text{sphincter}$ that allows conscious control over $\\text{Urination}$?", options: ["True", "False"], answer: "True", sourcePage: "Urethra (p. 10)", summary: "The $\\text{External Urethral Sphincter}$ is voluntary." },
+            { topic: "Lifespan & Ageing", question: "The reduction in the ability of the $\\text{Detrusor Muscle}$ to contract fully leads to $\\text{decreased}$ urination $\\text{frequency}$?", options: ["True", "False"], answer: "False", sourcePage: "Ageing (p. 23)", summary: "It leads to **Increased** urgency and frequency due to residual urine." },
+            { topic: "Lifespan & Ageing", question: "The loss of $\\text{Nephrons}$ due to aging directly reduces the kidney's capacity to $\\text{filter blood}$.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "Fewer $\\text{Nephrons}$ means less total filtration surface." },
+            { topic: "Lifespan & Ageing", question: "A patient with reduced ability to $\\text{concentrate urine}$ will produce urine that is $\\text{lighter}$ in color and more $\\text{dilute}$.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "This is a sign of poor $\\text{water}$ reabsorption." },
+            { topic: "Lifespan & Ageing", question: "The anatomy of the $\\text{Renal System}$ in a child is $\\text{proportionally}$ the same as an adult.", options: ["True", "False"], answer: "True", sourcePage: "Childhood-Adulthood (p. 23)", summary: "The structures are functional and appropriately sized." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{GFR}$ is considered the gold standard measure for $\\text{overall kidney function}$.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "It is the best clinical measure of $\\text{Nephron}$ health." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{risk of incontinence}$ can be mitigated by strengthening the $\\text{pelvic floor muscles}$.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "Pelvic floor exercises are a common intervention." },
+            { topic: "Lifespan & Ageing", question: "The aging kidney is $\\text{less responsive}$ to hormones like $\\text{ADH}$ that control water reabsorption.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "This contributes to the inability to concentrate urine." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Detrusor Muscle}$ is located in the walls of the $\\text{Bladder}$?", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "It is the muscle layer of the $\\text{Bladder}$ wall." },
+            { topic: "Lifespan & Ageing", question: "The reduction in $\\text{GFR}$ with age is primarily due to $\\text{decreased blood flow}$ to the kidneys.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "Reduced blood flow and $\\text{Nephron}$ loss both contribute." },
+            { topic: "Lifespan & Ageing", question: "A low $\\text{urine output}$ (Oliguria) is defined as less than $\\text{0.5ml/kg/hr}$ in a healthy adult.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "This is the minimum threshold for $\\text{healthy kidneys}$." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Ageing}$ process causes the $\\text{Renal Tubules}$ to function $\\text{more effectively}$ at reabsorbing $\\text{nutrients}$.", options: ["True", "False"], answer: "False", sourcePage: "Ageing (p. 23)", summary: "Functionality $\\text{decreases}$." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Urethral Sphincter}$ relaxes $\\text{voluntarily}$ during $\\text{Urination}$?", options: ["True", "False"], answer: "True", sourcePage: "Urethra (p. 10)", summary: "The $\\text{External Sphincter}$ is $\\text{voluntary}$." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Kidney}$'s primary role remains $\\text{waste removal}$ and $\\text{homeostasis}$ throughout the lifespan.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 13)", summary: "These functions are maintained despite age-related decline." },
+            { topic: "Lifespan & Ageing", question: "The loss of $\\text{Nephrons}$ is generally $\\text{irreversible}$.", options: ["True", "False"], answer: "True", sourcePage: "Ageing (p. 23)", summary: "Nephrons cannot regenerate." },
+            { topic: "Lifespan & Ageing", question: "A major difference between child and adult renal function is the absolute $\\text{anatomical size}$ of the $\\text{Kidney}$.", options: ["True", "False"], answer: "True", sourcePage: "Childhood-Adulthood (p. 23)", summary: "Size increases with $\\text{growth}$." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{GFR}$ test is used to detect $\\text{early signs}$ of $\\text{Chronic Kidney Disease}$ ($\text{CKD}$).", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "Declining $\\text{GFR}$ is the main indicator of $\\text{CKD}$." },
+            { topic: "Lifespan & Ageing", question: "The $\\text{Aging Kidney}$ is $\\text{less effective}$ at regulating $\\text{acid-base balance}$ (pH).", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis Role (p. 20)", summary: "Reduced $\\text{Tubule}$ function impairs $\\text{H}^+$ and $\\text{HCO}_{3}^-$ handling." },
+
+            // --- SECTION 5: PATHOLOGY & ACUTE RENAL FAILURE (20 QUESTIONS) ---
+            { topic: "Pathology & Acute Renal Failure", question: "In $\\text{Acute Renal Failure}$ ($\text{ARF}$), kidney function drops to $\\text{less than}$ what percentage of its normal level?", options: ["50%", "25%", "15%", "5%"], answer: "15%", sourcePage: "Acute Renal Failure (p. 24)", summary: "**Acute Renal Failure** is defined by a severe, sudden drop in function, often to $\\text{less than 15%}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "ARF develops $\\text{rapidly}$ over the course of:", options: ["Months to years", "Several hours or days", "Weeks to months", "Decades"], answer: "Several hours or days", sourcePage: "Acute Renal Failure (p. 24)", summary: "The 'Acute' nature means it is a **rapid** onset condition." },
+            { topic: "Pathology & Acute Renal Failure", question: "The primary problem in $\\text{ARF}$ is that $\\text{waste products}$ begin to $\\text{accumulate}$ in the blood, causing:", options: ["Improved fluid balance", "Fewer health issues", "Health issues", "Weight loss"], answer: "Health issues", sourcePage: "Acute Renal Failure (p. 24)", summary: "Waste accumulation leads to $\\text{Uremia}$ and multiple systemic $\\text{Health issues}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "ARF causes disturbances in the $\\text{brain}$ that can $\\text{prevent feedback systems}$ and $\\text{prevent seeking treatment}$?", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Altered mental status from uremic toxins can inhibit self-care and $\\text{help-seeking}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "A key $\\text{Symptom}$ of $\\text{ARF}$ is $\\text{Decreased Urine Output}$, also known as $\\text{Oliguria}$?", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure Symptoms (p. 25)", summary: "Low $\\text{Urine Output}$ is a classic sign of $\\text{ARF}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "The $\\text{loss of appetite}$ and $\\text{shortness of breath}$ are listed as $\\text{Symptoms}$ of $\\text{ARF}$.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure Symptoms (p. 25)", summary: "These are common systemic symptoms." },
+            { topic: "Pathology & Acute Renal Failure", question: "The accumulation of fluid due to $\\text{ARF}$ can lead to $\\text{Edema}$ (swelling) and $\\text{Chest Pain/Pressure}$?", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure Symptoms (p. 25)", summary: "Fluid overload causes $\\text{Edema}$ and can lead to $\\text{pulmonary edema}$ (shortness of breath/chest pressure)." },
+            { topic: "Pathology & Acute Renal Failure", question: "An $\\text{Irregular Heartbeat}$ ($\text{Arrhythmia}$) can be a symptom of $\\text{ARF}$ due to the kidney's failure to regulate:", options: ["Blood pressure", "Blood glucose", "Electrolyte levels (e.g., Potassium)", "Hormone secretion"], answer: "Electrolyte levels (e.g., Potassium)", sourcePage: "Acute Renal Failure Symptoms (p. 25)", summary: "High $\\text{Potassium}$ ($\text{Hyperkalemia}$), a result of renal failure, is a major cause of $\\text{Irregular Heartbeat}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "Which $\\text{Treatment}$ involves removing waste and fluid from the blood when the kidneys cannot (often a temporary fix)?", options: ["IV Fluids", "Diuretics", "Dialysis", "Transplant"], answer: "Dialysis", sourcePage: "Acute Renal Failure (p. 24)", summary: "**Dialysis** manually performs the filtration and waste removal function of the kidney." },
+            { topic: "Pathology & Acute Renal Failure", question: "A potential $\\text{Long-Term}$ treatment for irreversible $\\text{Renal Failure}$ is a $\\text{Kidney Transplant}$?", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "A $\\text{Transplant}$ is the only cure for $\\text{End-Stage Renal Disease}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "The normal $\\text{minimum}$ adult urine output for a healthy kidney is $\\text{0.5ml/kg/hr}$.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Output below this can indicate a failure to clear waste and fluid." },
+            { topic: "Pathology & Acute Renal Failure", question: "In $\\text{ARF}$, the body's entire system of $\\text{Homeostasis}$ is disrupted due to the kidney's central role.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "The kidney regulates $\\text{Volume, $\\text{pH}$, and Electrolytes}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "The $\\text{Treatment}$ for $\\text{ARF}$ often includes $\\text{IV Fluids}$ with close monitoring of $\\text{fluid balance}$ to prevent $\\text{overload}$ or $\\text{dehydration}$.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Fluid management is critical." },
+            { topic: "Pathology & Acute Renal Failure", question: "The $\\text{Kidneys}$ are functioning at $\\text{less than 15%}$ of normal level in $\\text{Acute Renal Failure}$?", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "This defines the severity of the failure." },
+            { topic: "Pathology & Acute Renal Failure", question: "A symptom of $\\text{ARF}$ is $\\text{Edema}$ (swelling), which is a buildup of fluid in the tissues.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure Symptoms (p. 25)", summary: "Fluid retention causes $\\text{Edema}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "$\\text{Diuretics}$ are often used in the $\\text{Treatment}$ of $\\text{ARF}$ to try and stimulate $\\text{urine output}$.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Diuretics attempt to remove $\\text{excess fluid}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "If the kidney fails, $\\text{Erythropoietin}$ ($\text{EPO}$) production is reduced, leading to $\\text{Anemia}$.", options: ["True", "False"], answer: "True", sourcePage: "Key Kidney Functions Diagram (p. 14)", summary: "This is a consequence of $\\text{Chronic}$ or $\\text{Acute}$ kidney failure." },
+            { topic: "Pathology & Acute Renal Failure", question: "The $\\text{Kidney}$'s primary hormone secretion ($\\text{Renin}$) is not affected in $\\text{ARF}$.", options: ["True", "False"], answer: "False", sourcePage: "Acute Renal Failure (p. 24)", summary: "All $\\text{Kidney}$ functions, including hormone secretion, are disrupted in $\\text{ARF}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "The $\\text{Treatment}$ goal for $\\text{ARF}$ is to stabilize the patient and allow the kidneys $\\text{time to recover}$.", options: ["True", "False"], answer: "True", sourcePage: "Acute Renal Failure (p. 24)", summary: "Unlike $\\text{Chronic}$ failure, $\\text{ARF}$ is often $\\text{reversible}$." },
+            { topic: "Pathology & Acute Renal Failure", question: "The accumulation of $\\text{Creatinine}$ and $\\text{Urea}$ in the blood is a key diagnostic indicator of $\\text{Acute Renal Failure}$?", options: ["True", "False"], answer: "True", sourcePage: "Waste Removal (p. 15)", summary: "These are the main waste products that are $\\text{not cleared}$." },
+        ];
+        
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper function to show selection screen and populate buttons
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically - UPDATED FOR RENAL SYSTEM
+            const topics = [
+                "Structure & Anatomy", 
+                "Urine Formation & Osmoregulation", 
+                "Homeostasis & Endocrine Role", 
+                "Lifespan & Ageing", 
+                "Pathology & Acute Renal Failure"
+            ];
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+        
+        // Helper function to start the quiz for the selected topic
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatMath(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatMath(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Normalize the selected option and correct answer by stripping all formatting markers for comparison
+            const normalize = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+                                              .replace(/\$(.*?)\$/g, '$1') // Remove $ signs
+                                              .replace(/_\{(.*?)\}/g, '$1') // Remove subscript braces
+                                              .replace(/_([a-zA-Z0-9+\s-])/g, '$1') // Remove single char subscript
+                                              .replace(/\^\{(.*?)\}/g, '$1') // Remove superscript braces
+                                              .replace(/\^([a-zA-Z0-9+\s-])/g, '$1') // Remove single char superscript
+                                              .replace(/\\text\{(.*?)\}/g, '$1') // Remove \text{}
+                                              .trim();
+
+            const isCorrect = normalize(selectedOption) === normalize(correctAnswer);
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    // Check if the normalized button content matches the normalized correct answer
+                    if (normalize(btn.textContent) === normalize(correctAnswer)) {
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                // Use formatMath for displaying the correct answer in feedback
+                const formattedCorrectAnswer = formatMath(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatMath(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

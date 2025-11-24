@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lymphatic & Immune Systems Quiz (Science for Nursing)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light professional gray fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (New Green/Forest Green Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Green/Forest Green Gradient */
+            background: linear-gradient(334deg, #d9f99d, #f7fee7, #d9f99d); /* Lime-200 to Lime-50 */
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Correct/Incorrect feedback colors remain standard Green/Red */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Green/Forest Green for Immune System
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#16a34a', /* Green 600 - Vibrant Green */
+                        'secondary': '#15803d', /* Green 700 - Forest Green */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Shield/Defense Emoji for Immune System -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Shield and Virus">🛡️</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Lymphatic & Immune Systems Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Topic buttons will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                    Choose New Topic
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to correctly format LaTeX style math strings, particularly subscripts
+        function formatMath(text) {
+            // 1. Convert bold markdown (**) to HTML strong tags
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 2. Process LaTeX-style math notation ($...$)
+            formattedText = formattedText.replace(/\$(.*?)\$/g, (match, p1) => {
+                // Inside the math environment, replace __{subscript} with <sub>subscript</sub>
+                let mathContent = p1.replace(/_\{(.*?)\}/g, '<sub>$1</sub>')
+                                        .replace(/\^\{(.*?)\}/g, '<sup>$1</sup>') // Handle superscripts if present
+                                        .replace(/\^([a-zA-Z0-9+\s-])/g, '<sup>$1</sup>') // Handle single character superscripts
+                                        .replace(/_([a-zA-Z0-9+\s-])/g, '<sub>$1</sub>'); // Handle single character subscripts
+                
+                // FIX: Remove \text{} command to display inner text correctly
+                mathContent = mathContent.replace(/\\text\{(.*?)\}/g, '$1');
+                
+                // Wrap the entire math expression in a span for a monospace font if needed, otherwise just return content
+                return `<span class="font-mono">${mathContent}</span>`;
+            });
+
+            return formattedText;
+        }
+
+        // --- QUIZ DATA (400+ Questions across 6 topics for Lymphatic & Immune Systems) ---
+        const allQuizData = [
+            // --- SECTION 1: LYMPHATIC STRUCTURE & FLUID (70 QUESTIONS) ---
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lymphatic System}$ works closely with which other body system to drain fluid from tissues?", options: ["Renal System", "Endocrine System", "Circulatory System", "Nervous System"], answer: "Circulatory System", sourcePage: "Overview (p. 25)", summary: "The $\\text{Lymphatic System}$ collects fluid (plasma) that leaks out of the **Circulatory System's** capillaries." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which component of the Lymphatic System carries the fluid known as $\\text{Lymph}$?", options: ["Lymph Nodes", "Lymph Tissue", "Lymph Vessels", "Lacteals"], answer: "Lymph Vessels", sourcePage: "Lymph Vessels (p. 8)", summary: "**Lymph Vessels** are the network of tubes that transport $\\text{Lymph}$ throughout the body." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph fluid originates from $\\text{Plasma}$ that leaks out of which blood vessels?", options: ["Veins", "Arteries", "Capillaries", "Vena Cava"], answer: "Capillaries", sourcePage: "Lymph Fluid (p. 7)", summary: "The fluid that bathes tissues is $\\text{Interstitial Fluid}$, which comes from the leakage of $\\text{Plasma}$ out of the $\\text{Capillaries}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph fluid contains a high number of which type of white blood cell?", options: ["Erythrocytes", "Thrombocytes", "Neutrophils", "Lymphocytes"], answer: "Lymphocytes", sourcePage: "Lymph Fluid (p. 7)", summary: "**Lymphocytes** are the primary immune cells found in lymph fluid." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph vessels contain $\\text{Valves}$ that ensure the lymph flows one-way, specifically towards the:", options: ["Spleen", "Thymus", "Heart", "Kidneys"], answer: "Heart", sourcePage: "Lymph Vessels (p. 8)", summary: "The Lymphatic System is a $\\text{one-way}$ drainage system that returns fluid to the circulation near the **Heart**." },
+            { topic: "Lymphatic Structure & Fluid", question: "The flow of lymph through the vessels is primarily caused by $\\text{Contractions}$ of which muscle type?", options: ["Smooth muscles in the vessels", "Cardiac muscle", "Skeletal muscles against lymph vessels", "Facial muscles"], answer: "Skeletal muscles against lymph vessels", sourcePage: "Lymph Vessels (p. 8)", summary: "Like veins, lymph vessels rely on the 'muscle pump'—**Skeletal Muscle contractions**." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which lymphatic structures are described as $\\text{small, open-ended}$ vessels that act like drainpipes to pick up fluid?", options: ["Lymph Nodes", "Lacteals", "Lymphatic Capillaries", "Thoracic Duct"], answer: "Lymphatic Capillaries", sourcePage: "Lymphatic Capillaries (p. 10)", summary: "**Lymphatic Capillaries** are highly permeable and collect the tissue fluid." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymphatic capillaries located in the small intestine that pick up digested fats are called:", options: ["Lymph Nodes", "Villi", "Lacteals", "Peyer's Patches"], answer: "Lacteals", sourcePage: "Lacteals (p. 12)", summary: "**Lacteals** are specialized structures for lipid absorption." },
+            { topic: "Lymphatic Structure & Fluid", question: "When $\\text{Lymph}$ is mixed with absorbed $\\text{lipids/fats}$ from the small intestine, the resulting milky fluid is called:", options: ["Plasma", "Bile", "Chyle", "Serum"], answer: "Chyle", sourcePage: "Lacteals (p. 12)", summary: "**Chyle** is lymph containing dietary fats." },
+            { topic: "Lymphatic Structure & Fluid", question: "The clusters of $\\text{Lymph Nodes}$ are commonly referred to by the public as:", options: ["Glands", "Tumors", "Lymphoid Tissues", "Ducts"], answer: "Glands", sourcePage: "Lymph Nodes (p. 14)", summary: "Lymph nodes are often colloquially called $\\text{swollen glands}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which of the following is $\\text{NOT}$ a principle grouping area for $\\text{Lymph Nodes}$?", options: ["Neck", "Armpits", "Abdomen", "Bones"], answer: "Bones", sourcePage: "Lymph Nodes (p. 14)", summary: "Nodes are primarily clustered in the $\\text{Neck}$, $\\text{Armpits}$ ($\text{axillary}$), $\\text{Chest}$ ($\text{thoracic}$), $\\text{Abdomen}$, $\\text{Pelvis}$, and $\\text{Groin}$ ($\text{inguinal}$)." },
+            { topic: "Lymphatic Structure & Fluid", question: "Swollen and tender $\\text{Lymph Nodes}$ usually indicate a response to:", options: ["Dehydration", "Lack of exercise", "Infection or Tumors", "High blood pressure"], answer: "Infection or Tumors", sourcePage: "Lymph Nodes (p. 14)", summary: "Swelling is a sign of immune activity (inflammation)." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Right Lymphatic Duct}$ receives purified lymph from the right side of the head, neck, chest, and which limb?", options: ["Left Arm", "Both Legs", "Right Leg", "Right Arm"], answer: "Right Arm", sourcePage: "Right Lymphatic Duct (p. 18)", summary: "It drains the $\\text{upper right quadrant}$ of the body." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Right Lymphatic Duct}$ empties the purified lymph into the $\\text{blood}$ at the junction of the right $\\text{Internal Jugular}$ and the $\\text{Right Subclavian}$:", options: ["Artery", "Vein", "Capillary", "Duct"], answer: "Vein", sourcePage: "Right Lymphatic Duct (p. 18)", summary: "Lymph is returned to the $\\text{venous}$ circulation." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which $\\text{Lymphatic Duct}$ is $\\text{much larger}$ and $\\text{drains the lymph from the rest of the body}$?", options: ["Right Lymphatic Duct", "Subclavian Duct", "Thoracic Duct", "Cisterna Chyli"], answer: "Thoracic Duct", sourcePage: "Thoracic Duct (p. 19)", summary: "The **Thoracic Duct** collects lymph from the $\\text{lower body, left side of the head/neck/chest, and left arm}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Thoracic Duct}$ empties into the blood at the junction of the $\\text{Left Internal Jugular}$ and the $\\text{Left Subclavian}$:", options: ["Artery", "Vein", "Duct", "Node"], answer: "Vein", sourcePage: "Thoracic Duct (p. 19)", summary: "It returns lymph to the $\\text{left subclavian vein}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Cisterna Chyli}$ is an enlarged, pouch-like structure located at the start of the $\\text{Thoracic Duct}$ and serves as a $\\text{storage area}$ for:", options: ["Antibodies", "Fatty Acids", "Purified Lymph", "Blood"], answer: "Purified Lymph", sourcePage: "Cisterna Chyli (p. 20)", summary: "It stores $\\text{Purified Lymph}$ (specifically $\\text{Chyle}$ from the $\\text{Lacteals}$)." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which of the following is $\\text{NOT}$ classified as a Lymph $\\text{Tissue}$ organ?", options: ["Tonsils", "Spleen", "Thymus", "Liver"], answer: "Liver", sourcePage: "Lymph Tissue (p. 21)", summary: "The $\\text{Liver}$ is a digestive and metabolic organ, not primary or secondary $\\text{Lymphatic Tissue}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Tonsils}$ are masses of lymph tissue designed to $\\text{filter}$ which type of fluid?", options: ["Blood", "Urine", "Cerebrospinal fluid", "Interstitial fluid"], answer: "Interstitial fluid", sourcePage: "Tonsils (p. 22)", summary: "The $\\text{Tonsils}$ filter fluid (lymph) that is draining from the surrounding tissues." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Pharyngeal Tonsils}$ are also commonly known as the:", options: ["Lingual Tonsils", "Adenoids", "Palatine Tonsils", "Axillary Nodes"], answer: "Adenoids", sourcePage: "Tonsils (p. 22)", summary: "**Adenoids** are the $\\text{Pharyngeal Tonsils}$ located in the $\\text{nasopharynx}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Spleen}$ is located on the $\\text{left side}$ of the body, behind the upper part of the:", options: ["Liver", "Kidney", "Stomach", "Heart"], answer: "Stomach", sourcePage: "Spleen (p. 24)", summary: "The $\\text{Spleen}$ lies in the $\\text{LUQ}$ (Left Upper Quadrant), posterior to the $\\text{Stomach}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "One major function of the $\\text{Spleen}$ is to destroy old or damaged $\\text{Erythrocytes}$ ($\text{RBCs}$).", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "The $\\text{Spleen}$ is often called the 'graveyard of $\\text{RBCs}$'." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Thymus}$ is a mass of lymph tissue located in the upper centre of the chest, behind the $\\text{Sternum}$ (breastbone).", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 26)", summary: "The $\\text{Thymus}$ sits above and slightly in front of the $\\text{Heart}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Thymus}$ functions primarily during $\\text{early life}$ and makes $\\text{T lymphocytes}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 26)", summary: "It shrinks (atrophies) after puberty." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Thymus}$ function is taken over by which structures after it $\\text{atrophies}$?", options: ["Spleen", "Liver", "Bone Marrow", "Lymph Nodes"], answer: "Lymph Nodes", sourcePage: "Thymus (p. 26)", summary: "The $\\text{Lymph Nodes}$ assume the long-term $\\text{T-cell}$ maturation/memory role." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lymphatic System}$ works with the $\\text{Circulatory System}$ to remove $\\text{waste}$ and $\\text{excess fluid}$ from the $\\text{tissues}$?", options: ["True", "False"], answer: "True", sourcePage: "Overview (p. 25)", summary: "This summarizes its $\\text{drainage}$ function." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lymph Vessels}$ transport $\\text{Lymph}$ against gravity, using $\\text{valves}$ and $\\text{skeletal muscle contraction}$?", options: ["True", "False"], answer: "True", sourcePage: "Lymph Vessels (p. 8)", summary: "This mechanism is essential for $\\text{lymph}$ flow." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lacteals}$ transport $\\text{Chyle}$ directly into the $\\text{Arterial Circulation}$?", options: ["True", "False"], answer: "False", sourcePage: "Lacteals (p. 12)", summary: "They transport $\\text{Chyle}$ to the $\\text{Thoracic Duct}$, which drains into the $\\text{Venous Circulation}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The major $\\text{storage function}$ of the $\\text{Spleen}$ is to hold $\\text{Erythrocytes}$ ($\text{RBCs}$) to release during $\\text{excessive bleeding}$.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "This helps maintain $\\text{blood volume}$ in an emergency." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lymphatic Tissue}$ located in the $\\text{Tonsils, Spleen}$, and $\\text{Thymus}$ are examples of $\\text{secondary lymphoid organs}$?", options: ["True", "False"], answer: "True", sourcePage: "Lymph Tissue (p. 21)", summary: "These are critical sites for $\\text{immune}$ response." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which organ $\\text{produces Leukocytes}$ and $\\text{Antibodies}$ in addition to destroying $\\text{old blood cells}$?", options: ["Thymus", "Liver", "Spleen", "Tonsils"], answer: "Spleen", sourcePage: "Spleen (p. 24)", summary: "The $\\text{Spleen}$ performs both $\\text{lymphatic}$ ($\text{WBC/Ab}$ production) and $\\text{circulatory}$ ($\text{RBC}$ destruction) functions." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph Nodes filter out impurities such as $\\text{Carbon, Cancer cells}$, and $\\text{Pathogens}$ ($\text{disease-producing organisms}$).", options: ["True", "False"], answer: "True", sourcePage: "Lymph Nodes Function (p. 27)", summary: "This is the primary filtration role of the $\\text{Nodes}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The term for when $\\text{Thymus}$ tissue $\\text{wastes away}$ after puberty is:", options: ["Hypertrophy", "Atrophy", "Apoptosis", "Necrosis"], answer: "Atrophy", sourcePage: "Thymus (p. 26)", summary: "**Atrophy** is the shrinking of an organ due to cell loss." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lymphatic Capillaries}$ differ from blood capillaries in that they are $\\text{open-ended}$ and $\\text{pick up lymph}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic Capillaries (p. 10)", summary: "Their structure allows them to collect $\\text{Interstitial Fluid}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Lingual Tonsils}$ are located on the $\\text{back}$ of the $\\text{tongue}$.", options: ["True", "False"], answer: "True", sourcePage: "Tonsils (p. 22)", summary: "$\\text{Lingual}$ refers to the tongue." },
+            { topic: "Lymphatic Structure & Fluid", question: "The Lymphatic $\\text{Ducts}$ return purified lymph to the $\\text{veins}$ near the $\\text{clavicles}$ (collarbones).", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic Ducts (p. 17)", summary: "They drain into the $\\text{subclavian veins}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Cisterna Chyli}$ receives $\\text{Chyle}$ from the intestinal $\\text{Lacteals}$.", options: ["True", "False"], answer: "True", sourcePage: "Cisterna Chyli (p. 20)", summary: "It is the start of the fat absorption pathway." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph is a $\\text{clearish fluid}$ that circulates around the $\\text{body tissues}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Fluid (p. 7)", summary: "It is essentially $\\text{filtered plasma}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Palatine Tonsils}$ are located on $\\text{each side of the soft palate}$ in the $\\text{throat}$.", options: ["True", "False"], answer: "True", sourcePage: "Tonsils (p. 22)", summary: "These are the tonsils most often visibly $\\text{swollen}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph Nodes produce which two substances to $\\text{combat infections}$?", options: ["Plasma and Platelets", "Lymphocytes and Antibodies", "Carbon and Dead cells", "Fats and Water"], answer: "Lymphocytes and Antibodies", sourcePage: "Lymph Nodes Function (p. 28)", summary: "These are the main $\\text{immune}$ components produced." },
+            { topic: "Lymphatic Structure & Fluid", question: "$\\text{Lacteals}$ pick up $\\text{digested fats}$ ($\text{lipids}$) and transport them via $\\text{Chyle}$?", options: ["True", "False"], answer: "True", sourcePage: "Lacteals (p. 12)", summary: "This is their specialized $\\text{absorptive}$ role." },
+            { topic: "Lymphatic Structure & Fluid", question: "The Lymphatic system's $\\text{primary function}$ is to $\\text{transport lymph}$ (containing $\\text{WBCs}$) throughout the body.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "Transporting the immune surveillance fluid is the $\\text{primary}$ role." },
+            { topic: "Lymphatic Structure & Fluid", question: "Which $\\text{Duct}$ receives purified lymph from the $\\text{left arm}$?", options: ["Right Lymphatic Duct", "Subclavian Duct", "Thoracic Duct", "Cisterna Chyli"], answer: "Thoracic Duct", sourcePage: "Thoracic Duct (p. 19)", summary: "The $\\text{Thoracic Duct}$ drains everything but the $\\text{upper right quadrant}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Spleen}$ destroys old $\\text{Thrombocytes}$ ($\text{Platelets}$).", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "The $\\text{Spleen}$ removes old $\\text{platelets}$ as well as $\\text{RBCs}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph nodes typically range in size from a $\\text{pinhead}$ to an $\\text{almond}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Nodes (p. 14)", summary: "This describes the small size of the $\\text{Nodes}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Thymus}$ is essential for the maturation of $\\text{T lymphocytes}$ ($\text{T cells}$).", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 26)", summary: "This is its critical role in $\\text{early life}$ immunity." },
+            { topic: "Lymphatic Structure & Fluid", question: "Lymph vessels are located in $\\text{almost all tissues}$ that have $\\text{blood vessels}$?", options: ["True", "False"], answer: "True", sourcePage: "Lymph Vessels (p. 8)", summary: "They are an extensive network throughout the body." },
+            { topic: "Lymphatic Structure & Fluid", question: "The process of lymph being carried through vessels is $\\text{passive}$ and relies only on $\\text{gravity}$.", options: ["True", "False"], answer: "False", sourcePage: "Lymph Vessels (p. 8)", summary: "It relies on $\\text{skeletal muscle contraction}$ and $\\text{valves}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The largest lymph organ in the body is the $\\text{Spleen}$.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 34)", summary: "The $\\text{Spleen}$ holds up to $\\text{350ml}$ of blood and is the largest." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Spleen}$ is located in the $\\text{LUQ}$ ($\text{Left Upper Quadrant}$).", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 34)", summary: "This is its abdominal location." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Thymus}$ grows in size $\\text{until puberty}$ and then begins to $\\text{shrink}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "It is most active in early life." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Right Lymphatic Duct}$ drains the $\\text{left side}$ of the $\\text{head and neck}$.", options: ["True", "False"], answer: "False", sourcePage: "Right Lymphatic Duct (p. 18)", summary: "It only drains the $\\text{right side}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The Lymphatic System $\\text{removes excess fluid}$ from $\\text{body tissues}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "This prevents $\\text{edema}$ (swelling)." },
+            { topic: "Lymphatic Structure & Fluid", question: "The fluid collected by $\\text{Lymphatic Capillaries}$ is called $\\text{Interstitial Fluid}$ before it enters the vessel, and $\\text{Lymph}$ once it is inside.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Fluid (p. 7)", summary: "It changes name upon entering the $\\text{lymphatic vessel}$." },
+            { topic: "Lymphatic Structure & Fluid", question: "The $\\text{Spleen}$ filters $\\text{metabolites}$ and $\\text{waste}$ from $\\text{tissues}$.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "This is a key part of its filtration and detoxification role." },
+
+            // --- SECTION 2: IMMUNE SYSTEM FUNCTIONS & OVERVIEW (60 QUESTIONS) ---
+            { topic: "Immune System Functions & Overview", question: "Which of the following is $\\text{NOT}$ a function of the $\\text{Immune System}$?", options: ["Defense against micro-organisms", "Production of red blood cells", "Rejection of foreign material", "Destruction of abnormal/dead cells"], answer: "Production of red blood cells", sourcePage: "Immune Functions (p. 32)", summary: "Red blood cells ($\text{RBCs}$) are produced in the $\\text{Bone Marrow}$, not primarily by the $\\text{Immune System}$." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Immune System}$ is coupled with which other system for fluid transport and surveillance?", options: ["Cardiovascular System", "Digestive System", "Lymphatic System", "Renal System"], answer: "Lymphatic System", sourcePage: "Immune Functions (p. 32)", summary: "The $\\text{Lymphatic System}$ is the highway for immune cells ($\text{WBCs}$)." },
+            { topic: "Immune System Functions & Overview", question: "The immune system defends against invasion by micro-organisms such as $\\text{Viruses, Bacteria, Fungi, Parasites}$, and:", options: ["Cancer Cells", "Dead Cells", "Protozoans", "Toxins"], answer: "Protozoans", sourcePage: "Immune Functions (p. 32)", summary: "**Protozoans** are single-celled eukaryotic pathogens." },
+            { topic: "Immune System Functions & Overview", question: "The immune system contributes to $\\text{Homeostasis}$ by destroying $\\text{abnormal}$ or $\\text{dead}$ cells, including $\\text{dead RBCs}$ and $\\text{Antigen-Antibody}$ complexes.", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "This housekeeping role is essential for maintaining a stable internal environment." },
+            { topic: "Immune System Functions & Overview", question: "The first line of $\\text{Immune Response}$ that relies on mechanisms that $\\text{exist before}$ the infection is called:", options: ["Acquired (Adaptive)", "Passive", "Innate (Non-Adaptive)", "Artificial"], answer: "Innate (Non-Adaptive)", sourcePage: "Innate Immune Response (p. 33)", summary: "The **Innate** response is the immediate, $\\text{non-specific}$ defense." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Innate Immune Response}$ is characterized by a $\\text{rapid response}$ time, usually within:", options: ["Weeks", "Days", "Hours", "Minutes of infection"], answer: "Minutes of infection", sourcePage: "Innate Immune Response (p. 33)", summary: "It provides immediate defense." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Innate Immune Response}$ is $\\text{not specific}$, meaning the $\\text{same molecules/cells}$ respond to a $\\text{range of pathogens}$.", options: ["True", "False"], answer: "True", "SourcePage": "Innate Immune Response (p. 33)", summary: "It does not target specific antigens." },
+            { topic: "Immune System Functions & Overview", question: "A key feature of the $\\text{Innate Immune Response}$ is that it $\\text{has no memory}$, resulting in the $\\text{same}$ response even after repeated exposure.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "It cannot learn or improve its response." },
+            { topic: "Immune System Functions & Overview", question: "The second line of $\\text{Immune Response}$ that $\\text{adapts after infection}$ and is handled by $\\text{T and B lymphocytes}$ is called:", options: ["Innate (Non-Adaptive)", "Primary", "Acquired (Adaptive)", "Natural"], answer: "Acquired (Adaptive)", sourcePage: "Acquired Immune Response (p. 34)", summary: "The **Acquired/Adaptive** response is $\\text{specific}$ and develops $\\text{memory}$." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Acquired Immune Response}$ responds more $\\text{slowly}$, usually over a few days.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "Time is needed for $\\text{Clonal Expansion}$." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Acquired Immune Response}$ is $\\text{specific}$, with each cell responding to a $\\text{single epitope}$ on an $\\text{antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "This high specificity is the defining feature of adaptive immunity." },
+            { topic: "Immune System Functions & Overview", question: "The characteristic of the adaptive immune system where repeated exposure leads to a $\\text{faster, stronger response}$ is called $\\text{anamnestic memory}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "**Anamnestic memory** (or immunological memory) is the basis of vaccination." },
+            { topic: "Immune System Functions & Overview", question: "The process where the adaptive immune system creates a $\\text{large number of the correct cell}$ to fight a specific infection is called:", options: ["Homeostasis", "Clonal Expansion", "Differentiation", "Atrophy"], answer: "Clonal Expansion", sourcePage: "Acquired Immune Response (p. 34)", summary: "**Clonal Expansion** rapidly increases the population of $\\text{T}$ and $\\text{B cells}$ specific to the threat." },
+            { topic: "Immune System Functions & Overview", question: "The outermost layer of defense, or $\\text{first layer of defense}$, includes a $\\text{physical barrier}$ (the $\\text{skin}$) and bodily fluids like $\\text{tears}$ or $\\text{mucus}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This is the $\\text{Innate}$ $\\text{external}$ defense." },
+            { topic: "Immune System Functions & Overview", question: "Which white blood cells $\\text{recognize}$ a $\\text{virus}$ or other infections as foreign and $\\text{swallow them up to destroy them}$?", options: ["B-cells", "T-cells", "Platelets", "Macrophages"], answer: "Macrophages", sourcePage: "Immune System Overview (p. 45)", summary: "**Macrophages** are phagocytic cells that consume pathogens." },
+            { topic: "Immune System Functions & Overview", question: "Which cells make $\\text{protein antibodies}$ that attach to the virus and $\\text{label it as foreign}$ for other cells to destroy?", options: ["Macrophages", "T-cells", "B-cells", "Neutrophils"], answer: "B-cells", sourcePage: "Immune System Overview (p. 45)", summary: "**B-cells** produce antibodies, the immune system's tags." },
+            { topic: "Immune System Functions & Overview", question: "Which cells $\\text{recognize infected cells}$ and $\\text{destroy them}$ to clear the body of infections?", options: ["B-cells", "Macrophages", "T-cells", "Basophils"], answer: "T-cells", sourcePage: "Immune System Overview (p. 45)", summary: "**T-cells** (specifically cytotoxic $\\text{T cells}$) provide cell-mediated immunity." },
+            { topic: "Immune System Functions & Overview", question: "After an infection is cleared, a small number of $\\text{B and T cells}$ persist in the blood with $\\text{memory}$ of the virus.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "These $\\text{Memory}$ cells ensure faster response upon re-exposure." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Innate Immune Response}$ is based entirely on $\\text{resistance acquired}$ during life.", options: ["True", "False"], answer: "False", sourcePage: "Innate Immune Response (p. 33)", summary: "The $\\text{Innate}$ response exists $\\text{before}$ infection (based on genetic makeup)." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Immune System}$ rejects material perceived as $\\text{foreign}$ (non-self).", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "This $\\text{recognition of self vs. non-self}$ is fundamental." },
+            { topic: "Immune System Functions & Overview", question: "The Innate Immune Response $\\text{does not}$ lead to $\\text{clonal expansion}$.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "Only the $\\text{Acquired}$ response generates a large, specific clone." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Immune System}$ defense against the growth of $\\text{tumor cells}$ is one of its crucial functions.", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "The immune system, particularly $\\text{T cells}$, surveils for $\\text{cancer}$." },
+            { topic: "Immune System Functions & Overview", question: "The term for resistance of a host to $\\text{pathogens}$ and their $\\text{toxic effects}$ is $\\text{Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions (p. 36)", summary: "This is the definition of $\\text{Immunity}$." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Adaptive Immune Response}$ is generally the $\\text{first}$ line of defense.", options: ["True", "False"], answer: "False", sourcePage: "Acquired Immune Response (p. 34)", summary: "It is the $\\text{second}$ line of defense (if innate fails)." },
+            { topic: "Immune System Functions & Overview", question: "The term for the $\\text{collective and coordinated response}$ to the introduction of $\\text{foreign substances}$ is the $\\text{Immune Response}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions (p. 36)", summary: "This describes the overall $\\text{action}$ of the system." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Innate Immune Response}$ relies on $\\text{already formed components}$ of the immune system.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "It is ready to go $\\text{immediately}$." },
+            { topic: "Immune System Functions & Overview", question: "Which part of the body's $\\text{outer layer of defense}$ uses bodily fluids designed to $\\text{kill or wash away}$ infections?", options: ["Skin", "Bone Marrow", "Tears or Mucus", "Spleen"], answer: "Tears or Mucus", sourcePage: "Immune System Overview (p. 45)", summary: "These fluids contain $\\text{enzymes}$ and physically $\\text{wash away}$ pathogens." },
+            { topic: "Immune System Functions & Overview", question: "Which cell type is responsible for $\\text{cell-mediated immunity}$?", options: ["B-lymphocytes", "Dendritic Cells", "T-lymphocytes", "Macrophages"], answer: "T-lymphocytes", sourcePage: "Thymus (p. 35)", summary: "**T-lymphocytes** directly attack infected cells." },
+            { topic: "Immune System Functions & Overview", question: "The study of the structure and function of the $\\text{immune system}$ is called $\\text{Immunology}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions (p. 36)", summary: "This is the scientific field of study." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Acquired Immune Response}$ is based upon $\\text{genetic events}$ and $\\text{cellular growth}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "It relies on the proliferation and differentiation of $\\text{B}$ and $\\text{T cells}$." },
+            { topic: "Immune System Functions & Overview", question: "If $\\text{Macrophages}$ are $\\text{overwhelmed}$ by a large dose of infection, the body activates $\\text{B-cells}$ and $\\text{T-cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This represents the switch from $\\text{Innate}$ to $\\text{Adaptive}$ response." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Innate}$ immune response is based on an individual's $\\text{genetic make-up}$.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "It is pre-programmed defense." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Immune System}$ works to maintain $\\text{Homeostasis}$ by preventing infections from causing the body temperature to rise too $\\text{high}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "Controlling $\\text{Hyperthermia}$ (fever) prevents $\\text{organ}$ damage." },
+            { topic: "Immune System Functions & Overview", question: "The process of $\\text{Clonal Expansion}$ is a key feature of the $\\text{Innate Immune Response}$.", options: ["True", "False"], answer: "False", sourcePage: "Innate Immune Response (p. 33)", summary: "It is characteristic of the **Acquired (Adaptive)** response." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Acquired}$ immune response is sometimes referred to as the $\\text{non-adaptive}$ response.", options: ["True", "False"], answer: "False", sourcePage: "Acquired Immune Response (p. 34)", summary: "The $\\text{Acquired}$ response is the $\\text{adaptive}$ response." },
+            { topic: "Immune System Functions & Overview", question: "The goal of the $\\text{Immune System}$ is to $\\text{seek out and destroy disease-causing bugs}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This is the simplified overview." },
+            { topic: "Immune System Functions & Overview", question: "$\\text{B-cells}$ persist after an infection to provide $\\text{memory}$ against future encounters.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "Memory B-cells are crucial for rapid secondary response." },
+            { topic: "Immune System Functions & Overview", question: "The immune system rejects materials perceived as $\\text{foreign}$ but accepts $\\text{tumor cells}$.", options: ["True", "False"], answer: "False", sourcePage: "Immune Functions (p. 32)", summary: "It actively defends against the growth of **tumor cells**." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{T-cells}$ produced in the $\\text{Thymus}$ are responsible for $\\text{Cell-Mediated Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "Cytotoxic T cells directly kill targets." },
+            { topic: "Immune System Functions & Overview", question: "The innate response molecules and cells respond $\\text{non-specifically}$ to a wide range of $\\text{pathogens}$.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "Lack of specificity is a hallmark of $\\text{Innate}$ immunity." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Immune Response}$ is mediated by the $\\text{cells}$ and $\\text{molecules}$ of the $\\text{Immune System}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions (p. 36)", summary: "It is the coordinated $\\text{effort}$." },
+            { topic: "Immune System Functions & Overview", question: "The destruction of $\\text{Antigen-Antibody}$ complexes is a homeostatic function of the $\\text{Immune System}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "The complexes need to be $\\text{cleared}$ to prevent tissue damage." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Acquired Immune System}$ recognizes $\\text{infected cells}$ and $\\text{destroys them}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This is the job of $\\text{T-cells}$ in the $\\text{Adaptive}$ response." },
+            { topic: "Immune System Functions & Overview", question: "The goal of $\\text{Acquired Immune System}$ memory is to ensure that $\\text{subsequent}$ responses are $\\text{slower}$ but $\\text{more thorough}$.", options: ["True", "False"], answer: "False", sourcePage: "Acquired Immune Response (p. 34)", summary: "Memory ensures the response is $\\text{faster}$ and $\\text{stronger}$." },
+            { topic: "Immune System Functions & Overview", question: "$\\text{Macrophages}$ destroy ingested $\\text{germs}$ with $\\text{toxic enzymes}$ within the cell.", options: ["True", "False"], answer: "True", sourcePage: "Macrophage (p. 41)", summary: "They use $\\text{lysosomal}$ enzymes for destruction." },
+            { topic: "Immune System Functions & Overview", question: "The adaptive immune response relies on $\\text{T and B lymphocytes}$ to target $\\text{specific}$ $\\text{antigens}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "Specificity is the key feature of $\\text{T}$ and $\\text{B cells}$." },
+            { topic: "Immune System Functions & Overview", question: "The definition of $\\text{Immune System}$ includes $\\text{cells, tissues}$, and $\\text{molecules}$ that mediate $\\text{resistance to infections}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions (p. 36)", summary: "This is the complete definition." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Innate Immune Response}$ relies on mechanisms that $\\text{adapt after infection}$ occurs.", options: ["True", "False"], answer: "False", sourcePage: "Innate Immune Response (p. 33)", summary: "Innate exists $\\text{before}$ infection." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{skin}$ provides a $\\text{physical barrier}$ as part of the body's outer defense layer.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "It is the largest physical barrier." },
+            { topic: "Immune System Functions & Overview", question: "$\\text{Monocytes}$ turn into $\\text{Macrophages}$ or $\\text{Dendritic Cells}$ when an $\\text{invading germ}$ enters the body.", options: ["True", "False"], answer: "True", sourcePage: "Monocytes (p. 41)", summary: "Monocytes are precursors to these cells." },
+            { topic: "Immune System Functions & Overview", question: "The $\\text{Lymphatic System}$ is responsible for $\\text{antibody production}$ and $\\text{fluid drainage}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Nodes Function (p. 28)", summary: "Nodes produce $\\text{antibodies}$ and $\\text{vessels}$ drain $\\text{fluid}$." },
+            { topic: "Immune System Functions & Overview", question: "The immune system helps fight off $\\text{cancer cells}$ as a part of its $\\text{Homeostatic}$ function.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "This is a key component of $\\text{immune}$ surveillance." },
+
+            // --- SECTION 3: IMMUNITY TYPES & VACCINATION (60 QUESTIONS) ---
+            { topic: "Immunity Types & Vaccination", question: "Immunity developed following $\\text{recovery from an infection}$ (like Chicken Pox) is an example of:", options: ["Passive Immunity", "Artificial Immunity", "Active/Natural Immunity", "Non-Adaptive Immunity"], answer: "Active/Natural Immunity", sourcePage: "Definitions: Immunity (p. 37)", summary: "**Active/Natural Immunity** is gained through natural exposure to a pathogen." },
+            { topic: "Immunity Types & Vaccination", question: "Immunity acquired through $\\text{inheritance via the placenta}$ or $\\text{breast milk}$ is an example of:", options: ["Artificial Immunity", "Active Immunity", "Passive Immunity", "Natural Immunity"], answer: "Passive Immunity", sourcePage: "Definitions: Immunity (p. 37)", summary: "**Passive Immunity** is transferred without the recipient's immune system actively creating memory cells." },
+            { topic: "Immunity Types & Vaccination", question: "Immunity that is $\\text{developed in a laboratory}$ to develop protection (like the $\\text{Covid-19}$ vaccine) is an example of:", options: ["Natural Immunity", "Passive Immunity", "Artificial Immunity", "Innate Immunity"], answer: "Artificial Immunity", sourcePage: "Definitions: Immunity (p. 37)", summary: "**Artificial Immunity** is introduced deliberately, often through vaccines." },
+            { topic: "Immunity Types & Vaccination", question: "The overall process by which an individual's immune system is $\\text{fortified}$ against an $\\text{agent}$ is called:", options: ["Vaccination", "Immunization", "Clonal Expansion", "Homeostasis"], answer: "Immunization", sourcePage: "Definitions: Immunity (p. 37)", summary: "**Immunization** is the general term for fortifying the system." },
+            { topic: "Immunity Types & Vaccination", question: "A vaccination works by injecting the body with the disease in a $\\text{deactivated form}$, triggering the body to create:", options: ["Toxins", "Antigens", "Antibodies", "Viruses"], answer: "Antibodies", sourcePage: "Definitions: Immunity (p. 37)", summary: "The goal of the vaccine is to stimulate $\\text{Antibody}$ production and $\\text{memory}$." },
+            { topic: "Immunity Types & Vaccination", question: "Which type of immunity requires $\\text{no effort}$ from the person's own immune system to $\\text{protect themself}$?", options: ["Active", "Natural", "Passive", "Artificial"], answer: "Passive", sourcePage: "Definitions: Immunity (p. 37)", summary: "The defense is borrowed, not self-generated." },
+            { topic: "Immunity Types & Vaccination", question: "Which type of immunity results in the body forming its $\\text{own}$ $\\text{memory}$ $\\text{cells}$?", options: ["Passive", "Artificial", "Both Active/Natural and Artificial", "Inherited"], answer: "Both Active/Natural and Artificial", sourcePage: "Definitions: Immunity (p. 37)", summary: "Both $\\text{Active/Natural}$ exposure and $\\text{Artificial}$ vaccination stimulate the $\\text{Adaptive System}$." },
+            { topic: "Immunity Types & Vaccination", question: "Acquiring immunity through the $\\text{placenta}$ during pregnancy is an example of $\\text{Natural Passive}$ Immunity.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "It is $\\text{Passive}$ (transferred) and $\\text{Natural}$ (non-medical intervention)." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Influenza}$ $\\text{vaccination}$ is an example of $\\text{Artificial Immunity}$ where the agent is $\\text{injected}$ in a $\\text{deactivated}$ form.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "Vaccines are $\\text{Artificial}$ and $\\text{stimulate active immunity}$." },
+            { topic: "Immunity Types & Vaccination", question: "Active Immunity is developed $\\text{following exposure}$ to an $\\text{antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "The body must $\\text{actively respond}$ to the $\\text{antigen}$." },
+            { topic: "Immunity Types & Vaccination", question: "A key distinction of $\\text{Passive Immunity}$ is that it is $\\text{short-lived}$ because $\\text{no memory cells}$ are produced by the recipient.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "Once the transferred $\\text{antibodies}$ degrade, protection is lost." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Tetanus}$ $\\text{shot}$ (containing only the $\\text{toxin}$ of the disease) is a form of $\\text{Artificial Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "It is medically $\\text{introduced}$ to induce $\\text{protection}$." },
+            { topic: "Immunity Types & Vaccination", question: "Receiving $\\text{Monoclonal Antibodies}$ ($\text{MABs}$) as a treatment is considered a form of $\\text{Passive Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "The patient is receiving $\\text{pre-formed}$ antibodies." },
+            { topic: "Immunity Types & Vaccination", question: "The reason $\\text{Active Immunity}$ is preferred long-term is because it provides $\\text{anamnestic memory}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "Memory provides $\\text{lifelong}$ or $\\text{long-lasting}$ protection." },
+            { topic: "Immunity Types & Vaccination", question: "The difference between $\\text{Natural}$ and $\\text{Artificial}$ immunity lies in $\\text{how the antigen is encountered}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "$\\text{Natural}$ = environmental exposure. $\\text{Artificial}$ = medical intervention." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{vaccine}$ typically uses a $\\text{harmless}$ version of the $\\text{pathogen}$ to train the immune system.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "It must be $\\text{antigenic}$ but $\\text{non-pathogenic}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Innate Immune System}$ plays a crucial role in responding to $\\text{vaccinations}$.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "The $\\text{Innate}$ response triggers the $\\text{Acquired}$ response needed for $\\text{vaccine}$ efficacy." },
+            { topic: "Immunity Types & Vaccination", question: "Immunity passed via $\\text{breast milk}$ is $\\text{natural}$ and $\\text{passive}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "Antibodies are transferred non-medically." },
+            { topic: "Immunity Types & Vaccination", question: "Which type of immunity is $\\text{not dependent}$ on the recipient's $\\text{genetic make-up}$?", options: ["Active", "Natural", "Artificial", "Innate"], answer: "Innate", sourcePage: "Innate Immune Response (p. 33)", summary: "Innate immunity is $\\text{inherited}$ through genetics, not $\\text{acquired}$." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{Active Immunity}$ requires the body to undergo $\\text{clonal expansion}$ of $\\text{T}$ and $\\text{B}$ cells.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "This is how $\\text{Active Immunity}$ is generated." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Immunization}$ process aims to trigger the $\\text{Adaptive Immune Response}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "The desired outcome is $\\text{memory}$ and $\\text{specificity}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Immune Response}$ is defined as $\\text{resistance of a host to pathogens}$?", options: ["True", "False"], answer: "False", sourcePage: "Definitions (p. 36)", summary: "That is the definition of $\\text{Immunity}$, not $\\text{Immune Response}$ (which is the collective $\\text{action}$)." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Acquired Immune Response}$ is $\\text{non-specific}$ and $\\text{rapid}$.", options: ["True", "False"], answer: "False", sourcePage: "Acquired Immune Response (p. 34)", summary: "It is $\\text{specific}$ and $\\text{slower}$ (days)." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Tetanus Toxin}$ vaccine is an example of an $\\text{Artificial Active}$ immunity.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "$\\text{Artificial}$ (medically introduced) and $\\text{Active}$ (the body makes memory cells)." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{Active Immunity}$ can be acquired either $\\text{naturally}$ or $\\text{artificially}$.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "Both pathways lead to $\\text{memory}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Chicken Pox}$ infection results in $\\text{Natural Active}$ immunity.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "$\\text{Natural exposure}$ creating $\\text{memory}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Anamnestic Memory}$ means the immune system has $\\text{no memory}$.", options: ["True", "False"], answer: "False", sourcePage: "Acquired Immune Response (p. 34)", summary: "$\\text{Anamnestic}$ means a $\\text{stronger, faster memory response}$." },
+            { topic: "Immunity Types & Vaccination", question: "The protection offered by $\\text{Passive Immunity}$ typically lasts for $\\text{many years}$.", options: ["True", "False"], answer: "False", sourcePage: "Definitions: Immunity (p. 37)", summary: "Passive protection is $\\text{short-term}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Immunization}$ process involves $\\text{injecting}$ the body with the $\\text{antigen}$ in a $\\text{deactivated}$ form.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "This describes the mechanism of many $\\text{vaccines}$." },
+            { topic: "Immunity Types & Vaccination", question: "If the $\\text{Innate Immune Response}$ fails, the $\\text{Acquired Immune Response}$ is activated.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "It acts as the $\\text{second line}$ of defense." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{T}$ and $\\text{B lymphocytes}$ are the cells responsible for $\\text{Active Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "They drive the $\\text{Adaptive Immune Response}$." },
+            { topic: "Immunity Types & Vaccination", question: "The term for a part of an $\\text{antigen}$ recognized by a single $\\text{immune cell}$ is $\\text{Epitope}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "The $\\text{Epitope}$ is the specific molecular structure targeted." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{T-cells}$ produced in the $\\text{Thymus}$ are primarily for $\\text{destroying infected cells}$ and $\\text{tumor cells}$.", options: ["True", "False"], answer: "True", sourcePage: "T-Lymphocytes (p. 39)", summary: "They mediate $\\text{Cell-Mediated Immunity}$." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{Passive Immunity}$ gives $\\text{instant}$ but $\\text{temporary}$ protection.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "Because the antibodies are $\\text{pre-formed}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Innate}$ response components are $\\text{non-specific}$ and $\\text{respond}$ to a $\\text{range}$ of pathogens.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "This is the essence of $\\text{non-adaptive}$ defense." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Acquired}$ response is $\\text{slower}$ because it requires time for $\\text{clonal expansion}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "Cellular proliferation takes $\\text{days}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Immune System}$ works to defend against micro-organisms perceived as $\\text{self}$.", options: ["True", "False"], answer: "False", sourcePage: "Immune Functions (p. 32)", summary: "It defends against $\\text{non-self}$ (foreign) invaders." },
+            { topic: "Immunity Types & Vaccination", question: "If a patient receives $\\text{T-cells}$ from a donor to fight $\\text{cancer}$, this is a form of $\\text{Artificial Passive}$ Immunity.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "It is $\\text{Artificial}$ (medical) and $\\text{Passive}$ (borrowed T-cells)." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Innate Immune Response}$ has $\\text{no memory}$ of previous encounters.", options: ["True", "False"], answer: "True", sourcePage: "Innate Immune Response (p. 33)", summary: "It reacts the same way every time." },
+            { topic: "Immunity Types & Vaccination", question: "The process of $\\text{Immunization}$ is used to $\\text{develop memory}$ cells.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "Memory is the long-term goal." },
+            { topic: "Immunity Types & Vaccination", question: "The immunity acquired from a $\\text{vaccine}$ is considered $\\text{Artificial Active}$ immunity.", options: ["True", "False"], answer: "True", sourcePage: "Definitions: Immunity (p. 37)", summary: "It is $\\text{medically induced}$ and the body $\\text{actively responds}$." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{Natural Immunity}$ is always the $\\text{best}$ form of protection.", options: ["True", "False"], answer: "False", sourcePage: "Definitions: Immunity (p. 37)", summary: "While effective, $\\text{Artificial Immunity}$ (vaccination) can be $\\text{safer}$ than natural infection." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{Antibodies}$ are $\\text{proteins}$ produced by $\\text{B-cells}$ in response to a $\\text{specific antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "B-Lymphocytes (p. 39)", summary: "This is the definition of $\\text{Antibodies}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Immune Response}$ is often $\\text{coordinated}$ to achieve $\\text{resistance}$ to infection.", options: ["True", "False"], answer: "True", sourcePage: "Definitions (p. 36)", summary: "It is a $\\text{collective and coordinated}$ response." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Adaptive Immune Response}$ is mediated by $\\text{T}$ and $\\text{B Lymphocytes}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "These are the main cells of $\\text{Adaptive}$ immunity." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Immune System}$ can $\\text{remember bugs}$ it has encountered to deal with them $\\text{swiftly}$ upon return.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This is the core concept of $\\text{Adaptive Memory}$." },
+            { topic: "Immunity Types & Vaccination", question: "Which type of immunity is the $\\text{only}$ one that results from $\\text{getting sick}$?", options: ["Artificial", "Passive", "Active/Natural", "Innate"], answer: "Active/Natural", sourcePage: "Definitions: Immunity (p. 37)", summary: "Getting sick is $\\text{Natural}$ exposure, leading to $\\text{Active}$ memory." },
+            { topic: "Immunity Types & Vaccination", question: "$\\text{Clonal Expansion}$ results in a $\\text{large number}$ of cells $\\text{specific}$ to the $\\text{antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "This is the purpose of $\\text{Clonal Expansion}$." },
+            { topic: "Immunity Types & Vaccination", question: "The $\\text{Acquired Immune Response}$ relies on $\\text{mechanisms}$ that $\\text{adapt}$ after infection.", options: ["True", "False"], answer: "True", sourcePage: "Acquired Immune Response (p. 34)", summary: "It is the $\\text{adaptive}$ nature of the response." },
+
+            // --- SECTION 4: LYMPHOID TISSUES & ORGANS (70 QUESTIONS) ---
+            { topic: "Lymphoid Tissues & Organs", question: "Which lymphatic organ is the $\\text{largest}$ and lies in the $\\text{LUQ}$ ($\text{Left Upper Quadrant}$)?", options: ["Thymus", "Tonsils", "Spleen", "Bone Marrow"], answer: "Spleen", sourcePage: "Spleen (p. 34)", summary: "The $\\text{Spleen}$ is the largest lymphatic organ." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ is composed of specialized tissue called $\\text{Splenic Pulp}$, which contains $\\text{Lymphocytes}$ and:", options: ["Erythrocytes", "Platelets", "Macrophages", "Basophils"], answer: "Macrophages", sourcePage: "Spleen (p. 34)", summary: "The $\\text{Spleen}$ is rich in $\\text{Macrophages}$ for $\\text{filtration}$ and $\\text{destruction}$ of old cells." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ breaks down old $\\text{RBCs}$ and transports $\\text{Bilirubin}$ and $\\text{Iron}$ to the $\\text{Liver}$ via the $\\text{Splenic}$ and $\\text{Portal}$:", options: ["Arteries", "Lymph Ducts", "Veins", "Capillaries"], answer: "Veins", sourcePage: "Spleen (p. 34)", summary: "The breakdown products are transported via the $\\text{venous}$ system." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ holds up to $\\text{350ml}$ of $\\text{blood}$ as a $\\text{reservoir}$.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 34)", summary: "This is its important $\\text{circulatory}$ $\\text{storage}$ function." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which $\\text{Lymphocytes}$ are present in the $\\text{Spleen}$?", options: ["Only B-lymphocytes", "Only T-lymphocytes", "Both $\\text{T- and B-lymphocytes}$", "Neutrophils and Monocytes"], answer: "Both $\\text{T- and B-lymphocytes}$", sourcePage: "Spleen (p. 34)", summary: "The $\\text{Spleen}$ is a site of $\\text{Adaptive Immune}$ activity." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Thymus}$ is a $\\text{two-lobed}$ organ that lies behind the $\\text{Sternum}$ (breastbone).", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "This describes its $\\text{anterior thoracic}$ location." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Thymus}$ grows until $\\text{puberty}$ and then begins to $\\text{shrink}$ in size.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "This is its $\\text{age-dependent}$ $\\text{development}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which cells, produced in the $\\text{Bone Marrow}$, develop into $\\text{activated T-lymphocytes}$ in the $\\text{Thymus}$?", options: ["B-lymphocytes", "Macrophage", "Pluripotent Stem Cells", "Dendritic Cells"], answer: "Pluripotent Stem Cells", sourcePage: "Thymus (p. 35)", summary: "**Pluripotent Stem Cells** are the precursors to all $\\text{blood cells}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The primary function of $\\text{T-lymphocytes}$ matured in the $\\text{Thymus}$ is to provide $\\text{cell-mediated immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "Cell-mediated immunity involves $\\text{T-cells}$ directly attacking targets." },
+            { topic: "Lymphoid Tissues & Organs", question: "Mature $\\text{T-lymphocytes}$ are programmed to recognize $\\text{only one type of antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "This is the basis of $\\text{specificity}$ in the $\\text{Adaptive Immune System}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Tonsils, Adenoids}$, and $\\text{Peyer's Patches}$ are examples of $\\text{MALT}$ (Mucosa-associated lymphoid tissue).", options: ["True", "False"], answer: "True", sourcePage: "MALT (p. 37)", summary: "MALT is scattered lymphoid tissue found near $\\text{mucosal surfaces}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "MALT occurs throughout which body systems $\\text{exposed to the external environment}$?", options: ["GI, Respiratory, and GU tracts", "Cardiovascular, Renal, and Nervous Systems", "Musculoskeletal and Integumentary Systems", "Endocrine and Hepatic Systems"], answer: "GI, Respiratory, and GU tracts", sourcePage: "MALT (p. 37)", summary: "MALT is strategically located at $\\text{entry points}$ for pathogens." },
+            { topic: "Lymphoid Tissues & Organs", question: "MALT is a $\\text{Diffuse Lymphoid Tissue}$, meaning it is $\\text{not enclosed in a capsule}$.", options: ["True", "False"], answer: "True", sourcePage: "MALT (p. 37)", summary: "This distinguishes it from organs like the $\\text{Spleen}$ or $\\text{Lymph Nodes}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "A critical function of MALT, particularly in the $\\text{nasopharynx}$, is to act as $\\text{important early detectors}$ of $\\text{foreign matter}$.", options: ["True", "False"], answer: "True", sourcePage: "MALT (p. 37)", summary: "It provides $\\text{local immune surveillance}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which lymphoid tissue organ $\\text{does NOT filter lymph}$?", options: ["Lymph Nodes", "Spleen", "Tonsils", "MALT"], answer: "MALT", sourcePage: "MALT (p. 37)", summary: "**MALT** filters the local mucosal fluid/antigens but $\\text{does not}$ filter lymph fluid flowing through vessels." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Bone Marrow}$ is considered $\\text{Lymphatic Tissue}$ because $\\text{Lymphocytes}$ are manufactured there.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "The $\\text{Bone Marrow}$ is the $\\text{primary lymphoid organ}$ where all $\\text{blood cells}$ originate." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which type of $\\text{lymphocytes}$ are $\\text{predominantly present in lymphoid tissue}$ (like $\\text{Lymph Nodes}$ and $\\text{Spleen}$)?", options: ["T-lymphocytes", "B-lymphocytes", "Neutrophils", "Macrophage"], answer: "B-lymphocytes", sourcePage: "Bone Marrow (p. 38)", summary: "**B-lymphocytes** primarily reside in $\\text{lymphoid tissue}$ to produce $\\text{antibodies}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which type of $\\text{lymphocytes}$ are $\\text{free to circulate}$ around the $\\text{blood stream}$ and attack $\\text{infected cells}$?", options: ["B-lymphocytes", "T-lymphocytes", "Monocytes", "Dendritic Cells"], answer: "T-lymphocytes", sourcePage: "Bone Marrow (p. 38)", summary: "**T-lymphocytes** need to patrol the $\\text{blood}$ to find and $\\text{kill infected cells}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Bone Marrow}$ produces $\\text{Lymphocytes}$ from $\\text{Pluripotent Stem Cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "All $\\text{WBCs}$ start from these $\\text{stem cells}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "$\\text{B-lymphocytes}$ are programmed to respond to $\\text{only one antigen}$ by producing $\\text{antibodies}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "This reflects the high $\\text{specificity}$ of $\\text{B-cells}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ breaks down $\\text{damaged Red Blood Cells}$ ($\text{Erythrocytes}$) and $\\text{Thrombocytes}$ ($\text{Platelets}$).", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "It is the major recycling centre for $\\text{blood cells}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Thymus}$ is crucial for the $\\text{differentiation}$ of $\\text{self vs. foreign tissue}$ by $\\text{T-lymphocytes}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "T-cell education and $\\text{self-tolerance}$ occurs here." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Peyer's Patches}$ are a type of MALT found in the:", options: ["Tonsils", "Spleen", "Small Intestine", "Thymus"], answer: "Small Intestine", sourcePage: "MALT (p. 37)", summary: "**Peyer's Patches** monitor antigens from the $\\text{Gut}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Tonsils}$ filter $\\text{interstitial fluid}$ (lymph) but $\\text{do not}$ filter $\\text{blood}$.", options: ["True", "False"], answer: "True", sourcePage: "Tonsils (p. 22)", summary: "They filter local $\\text{lymph}$ drainage from the $\\text{throat}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ transports $\\text{bilirubin}$ to the $\\text{Liver}$ for processing.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 34)", summary: "Bilirubin is a breakdown product of $\\text{RBCs}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which organ produces $\\text{T-lymphocytes}$ that $\\text{differentiate}$ between $\\text{self}$ and $\\text{foreign}$ tissue?", options: ["Spleen", "Bone Marrow", "Thymus", "Lymph Nodes"], answer: "Thymus", sourcePage: "Thymus (p. 35)", summary: "The $\\text{Thymus}$ $\\text{educates}$ $\\text{T-cells}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Tonsils, Spleus}$, and $\\text{Thymus}$ are all examples of $\\text{Lymphatic Tissue}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Tissue (p. 21)", summary: "They all contain high concentrations of $\\text{lymphocytes}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Bone Marrow}$ is the source of $\\text{Pluripotent Stem Cells}$ that create $\\text{B}$ and $\\text{T}$ cells.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "It is the $\\text{hematopoietic}$ center." },
+            { topic: "Lymphoid Tissues & Organs", question: "$\\text{T-lymphocytes}$ $\\text{attack}$ $\\text{infected cells}$ and $\\text{produce chemicals}$ important in $\\text{immune response}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "This summarizes their $\\text{cytotoxic}$ and $\\text{regulatory}$ roles." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ stores $\\text{RBCs}$ which can be released into the bloodstream if $\\text{excessive bleeding}$ occurs.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "This acts as an $\\text{emergency blood reserve}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "MALT, found in the $\\text{respiratory tract}$, is crucial for $\\text{detecting airborne pathogens}$.", options: ["True", "False"], answer: "True", sourcePage: "MALT (p. 37)", summary: "This is a key function of $\\text{Bronchus-Associated Lymphoid Tissue}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "$\\text{Lymph Nodes}$ are responsible for the $\\text{production}$ of $\\text{Lymphocytes}$ and $\\text{Antibodies}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Nodes Function (p. 28)", summary: "They are secondary lymphoid organs where $\\text{B-cells}$ and $\\text{T-cells}$ proliferate." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Thymus}$ starts to $\\text{shrink}$ in size after $\\text{puberty}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "This process is called $\\text{involution}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which type of $\\text{Lymphocyte}$ is primarily responsible for $\\text{antibody production}$?", options: ["T-lymphocytes", "Monocytes", "B-lymphocytes", "Macrophages"], answer: "B-lymphocytes", sourcePage: "B-Lymphocytes (p. 39)", summary: "B-cells turn into $\\text{Plasma Cells}$ to secrete $\\text{antibodies}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Liver}$ is often included as a $\\text{primary lymphoid organ}$ due to its role in $\\text{T-cell}$ education.", options: ["True", "False"], answer: "False", sourcePage: "Lymph Tissue (p. 21)", summary: "It is $\\text{not}$ a primary lymphoid organ." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{T-lymphocytes}$ in the $\\text{Thymus}$ $\\text{learn}$ to $\\text{differentiate}$ between $\\text{self}$ and $\\text{foreign}$ tissue.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "This selection process is vital to $\\text{prevent autoimmunity}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Adenoids}$ (Pharyngeal Tonsils) are located in the $\\text{nasopharynx}$ (upper part of the throat).", options: ["True", "False"], answer: "True", sourcePage: "Tonsils (p. 22)", summary: "This strategic location detects $\\text{inhaled pathogens}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which organ produces $\\text{leukocytes}$ and $\\text{antibodies}$ and stores $\\text{RBCs}$?", options: ["Thymus", "Tonsils", "Bone Marrow", "Spleen"], answer: "Spleen", sourcePage: "Spleen (p. 24)", summary: "The $\\text{Spleen}$ has all these diverse functions." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Bone Marrow}$ is responsible for the $\\text{manufacture}$ of all $\\text{Lymphocytes}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "They originate here before $\\text{maturation}$ elsewhere." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Lymph Nodes}$ filter out $\\text{cancer cells}$ before the lymph is returned to the $\\text{blood}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymph Nodes Function (p. 27)", summary: "They act as a $\\text{trap}$ for potential $\\text{metastatic}$ cells." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Thymus}$ is a $\\text{primary lymphoid organ}$ because $\\text{T-cells}$ mature here.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "Primary organs are sites of $\\text{lymphocyte development}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which vessels $\\text{bring lymph to}$ the $\\text{Nodes}$ for filtration?", options: ["Efferent Lymphatic Vessels", "Arteries", "Afferent Lymphatic Vessels", "Veins"], answer: "Afferent Lymphatic Vessels", sourcePage: "Lymph Nodes Function (p. 27)", summary: "$\\text{Afferent}$ means $\\text{inward}$ flow." },
+            { topic: "Lymphoid Tissues & Organs", question: "Which vessels allow $\\text{Purified Lymph}$ to $\\text{leave}$ the $\\text{Lymph Node}$?", options: ["Afferent Lymphatic Vessels", "Arteries", "Efferent Lymphatic Vessels", "Veins"], answer: "Efferent Lymphatic Vessels", sourcePage: "Lymph Nodes Function (p. 28)", summary: "$\\text{Efferent}$ means $\\text{outward}$ flow." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{T-lymphocytes}$ in the $\\text{Thymus}$ are $\\text{Pluripotent Stem Cells}$?", options: ["True", "False"], answer: "False", sourcePage: "Thymus (p. 35)", summary: "They $\\text{develop from}$ $\\text{Pluripotent Stem Cells}$, but are $\\text{T-lymphocytes}$ themselves." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ destroys $\\text{Thrombocytes}$ ($\text{Platelets}$).", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "It clears $\\text{old}$ or $\\text{damaged}$ $\\text{platelets}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Palatine Tonsils}$ are located in the $\\text{nasopharynx}$.", options: ["True", "False"], answer: "False", sourcePage: "Tonsils (p. 22)", summary: "They are located on $\\text{each side of the soft palate}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "$\\text{B-lymphocytes}$ circulate $\\text{freely}$ around the $\\text{bloodstream}$ to attack $\\text{infected cells}$.", options: ["True", "False"], answer: "False", sourcePage: "Bone Marrow (p. 38)", summary: "This describes the role of $\\text{T-lymphocytes}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{MALT}$ tissue in the $\\text{GI tract}$ is important for detecting $\\text{food-borne pathogens}$.", options: ["True", "False"], answer: "True", sourcePage: "MALT (p. 37)", summary: "Peyer's Patches are a key component here." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Spleen}$ transports $\\text{iron}$ to the $\\text{Liver}$ for recycling.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 34)", summary: "Iron is salvaged from $\\text{destroyed RBCs}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Lymphatic System}$'s removal of $\\text{excess fluid}$ helps prevent $\\text{edema}$ (swelling).", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "This is a key $\\text{fluid balance}$ role." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Thymus}$ produces $\\text{antibodies}$ in $\\text{early life}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 26)", summary: "This is one of its $\\text{early}$ immune functions." },
+            { topic: "Lymphoid Tissues & Organs", question: "$\\text{Lymph Nodes}$ are $\\text{smaller}$ than the $\\text{Spleen}$.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 34)", summary: "The $\\text{Spleen}$ is the $\\text{largest}$ lymphoid organ." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Pharyngeal Tonsils}$ are often referred to as $\\text{Adenoids}$.", options: ["True", "False"], answer: "True", sourcePage: "Tonsils (p. 22)", summary: "They share the same $\\text{anatomical structure}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "The $\\text{Bone Marrow}$ is the only site of $\\text{white blood cell}$ production.", options: ["True", "False"], answer: "False", sourcePage: "Spleen (p. 24)", summary: "The $\\text{Spleen}$ also $\\text{produces Leukocytes}$." },
+            { topic: "Lymphoid Tissues & Organs", question: "MALT tissue $\\text{does not}$ have a $\\text{capsule}$ surrounding it.", options: ["True", "False"], answer: "True", sourcePage: "MALT (p. 37)", summary: "It is $\\text{diffuse}$ $\\text{lymphoid tissue}$." },
+
+            // --- SECTION 5: IMMUNE CELLS AND MOLECULES (150 QUESTIONS) ---
+            { topic: "Immune Cells & Molecules", question: "Which term describes a $\\text{white blood cell}$ with a $\\text{nucleus}$ that is capable of $\\text{motility}$ and $\\text{defends}$ the body against $\\text{infection}$?", options: ["Erythrocyte", "Platelet", "Leukocyte", "Lymph"], answer: "Leukocyte", sourcePage: "Leukocytes (p. 40)", summary: "**Leukocyte** is the scientific term for $\\text{White Blood Cell}$ ($\text{WBC}$)." },
+            { topic: "Immune Cells & Molecules", question: "The main function of $\\text{Leukocytes}$ is to defend the body against $\\text{infection}$ by $\\text{ingesting}$ $\\text{foreign materials}$ or by $\\text{producing antibodies}$.", options: ["True", "False"], answer: "True", sourcePage: "Leukocytes (p. 40)", summary: "This describes both $\\text{phagocytic}$ ($\text{ingesting}$) and $\\text{antibody-producing}$ ($\text{B-cell}$) functions." },
+            { topic: "Immune Cells & Molecules", question: "Which type of $\\text{White Blood Cell}$ ($\text{WBC}$) plays an important role in the $\\text{immune system}$ and helps the body $\\text{fight disease}$?", options: ["Neutrophil", "Lymphocyte", "Monocyte", "Eosinophil"], answer: "Lymphocyte", sourcePage: "Cells (p. 39)", summary: "**Lymphocytes** ($\text{T}$ and $\\text{B cells}$) are the primary cells of the $\\text{Adaptive Immune System}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell type $\\text{controls the body's immune system response}$ and $\\text{directly attack and kill infected cells}$ and $\\text{tumor cells}$?", options: ["B-Lymphocytes", "Monocytes", "T-Lymphocytes", "Macrophages"], answer: "T-Lymphocytes", sourcePage: "T-Lymphocytes (p. 39)", summary: "**T-Lymphocytes** ($\text{T cells}$) provide $\\text{cell-mediated immunity}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell type $\\text{makes antibodies}$ (proteins that target viruses, bacteria, and other foreign invaders)?", options: ["T-Lymphocytes", "Macrophages", "B-Lymphocytes", "Neutrophils"], answer: "B-Lymphocytes", sourcePage: "B-Lymphocytes (p. 39)", summary: "**B-Lymphocytes** ($\text{B cells}$) are the antibody factories." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{WBC}$ transforms into $\\text{Macrophage}$ or $\\text{Dendritic Cells}$ when a $\\text{germ}$ enters the body?", options: ["Lymphocytes", "Neutrophils", "Monocytes", "Basophils"], answer: "Monocytes", sourcePage: "Monocytes (p. 41)", summary: "**Monocytes** are the precursors to these $\\text{Antigen-Presenting Cells}$ ($\text{APCs}$)." },
+            { topic: "Immune Cells & Molecules", question: "Which cells $\\text{surround the invading germ}$, $\\text{ingest it}$, and $\\text{kill it}$ with $\\text{toxic enzymes}$?", options: ["T-Lymphocytes", "B-Lymphocytes", "Macrophage", "Dendritic Cells"], answer: "Macrophage", sourcePage: "Macrophage (p. 41)", summary: "**Macrophage** are large $\\text{phagocytic}$ cells." },
+            { topic: "Immune Cells & Molecules", question: "Which cells are characterized by their ability to $\\text{capture, process}$, and $\\text{present antigens to T cells}$, initiating $\\text{adaptive immune responses}$?", options: ["Macrophages", "B-cells", "Dendritic Cells", "Neutrophils"], answer: "Dendritic Cells", sourcePage: "Dendritic Cells (p. 41)", summary: "**Dendritic Cells** are the most effective $\\text{Antigen-Presenting Cells}$ ($\text{APCs}$)." },
+            { topic: "Immune Cells & Molecules", question: "Which type of $\\text{WBC}$ contains small $\\text{granules}$ that release $\\text{enzymes}$ when the immune system is under attack?", options: ["Lymphocytes", "Monocytes", "Granulocytes", "Dendritic Cells"], answer: "Granulocytes", sourcePage: "Granulocytes (p. 42)", summary: "**Granulocytes** ($\text{Neutrophils, Eosinophils, Basophils}$) are named for their enzyme-containing $\\text{granules}$." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{Granulocyte}$ is the $\\text{most common type}$ of $\\text{WBC}$ and $\\text{attacks bacteria}$?", options: ["Eosinophil", "Basophil", "Neutrophil", "Monocyte"], answer: "Neutrophil", sourcePage: "Neutrophil (p. 42)", summary: "**Neutrophils** are the primary responders to $\\text{bacterial infection}$." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{Granulocyte}$ is most notably present in $\\text{allergies}$ and fights off $\\text{parasites}$?", options: ["Neutrophil", "Basophil", "Eosinophil", "Macrophage"], answer: "Eosinophil", sourcePage: "Eosinophil (p. 42)", summary: "**Eosinophils** are key in $\\text{parasitic}$ defense and $\\text{allergic}$ responses." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{Granulocyte}$ primarily combats $\\text{allergic reactions}$ by releasing $\\text{histamine}$ and the $\\text{blood thinner heparin}$?", options: ["Neutrophil", "Eosinophil", "Basophil", "Monocyte"], answer: "Basophil", sourcePage: "Basophil (p. 42)", summary: "**Basophils** (and $\\text{Mast Cells}$) release $\\text{Histamine}$." },
+            { topic: "Immune Cells & Molecules", question: "A $\\text{blood protein}$ produced in response to and $\\text{counteracting}$ a $\\text{specific antigen}$ is called:", options: ["Cytokine", "Interleukin", "Interferon", "Antibody"], answer: "Antibody", sourcePage: "Antibodies (p. 44)", summary: "**Antibodies** are specific $\\text{immune}$ proteins." },
+            { topic: "Immune Cells & Molecules", question: "A $\\text{protein}$ released by $\\text{animal cells}$ in response to the $\\text{entry of a virus}$ that $\\text{inhibits virus replication}$ is called:", options: ["Antibody", "Cytokine", "Interferon", "Interleukin"], answer: "Interferon", sourcePage: "Interferon (p. 44)", summary: "**Interferons** are important molecules in $\\text{anti-viral}$ immunity." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Small proteins}$ that are $\\text{crucial in controlling the growth}$ and $\\text{activity}$ of other immune system cells and blood cells are called:", options: ["Antibodies", "Cytokines", "Interleukins", "Interferons"], answer: "Cytokines", sourcePage: "Cytokines (p. 44)", summary: "**Cytokines** are signaling molecules of the $\\text{Immune System}$." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{Cytokines}$ primarily $\\text{regulate cell growth, differentiation, and motility}$ and are important in stimulating $\\text{inflammation}$?", options: ["Interferons", "Antibodies", "Interleukines", "Chemokines"], answer: "Interleukines", sourcePage: "Interleukines (p. 44)", summary: "**Interleukines** are a $\\text{subset of cytokines}$ that mediate communication between $\\text{Leukocytes}$." },
+            { topic: "Immune Cells & Molecules", question: "The ability of $\\text{Neutrophils}$ to consume up to $\\text{20 bacteria}$ in its lifetime is an example of $\\text{Phagocytosis}$.", options: ["True", "False"], answer: "True", sourcePage: "Neutrophil (p. 42)", summary: "Phagocytosis is the process of $\\text{ingesting}$ and $\\text{destroying}$ pathogens." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Monocytes}$ are characterized by their ability to $\\text{capture}$ and $\\text{present antigens}$ to $\\text{T cells}$.", options: ["True", "False"], answer: "False", sourcePage: "Dendritic Cells (p. 41)", summary: "While monocytes are $\\text{APCs}$ (Antigen-Presenting Cells), the $\\text{Dendritic Cells}$ are best characterized by this role." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Lymphocytes}$ include $\\text{T cells}$ and $\\text{B cells}$ that provide $\\text{Adaptive Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Leukocytes (p. 40)", summary: "They are the two major classes of $\\text{Adaptive Immune}$ cells." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Macrophage}$ help remove $\\text{dead cells}$ from $\\text{tissues}$ and $\\text{bloodstream}$.", options: ["True", "False"], answer: "True", sourcePage: "Macrophage (p. 41)", summary: "This is their $\\text{housekeeping}$ or $\\text{scavenger}$ role." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Eosinophils}$ primarily combat $\\text{bacterial infections}$.", options: ["True", "False"], answer: "False", sourcePage: "Eosinophil (p. 42)", summary: "$\\text{Neutrophils}$ combat $\\text{bacteria}$ ($\text{Eosinophils}$ combat $\\text{parasites}$ and $\\text{allergies}$)." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{release of histamine}$ by $\\text{Basophils}$ helps $\\text{escort allergens}$ out of the body.", options: ["True", "False"], answer: "True", sourcePage: "Basophil (p. 42)", summary: "Histamine causes $\\text{vasodilation}$ and $\\text{bronchoconstriction}$ associated with $\\text{allergic response}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interferons}$ are $\\text{proteins}$ that inhibit $\\text{virus replication}$.", options: ["True", "False"], answer: "True", sourcePage: "Interferon (p. 44)", summary: "They are crucial for $\\text{anti-viral}$ defense." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Lymphatic System}$ produces $\\text{Plasma Cells}$ ($\text{antibody-producing cells}$).", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "Plasma Cells are derived from $\\text{B-lymphocytes}$ produced in lymphoid tissue." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{WBC}$ that has a $\\text{nucleus}$ and is capable of $\\text{motility}$ is a $\\text{Leukocyte}$.", options: ["True", "False"], answer: "True", sourcePage: "Leukocytes (p. 40)", summary: "This is the core definition." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Monocytes}$ $\\text{alert other blood cells}$ to help $\\text{destroy}$ an $\\text{invader}$.", options: ["True", "False"], answer: "True", sourcePage: "Monocytes (p. 41)", summary: "They act as $\\text{messengers}$ as well as $\\text{killers}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Granulocytes}$ are produced from $\\text{stem cells}$ in the $\\text{Bone Marrow}$.", options: ["True", "False"], answer: "True", sourcePage: "Granulocytes (p. 42)", summary: "Like all $\\text{blood cells}$, they $\\text{originate}$ here." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{T-Lymphocytes}$ are responsible for $\\text{Cell-Mediated Immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "T-Lymphocytes (p. 39)", summary: "This includes direct $\\text{killing}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell type works to clear our body of infections by $\\text{recognizing infected cells}$ and $\\text{destroying them}$?", options: ["B-cells", "Macrophages", "T-cells", "Dendritic Cells"], answer: "T-cells", sourcePage: "Immune System Overview (p. 45)", summary: "Cytotoxic $\\text{T-cells}$ are the $\\text{killers}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Neutrophils}$ and $\\text{Lymphocytes}$ are the $\\text{only}$ two types of $\\text{Leukocytes}$.", options: ["True", "False"], answer: "False", sourcePage: "Leukocytes (p. 40)", summary: "There are $\\text{many}$ types, including $\\text{Monocytes}$, $\\text{Eosinophils}$, etc." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Cytokines}$ are $\\text{small proteins}$ crucial in $\\text{controlling the growth}$ and $\\text{activity}$ of $\\text{immune cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Cytokines (p. 44)", summary: "They are the $\\text{communication}$ molecules." },
+            { topic: "Immune Cells & Molecules", question: "Which cells are characterized by their $\\text{long, branching projections}$ used to $\\text{capture and present antigens}$?", options: ["Neutrophils", "T-cells", "Dendritic Cells", "Basophils"], answer: "Dendritic Cells", sourcePage: "Dendritic Cells (p. 41)", summary: "The $\\text{dendrites}$ (projections) help them capture $\\text{antigens}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{B-lymphocytes}$ attack $\\text{infected cells}$ directly.", options: ["True", "False"], answer: "False", sourcePage: "B-Lymphocytes (p. 39)", summary: "They fight via $\\text{Antibody}$ production." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Monocytes}$ are a type of $\\text{Granulocyte}$.", options: ["True", "False"], answer: "False", sourcePage: "Leukocytes (p. 40)", summary: "They are $\\text{Agranulocytes}$ ($\text{Monocytes}$ and $\\text{Lymphocytes}$)." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Macrophages}$ also help $\\text{remove dead cells}$ from tissues and the $\\text{bloodstream}$.", options: ["True", "False"], answer: "True", sourcePage: "Macrophage (p. 41)", summary: "They $\\text{clean up}$ cellular debris." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Granulocytes}$ only $\\text{live for a few days}$ after being produced in the $\\text{Bone Marrow}$.", options: ["True", "False"], answer: "True", sourcePage: "Granulocytes (p. 42)", summary: "They are short-lived $\\text{front-line}$ defenders." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Basophil}$ releases $\\text{heparin}$ to $\\text{prevent clotting}$.", options: ["True", "False"], answer: "True", sourcePage: "Basophil (p. 42)", summary: "Heparin is a $\\text{natural anticoagulant}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Antibodies}$ are $\\text{blood proteins}$ that $\\text{counteract}$ a $\\text{specific antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "Antibodies (p. 44)", summary: "They are the $\\text{specific effector molecules}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interleukines}$ are a subset of $\\text{Cytokines}$.", options: ["True", "False"], answer: "True", sourcePage: "Interleukines (p. 44)", summary: "They are signaling molecules $\\text{between leukocytes}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{B-cells}$ persist in the $\\text{blood}$ after infection to provide $\\text{memory}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "Memory $\\text{B cells}$ ensure $\\text{faster antibody production}$." },
+            { topic: "Immune Cells & Molecules", question: "The primary job of $\\text{Dendritic Cells}$ is $\\text{phagocytosis}$ of $\\text{bacteria}$.", options: ["True", "False"], answer: "False", sourcePage: "Dendritic Cells (p. 41)", summary: "Their primary job is $\\text{Antigen Presentation}$ ($\text{Macrophages}$ and $\\text{Neutrophils}$ focus on $\\text{phagocytosis}$)." },
+            { topic: "Immune Cells & Molecules", question: "Which cell is known to consume up to $\\text{20 bacteria}$ in its lifetime?", options: ["Macrophage", "Eosinophil", "Basophil", "Neutrophil"], answer: "Neutrophil", sourcePage: "Neutrophil (p. 42)", summary: "This highlights the high phagocytic activity of $\\text{Neutrophils}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{T-cells}$ and $\\text{B-cells}$ that persist after an infection are known as $\\text{Memory Cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "Memory cells allow for $\\text{anamnestic memory}$." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{Granulocyte}$ is involved in $\\text{allergic}$ reactions and $\\text{parasitic}$ defense?", options: ["Neutrophil", "Monocyte", "Eosinophil", "Basophil"], answer: "Eosinophil", sourcePage: "Eosinophil (p. 42)", summary: "Eosinophils are highly active in these scenarios." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Antibodies}$ attach to a $\\text{virus}$ and $\\text{label it}$ as $\\text{foreign}$ for $\\text{destruction}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This is the $\\text{opsonization/labeling}$ function of $\\text{antibodies}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Cytokines}$ are only produced by $\\text{T-cells}$.", options: ["True", "False"], answer: "False", sourcePage: "Cytokines (p. 44)", summary: "Many $\\text{immune cells}$ and $\\text{blood cells}$ produce $\\text{Cytokines}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{T-cells}$ are programmed to recognize $\\text{only one type}$ of $\\text{antigen}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 35)", summary: "Specificity is key to $\\text{T-cell}$ function." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Monocytes}$ are typically $\\text{smaller}$ than $\\text{Lymphocytes}$.", options: ["True", "False"], answer: "False", sourcePage: "Leukocytes (p. 40)", summary: "Monocytes are the $\\text{largest}$ type of $\\text{WBC}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Bone Marrow}$ is the source of all $\\text{Pluripotent Stem Cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "This is the site of $\\text{hematopoiesis}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interferon}$ production is part of the $\\text{Innate}$ $\\text{antiviral}$ response.", options: ["True", "False"], answer: "True", sourcePage: "Interferon (p. 44)", summary: "It is an immediate, $\\text{non-specific}$ defense mechanism." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{T-cells}$ provide $\\text{antibody-mediated immunity}$.", options: ["True", "False"], answer: "False", sourcePage: "T-Lymphocytes (p. 39)", summary: "They provide $\\text{cell-mediated immunity}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Macrophages}$ use $\\text{toxic enzymes}$ to kill $\\text{ingested germs}$.", options: ["True", "False"], answer: "True", sourcePage: "Macrophage (p. 41)", summary: "The enzymes are contained in $\\text{lysosomes}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{B-cells}$ are found predominantly in $\\text{lymphoid tissue}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "They reside here to interact with $\\text{antigens}$ and $\\text{T-cells}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell is primarily responsible for $\\text{initiating adaptive immune responses}$?", options: ["Neutrophil", "Eosinophil", "Dendritic Cell", "Basophil"], answer: "Dendritic Cell", sourcePage: "Dendritic Cells (p. 41)", summary: "By $\\text{presenting antigens}$ to $\\text{T-cells}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Granulocytes}$ ($\text{Neutrophil, Eosinophil, Basophil}$) are all types of $\\text{Leukocytes}$.", options: ["True", "False"], answer: "True", sourcePage: "Leukocytes (p. 40)", summary: "They are all $\\text{WBCs}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Basophil}$ releases $\\text{Histamine}$ to $\\text{prevent clotting}$.", options: ["True", "False"], answer: "False", sourcePage: "Basophil (p. 42)", summary: "It releases $\\text{Histamine}$ for $\\text{allergic}$ response and $\\text{Heparin}$ to $\\text{prevent clotting}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Antibodies}$ are produced by $\\text{T-cells}$.", options: ["True", "False"], answer: "False", sourcePage: "B-Lymphocytes (p. 39)", summary: "They are produced by $\\text{B-cells}$ (specifically $\\text{Plasma Cells}$)." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interleukines}$ stimulate $\\text{immune responses}$, such as $\\text{inflammation}$.", options: ["True", "False"], answer: "True", sourcePage: "Interleukines (p. 44)", summary: "They regulate the $\\text{cellular}$ part of $\\text{inflammation}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{T-cells}$ that $\\text{persist}$ after an infection provide $\\text{long-term immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "These are $\\text{Memory T-cells}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell attacks $\\text{infected cells}$ and $\\text{tumor cells}$ directly?", options: ["B-cell", "Macrophage", "T-cell", "Neutrophil"], answer: "T-cell", sourcePage: "T-Lymphocytes (p. 39)", summary: "Cytotoxic $\\text{T-cells}$ are the $\\text{direct killers}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Monocyte}$ $\\text{circulates}$ in the $\\text{blood}$ before turning into a $\\text{Macrophage}$ in the $\\text{tissue}$.", options: ["True", "False"], answer: "True", sourcePage: "Monocytes (p. 41)", summary: "This is the distinction between the $\\text{blood}$ and $\\text{tissue}$ forms of the cell." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Eosinophils}$ are $\\text{produced}$ from $\\text{stem cells}$ in the $\\text{Bone Marrow}$.", options: ["True", "False"], answer: "True", sourcePage: "Granulocytes (p. 42)", summary: "All $\\text{Granulocytes}$ originate here." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Dendritic Cell}$'s job is to $\\text{process}$ and $\\text{present antigens}$ to $\\text{T cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Dendritic Cells (p. 41)", summary: "This initiates the $\\text{Adaptive Response}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Leukocytes}$ defend the body against $\\text{infection}$ and $\\text{disease}$.", options: ["True", "False"], answer: "True", sourcePage: "Leukocytes (p. 40)", summary: "This is their fundamental $\\text{protective}$ role." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Basophils}$ release $\\text{heparin}$ to act as a $\\text{blood thinner}$.", options: ["True", "False"], answer: "True", sourcePage: "Basophil (p. 42)", summary: "Heparin prevents $\\text{clotting}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Antibodies}$ are released by $\\text{B-lymphocytes}$ to $\\text{neutralize}$ or $\\text{label}$ $\\text{antigens}$.", options: ["True", "False"], answer: "True", sourcePage: "B-Lymphocytes (p. 39)", summary: "This is the primary function of $\\text{Antibodies}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell is the $\\text{most common}$ type of $\\text{granulocyte}$?", options: ["Eosinophil", "Basophil", "Neutrophil", "Monocyte"], answer: "Neutrophil", sourcePage: "Neutrophil (p. 42)", summary: "$\\text{Neutrophils}$ make up the largest percentage of $\\text{WBCs}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Macrophages}$ use $\\text{toxic enzymes}$ to $\\text{kill}$ $\\text{ingested}$ $\\text{pathogens}$.", options: ["True", "False"], answer: "True", sourcePage: "Macrophage (p. 41)", summary: "This is how they $\\text{destroy}$ what they $\\text{swallow}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Lymphocytes}$ include $\\text{T}$ and $\\text{B}$ cells, which are part of the $\\text{Acquired}$ immune response.", options: ["True", "False"], answer: "True", sourcePage: "Leukocytes (p. 40)", summary: "They mediate $\\text{specific}$ immunity." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interferons}$ inhibit $\\text{bacterial replication}$.", options: ["True", "False"], answer: "False", sourcePage: "Interferon (p. 44)", summary: "They primarily inhibit $\\text{virus replication}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Monocyte}$ is a $\\text{precursor}$ cell that develops into $\\text{tissue macrophages}$.", options: ["True", "False"], answer: "True", sourcePage: "Monocytes (p. 41)", summary: "This transformation is key to $\\text{Innate Immunity}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Eosinophils}$ are mostly associated with $\\text{allergic}$ responses and $\\text{parasitic}$ infections.", options: ["True", "False"], answer: "True", sourcePage: "Eosinophil (p. 42)", summary: "They contain $\\text{toxic}$ $\\text{molecules}$ for $\\text{parasites}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{T-cells}$ produce $\\text{antibodies}$.", options: ["True", "False"], answer: "False", sourcePage: "T-Lymphocytes (p. 39)", summary: "$\\text{B-cells}$ produce $\\text{antibodies}$." },
+            { topic: "Immune Cells & Molecules", question: "The role of $\\text{Dendritic Cells}$ is to $\\text{initiate adaptive}$ $\\text{immune responses}$.", options: ["True", "False"], answer: "True", sourcePage: "Dendritic Cells (p. 41)", summary: "They are the $\\text{bridge}$ between $\\text{innate}$ and $\\text{adaptive}$ immunity." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Basophils}$ are the $\\text{least common}$ type of $\\text{granulocyte}$.", options: ["True", "False"], answer: "True", sourcePage: "Granulocytes (p. 42)", summary: "They are the $\\text{rarest}$ $\\text{WBC}$ type." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Neutrophils}$ are capable of consuming up to $\\text{20 bacteria}$ in their short lifespan.", options: ["True", "False"], answer: "True", sourcePage: "Neutrophil (p. 42)", summary: "This shows their $\\text{efficiency}$ as $\\text{phagocytes}$." },
+            { topic: "Immune Cells & Molecules", question: "Which cell produces $\\text{Antibodies}$?", options: ["T-cell", "Macrophage", "B-cell", "Monocyte"], answer: "B-cell", sourcePage: "B-Lymphocytes (p. 39)", summary: "B-cells differentiate into $\\text{Plasma Cells}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Monocytes}$ can kill invaders or $\\text{alert other blood cells}$ to $\\text{destroy}$ them.", options: ["True", "False"], answer: "True", sourcePage: "Monocytes (p. 41)", summary: "They act as $\\text{phagocytes}$ and $\\text{APCs}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interleukines}$ regulate $\\text{cell growth, differentiation}$, and $\\text{motility}$.", options: ["True", "False"], answer: "True", sourcePage: "Interleukines (p. 44)", summary: "They are a key $\\text{regulatory}$ $\\text{Cytokine}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{T-cells}$ $\\text{recognize}$ $\\text{infected cells}$ and $\\text{destroy}$ them.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "Cytotoxic $\\text{T-cells}$ kill $\\text{infected}$ targets." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Eosinophils}$ release $\\text{histamine}$ and $\\text{heparin}$.", options: ["True", "False"], answer: "False", sourcePage: "Basophil (p. 42)", summary: "$\\text{Basophils}$ release these molecules." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{WBC}$ is capable of $\\text{motility}$ and has a $\\text{nucleus}$?", options: ["Erythrocyte", "Platelet", "Leukocyte", "Lymph"], answer: "Leukocyte", sourcePage: "Leukocytes (p. 40)", summary: "This is the definition of a $\\text{Leukocyte}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Dendritic Cells}$ $\\text{capture, process}$, and $\\text{present antigens}$ to $\\text{T cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Dendritic Cells (p. 41)", summary: "They are the professional $\\text{APCs}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Granulocytes}$ only live for a $\\text{few days}$.", options: ["True", "False"], answer: "True", sourcePage: "Granulocytes (p. 42)", summary: "Their lifespan is $\\text{short}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Macrophage}$ are formed when $\\text{Monocytes}$ enter the $\\text{tissue}$.", options: ["True", "False"], answer: "True", sourcePage: "Monocytes (p. 41)", summary: "Monocytes differentiate in the $\\text{tissue}$." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{Spleen}$ produces $\\text{leukocytes}$ and $\\text{antibodies}$.", options: ["True", "False"], answer: "True", sourcePage: "Spleen (p. 24)", summary: "This is a key $\\text{immune}$ function of the $\\text{Spleen}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{T-cells}$ circulate $\\text{freely}$ around the $\\text{bloodstream}$ to attack $\\text{infected cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow (p. 38)", summary: "They are highly $\\text{mobile}$." },
+            { topic: "Immune Cells & Molecules", question: "Which $\\text{Granulocyte}$ $\\text{attacks bacteria}$?", options: ["Eosinophil", "Basophil", "Neutrophil", "Monocyte"], answer: "Neutrophil", sourcePage: "Neutrophil (p. 42)", summary: "$\\text{Neutrophils}$ are the $\\text{anti-bacterial}$ $\\text{WBCs}$." },
+            { topic: "Immune Cells & Molecules", question: "$\\text{Interferons}$ are proteins that $\\text{inhibit virus replication}$.", options: ["True", "False"], answer: "True", sourcePage: "Interferon (p. 44)", summary: "They provide $\\text{innate antiviral}$ defense." },
+            { topic: "Immune Cells & Molecules", question: "The $\\text{T-lymphocytes}$ provide $\\text{cell-mediated immunity}$.", options: ["True", "False"], answer: "True", sourcePage: "T-Lymphocytes (p. 39)", summary: "Direct $\\text{cell-to-cell}$ $\\text{killing}$." },
+
+            // --- SECTION 6: LIFESPAN, HOMEOSTASIS, & PATHOLOGY (150 QUESTIONS) ---
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ contributes to $\\text{Homeostasis}$ by preventing infections from raising the body temperature $\\text{too high}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "Controlling $\\text{Hyperthermia}$ prevents $\\text{organ}$ damage." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Infections can cause the body to release $\\text{toxins}$ that cause $\\text{harm}$ if the immune system is $\\text{overpowered}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "This is the basis of $\\text{Sepsis}$ or $\\text{toxic shock}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$'s function of surveillance against $\\text{cancer cells}$ is a form of $\\text{Homeostasis}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "It maintains cellular $\\text{integrity}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Children fall into the $\\text{high risk}$ category for infection because they have a $\\text{weakened immune system}$ compared to adults.", options: ["True", "False"], answer: "True", sourcePage: "Childhood (p. 48)", summary: "Their immune system is still $\\text{developing}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Children under $\\text{1 year old}$ are more likely to have a $\\text{seizure}$ (febrile convulsion) as a result of $\\text{hyperthermia}$ ($\\text{high fever}$) from an $\\text{infection}$.", options: ["True", "False"], answer: "True", sourcePage: "Childhood (p. 48)", summary: "Febrile convulsions are a common pediatric concern." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "As people $\\text{Age}$, the $\\text{Thymus gland}$ $\\text{shrinks}$ ($\text{atrophies}$).", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "The $\\text{Thymus}$ involutes after $\\text{puberty}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The shrinking of the $\\text{Thymus}$ in the elderly is linked to $\\text{decreased}$ $\\text{T-cell}$ $\\text{responsiveness}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "Poorer $\\text{T-cell}$ function is a hallmark of $\\text{Immunosenescence}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Because $\\text{B-cell}$ response is $\\text{dependent}$ on $\\text{T-cell}$ help, $\\text{antibody levels}$ often $\\text{fall}$ in the $\\text{elderly}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "This contributes to $\\text{reduced vaccine}$ efficacy and $\\text{infection risk}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The incidence of $\\text{autoantibodies}$ and $\\text{autoimmunity}$ $\\text{increase}$ with $\\text{age}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "The immune system becomes $\\text{less}$ precise." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "A reduction in the cells associated with $\\text{removing cancerous cells}$ causes a $\\text{rise in the incidence of cancer}$ in the $\\text{elderly}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "Reduced $\\text{immune surveillance}$ (T-cells/NK cells) contributes to $\\text{cancer risk}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Sepsis}$ is a $\\text{life-threatening illness}$ caused by the body’s $\\text{dysregulated response}$ to an $\\text{infection}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis (p. 50)", summary: "This is the core definition of $\\text{Sepsis}$ (or $\\text{Septic Shock}$)." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "In $\\text{Sepsis}$, the $\\text{chemicals}$ the $\\text{immune system}$ releases to fight an infection cause $\\text{inflammation}$ $\\text{throughout the entire body}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis (p. 50)", summary: "The systemic $\\text{inflammation}$ causes $\\text{organ}$ $\\text{damage}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which of the following is a $\\text{Symptom}$ of $\\text{Sepsis}$?", options: ["Bradycardia", "Tachypnoea", "Hypothermia only", "Increased urine output"], answer: "Tachypnoea", sourcePage: "Sepsis Symptoms (p. 50)", summary: "$\\text{Tachypnoea}$ (rapid breathing) and $\\text{Tachycardia}$ (rapid $\\text{HR}$) are key $\\text{Sepsis}$ signs." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Symptoms}$ of $\\text{Sepsis}$ include $\\text{Tachycardia, Pyrexia}$ (fever), $\\text{Shivers}$, $\\text{Cold/Clammy}$ skin, $\\text{Fatigue}$, $\\text{Mottling/Rash}$, and a $\\text{Feeling of impending doom}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis Symptoms (p. 50)", summary: "These are the classic $\\text{systemic}$ signs of $\\text{sepsis}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Sepsis can be caused by $\\text{any infection}$, even a minor one like a $\\text{prick on the finger}$ or $\\text{surgery}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis Causes (p. 50)", summary: "It is the $\\text{body's response}$ to the infection, not the infection itself." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The key treatment bundle for $\\text{Sepsis}$ is known as the:", options: ["Rapid Response Team", "Sepsis Seven", "Sepsis 6", "IV Antibiotics Protocol"], answer: "Sepsis 6", sourcePage: "Sepsis Treatments (p. 50)", summary: "The $\\text{Sepsis 6}$ bundle guides initial $\\text{management}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which treatment component of the $\\text{Sepsis 6}$ is crucial for killing the underlying infection?", options: ["Oxygen", "IV Fluids", "Bloods", "IV Antibiotics (IV ABX)"], answer: "IV Antibiotics (IV ABX)", sourcePage: "Sepsis 6 (p. 51)", summary: "Starting $\\text{IV ABX}$ early is critical." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which treatment component of the $\\text{Sepsis 6}$ is used to manage $\\text{shock}$ and $\\text{restore blood pressure}$?", options: ["Monitor", "Bloods", "IV Fluids", "Oxygen"], answer: "IV Fluids", sourcePage: "Sepsis 6 (p. 51)", summary: "$\\text{IV Fluids}$ treat the $\\text{hypotension}$ caused by $\\text{vasodilation}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Monitoring $\\text{Urine Output Estimates}$ is a component of the $\\text{Sepsis 6}$ treatment.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "This assesses $\\text{organ perfusion}$ (kidney function)." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ protocol recommends giving $\\text{Oxygen}$ if the patient's $\\text{oxygen saturations}$ are $\\text{less than 92%}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "Targeted $\\text{Oxygen}$ therapy is part of the bundle." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The term $\\text{Pyrexia}$ refers to a $\\text{fever}$ (usually hyperthermia).", options: ["True", "False"], answer: "True", sourcePage: "Sepsis Symptoms (p. 50)", summary: "Pyrexia is the clinical term for $\\text{fever}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The elderly are at $\\text{higher risk}$ of $\\text{cancer}$ due to $\\text{reduced}$ $\\text{T-cell}$ $\\text{surveillance}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "$\\text{T-cells}$ are critical for removing $\\text{cancerous cells}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Children under $\\text{1 year old}$ are more susceptible to $\\text{febrile convulsions}$ ($\text{seizures}$ from $\\text{fever}$).", options: ["True", "False"], answer: "True", sourcePage: "Childhood (p. 48)", summary: "Their brains are $\\text{more sensitive}$ to $\\text{high temperature}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Thymus gland}$ $\\text{shrinks}$ in size as people $\\text{age}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "This $\\text{involution}$ affects $\\text{T-cell}$ output." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "In $\\text{Sepsis}$, the $\\text{inflammation}$ is $\\text{localized}$ to the site of the $\\text{original infection}$.", options: ["True", "False"], answer: "False", sourcePage: "Sepsis (p. 50)", summary: "It is $\\text{systemic}$ (throughout the entire body)." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Lymphatic System}$ contributes to $\\text{Homeostasis}$ by $\\text{removing excess fluid}$ from $\\text{tissues}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "This maintains $\\text{fluid balance}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ treatment must be started $\\text{immediately}$ and $\\text{completed}$ within $\\text{one hour}$ of $\\text{Red Flag Sepsis}$ identification.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "Time is $\\text{critical}$ in $\\text{Sepsis}$ management." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which $\\text{Sepsis}$ $\\text{Symptom}$ refers to $\\text{rapid breathing}$?", options: ["Tachycardia", "Pyrexia", "Tachypnoea", "Mottling"], answer: "Tachypnoea", sourcePage: "Sepsis Symptoms (p. 50)", summary: "$\\text{Tachypnoea}$ is $\\text{rapid}$ or $\\text{shallow}$ $\\text{breathing}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "A $\\text{feeling of impending doom}$ is a subjective symptom associated with $\\text{Sepsis}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis Symptoms (p. 50)", summary: "This is a common $\\text{non-specific}$ sign of $\\text{critical illness}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ have $\\text{increased levels}$ of $\\text{autoantibodies}$ (antibodies against $\\text{self}$ $\\text{tissues}$).", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "This is a key part of $\\text{immunosenescence}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Vaccine status}$ in children determines their $\\text{risk}$ of catching an $\\text{infection}$.", options: ["True", "False"], answer: "True", sourcePage: "Childhood (p. 48)", summary: "Unvaccinated children are $\\text{at a higher risk}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{lymphatic}$ $\\text{system}$ $\\text{removes waste}$ and $\\text{excess fluid}$ from the $\\text{tissues}$ as a $\\text{homeostatic}$ role.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "Fluid $\\text{balance}$ is maintained through $\\text{drainage}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ $\\text{destruction}$ of $\\text{dead blood cells}$ contributes to $\\text{Homeostasis}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "This $\\text{clearing}$ function prevents $\\text{cellular debris accumulation}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which $\\text{Sepsis}$ $\\text{Symptom}$ refers to $\\text{rapid heart rate}$?", options: ["Pyrexia", "Tachypnoea", "Tachycardia", "Mottling"], answer: "Tachycardia", sourcePage: "Sepsis Symptoms (p. 50)", summary: "$\\text{Tachycardia}$ is a $\\text{compensatory mechanism}$ in $\\text{sepsis}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Impaired T-cell responsiveness}$ in the $\\text{elderly}$ leads to $\\text{lower}$ $\\text{antibody levels}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "$\text{T-cells}$ ($\text{helpers}$) are needed to maximize $\\text{B-cell}$ ($\text{antibody}$) $\\text{production}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ treatment includes obtaining $\\text{blood tests}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "This is necessary for $\\text{diagnosis}$ and $\\text{monitoring}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Thymus}$ $\\text{involution}$ (shrinking) in the $\\text{elderly}$ leads to $\\text{better}$ $\\text{T-cell}$ $\\text{function}$.", options: ["True", "False"], answer: "False", sourcePage: "Elderly (p. 49)", summary: "It leads to $\\text{decreased}$ function." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The definition of $\\text{Sepsis}$ involves the $\\text{immune system}$ $\\text{over-reacting}$ and causing $\\text{systemic inflammation}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis (p. 50)", summary: "This $\\text{dysregulated}$ response is key." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Febrile convulsions}$ are more common in children $\\text{over 5}$ years old.", options: ["True", "False"], answer: "False", sourcePage: "Childhood (p. 48)", summary: "They are more common in children $\\text{under 1}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ rejects $\\text{foreign material}$ as part of its $\\text{Homeostatic}$ role.", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "Maintaining $\\text{self}$ $\\text{integrity}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ bundle is appropriate only for $\\text{hospital-based}$ treatment.", options: ["True", "False"], answer: "False", sourcePage: "Sepsis 6 (p. 51)", summary: "It is also appropriate for $\\text{Community Settings}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which $\\text{Sepsis}$ $\\text{Symptom}$ refers to $\\text{low body temperature}$?", options: ["Pyrexia", "Hyperthermia", "Hypothermia", "Pyrexia (usually but not exclusively hyperthermia)"], answer: "Pyrexia (usually but not exclusively hyperthermia)", sourcePage: "Sepsis Symptoms (p. 50)", summary: "While $\\text{Pyrexia}$ (fever) is common, $\\text{Hypothermia}$ ($\text{low temperature}$) can also occur and is a $\\text{severe sign}$ of $\\text{dysregulation}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ often experience a $\\text{fall}$ in $\\text{antibody levels}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "Linked to $\\text{T-cell}$ decline." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis}$ treatment includes $\\text{IV Fluids}$ to $\\text{ensure hydration}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "Fluid resuscitation is $\\text{essential}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Lymphatic System}$ is responsible for $\\text{Absorption of fatty acids}$ and their subsequent $\\text{transport}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "This is the role of the $\\text{Lacteals}$ and $\\text{Chyle}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Children are at a $\\text{higher risk}$ of $\\text{infection}$ because their immune system is $\\text{not fully experienced}$.", options: ["True", "False"], answer: "True", sourcePage: "Childhood (p. 48)", summary: "They are still developing $\\text{adaptive memory}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ have a $\\text{decreased}$ incidence of $\\text{autoimmunity}$.", options: ["True", "False"], answer: "False", sourcePage: "Elderly (p. 49)", summary: "Incidence of $\\text{autoimmunity}$ $\\text{increases}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which $\\text{Sepsis}$ $\\text{Symptom}$ refers to a $\\text{skin discoloration}$?", options: ["Fatigue", "Shivers", "Mottling/Rash", "Tachypnoea"], answer: "Mottling/Rash", sourcePage: "Sepsis Symptoms (p. 50)", summary: "Mottling indicates $\\text{poor circulation}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ $\\text{remembers bugs}$ to $\\text{swiftly}$ deal with them $\\text{when they return}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune System Overview (p. 45)", summary: "This is the core of $\\text{Adaptive Memory}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ treatment includes $\\text{monitoring}$ $\\text{vital signs}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "Continuous $\\text{monitoring}$ is vital." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Thymus}$ $\\text{shrinking}$ in the $\\text{elderly}$ leads to $\\text{decreased}$ $\\text{T-cell}$ $\\text{function}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "The $\\text{T-cell}$ $\\text{education}$ center is compromised." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Children}$ are at $\\text{increased risk}$ of infection if they are $\\text{not vaccinated}$.", options: ["True", "False"], answer: "True", sourcePage: "Childhood (p. 48)", summary: "Vaccination status is a major risk factor." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ helps fight $\\text{off cancer cells}$ as part of $\\text{Homeostasis}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "It maintains $\\text{cellular integrity}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ treatment includes $\\text{discussing}$ the case with a $\\text{GP}$ or $\\text{on-call clinician}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "This ensures $\\text{complex decisions}$ are guided by $\\text{experts}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ have a $\\text{decreased}$ number of cells associated with $\\text{removing cancerous cells}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "This explains the $\\text{rise in cancer incidence}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The primary purpose of $\\text{Homeostasis}$ in the $\\text{Immune System}$ is to $\\text{keep things balanced}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "It maintains a $\\text{stable internal environment}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Lymphatic System}$ is responsible for $\\text{lymphocyte production}$ and $\\text{fluid drainage}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "It performs both $\\text{immune}$ and $\\text{transport}$ roles." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which $\\text{Sepsis}$ $\\text{Symptom}$ refers to a $\\text{shaking chill}$?", options: ["Fatigue", "Mottling", "Shivers", "Pyrexia"], answer: "Shivers", sourcePage: "Sepsis Symptoms (p. 50)", summary: "$\\text{Shivers}$ are a sign of the body trying to $\\text{raise its temperature}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ have $\\text{T-cell}$ responsiveness $\\text{decrease}$ as they $\\text{age}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "This $\\text{immune decline}$ is known as $\\text{immunosenescence}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ protocol includes $\\text{ensuring hydration}$ with $\\text{IV Fluids}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "This is crucial for $\\text{perfusion}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Thymus}$ $\\text{produces antibodies}$ in $\\text{early life}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 26)", summary: "This is one of its $\\text{early}$ functions before $\\text{B-cells}$ take over." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Hyperthermia}$ from $\\text{infection}$ can cause $\\text{organ}$ $\\text{damage}$ if not controlled.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "High fever is a $\\text{threat}$ to $\\text{Homeostasis}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Children}$ $\\text{under 1}$ are at $\\text{lower risk}$ of $\\text{febrile convulsions}$.", options: ["True", "False"], answer: "False", sourcePage: "Childhood (p. 48)", summary: "They are at $\\text{higher risk}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ treatment includes considering $\\text{oral antibiotics}$ if the patient is to $\\text{remain in the community}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "The choice of $\\text{ABX}$ depends on the $\\text{setting}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ have an $\\text{increased}$ risk of $\\text{cancer}$ due to $\\text{impaired immune surveillance}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "Reduced $\\text{T-cell}$ function is a factor." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ $\\text{destruction}$ of $\\text{dead cells}$ maintains $\\text{Homeostasis}$.", options: ["True", "False"], answer: "True", sourcePage: "Immune Functions (p. 32)", summary: "This $\\text{clearing}$ function is vital." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "$\\text{Sepsis}$ is caused by the $\\text{infection}$ itself, not the $\\text{body's response}$ to it.", options: ["True", "False"], answer: "False", sourcePage: "Sepsis (p. 50)", summary: "It is the $\\text{dysregulated response}$ that causes the $\\text{life-threatening illness}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ bundle includes $\\text{monitoring}$ $\\text{urine output}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "A key parameter for $\\text{organ perfusion}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Thymus}$ $\\text{atrophies}$ after puberty, but its $\\text{function}$ is $\\text{taken over}$ by $\\text{Lymph Nodes}$.", options: ["True", "False"], answer: "True", sourcePage: "Thymus (p. 26)", summary: "The $\\text{T-cell}$ education role transitions." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ have $\\text{reduced}$ $\\text{B-cell}$ response $\\text{due to}$ $\\text{T-cell}$ decline.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "This $\\text{interdependence}$ leads to overall $\\text{immune decline}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis}$ $\\text{Symptoms}$ include $\\text{Tachypnoea}$ and $\\text{Tachycardia}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis Symptoms (p. 50)", summary: "These are signs of $\\text{systemic stress}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Lymphatic System}$ is responsible for $\\text{fatty acid absorption}$ via $\\text{Lacteals}$.", options: ["True", "False"], answer: "True", sourcePage: "Lymphatic System Function (p. 30)", summary: "This is a key $\\text{non-immune}$ role." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "Which $\\text{Sepsis}$ $\\text{Symptom}$ refers to $\\text{skin}$ discoloration?", options: ["Tachycardia", "Pyrexia", "Mottling", "Fatigue"], answer: "Mottling", sourcePage: "Sepsis Symptoms (p. 50)", summary: "Mottling is a sign of $\\text{shock}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Elderly}$ are at $\\text{increased risk}$ of $\\text{infections}$ because of $\\text{decreased}$ $\\text{T-cell}$ $\\text{responsiveness}$.", options: ["True", "False"], answer: "True", sourcePage: "Elderly (p. 49)", summary: "The $\\text{Adaptive Immune}$ system is less $\\text{effective}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The goal of $\\text{Homeostasis}$ is to maintain $\\text{stable internal conditions}$.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "This is the $\\text{definition}$ of $\\text{Homeostasis}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Sepsis 6}$ treatment is a $\\text{guide}$ for $\\text{initial management}$ of $\\text{Sepsis}$.", options: ["True", "False"], answer: "True", sourcePage: "Sepsis 6 (p. 51)", summary: "It provides a $\\text{structured, rapid response}$." },
+            { topic: "Lifespan, Homeostasis, & Pathology", question: "The $\\text{Immune System}$ $\\text{fights off cancer cells}$ as part of its $\\text{surveillance}$ role.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 46)", summary: "It prevents $\\text{tumor}$ $\\text{growth}$." },
+        ];
+        
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper function to show selection screen and populate buttons
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically - UPDATED FOR LYMPHATIC/IMMUNE SYSTEM
+            const topics = [
+                "Lymphatic Structure & Fluid", 
+                "Immune System Functions & Overview", 
+                "Immunity Types & Vaccination",
+                "Lymphoid Tissues & Organs", 
+                "Immune Cells & Molecules",
+                "Lifespan, Homeostasis, & Pathology"
+            ];
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+        
+        // Helper function to start the quiz for the selected topic
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatMath(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatMath(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Normalize the selected option and correct answer by stripping all formatting markers for comparison
+            const normalize = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+                                              .replace(/\$(.*?)\$/g, '$1') // Remove $ signs
+                                              .replace(/_\{(.*?)\}/g, '$1') // Remove subscript braces
+                                              .replace(/_([a-zA-Z0-9+\s-])/g, '$1') // Remove single char subscript
+                                              .replace(/\^\{(.*?)\}/g, '$1') // Remove superscript braces
+                                              .replace(/\^([a-zA-Z0-9+\s-])/g, '$1') // Remove single char superscript
+                                              .replace(/\\text\{(.*?)\}/g, '$1') // Remove \text{}
+                                              .trim();
+
+            const isCorrect = normalize(selectedOption) === normalize(correctAnswer);
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    // Check if the normalized button content matches the normalized correct answer
+                    if (normalize(btn.textContent) === normalize(correctAnswer)) {
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                // Use formatMath for displaying the correct answer in feedback
+                const formattedCorrectAnswer = formatMath(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatMath(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

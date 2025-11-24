@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardiovascular System Quiz (Science for Nursing)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light professional gray fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Red/Pink Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Red/Pink Gradient */
+            background: linear-gradient(334deg, #fecaca, #fef2f2, #fecaca);
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with green for correctness */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Red/Maroon
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#dc2626', /* Bright Red 600 */
+                        'secondary': '#b91c1c', /* Darker Red 700 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Heart Emoji for Cardiovascular System -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Heart">❤️</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Cardiovascular System Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                    Choose New Topic
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to correctly format LaTeX style math strings, particularly subscripts
+        function formatMath(text) {
+            // 1. Convert bold markdown (**) to HTML strong tags
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 2. Process LaTeX-style math notation ($...$)
+            formattedText = formattedText.replace(/\$(.*?)\$/g, (match, p1) => {
+                // Inside the math environment, replace __{subscript} with <sub>subscript</sub>
+                const mathContent = p1.replace(/_\{(.*?)\}/g, '<sub>$1</sub>')
+                                        .replace(/\^\{(.*?)\}/g, '<sup>$1</sup>') // Handle superscripts if present
+                                        .replace(/\^([a-zA-Z0-9+\s-])/g, '<sup>$1</sup>') // Handle single character superscripts
+                                        .replace(/_([a-zA-Z0-9+\s-])/g, '<sub>$1</sub>'); // Handle single character subscripts
+                
+                // Wrap the entire math expression in a span for a monospace font if needed, otherwise just return content
+                return `<span class="font-mono">${mathContent}</span>`;
+            });
+
+            return formattedText;
+        }
+
+        // --- QUIZ DATA (175 Questions across 5 topics) ---
+        const allQuizData = [
+            // --- SECTION 1: HEART STRUCTURE & CHAMBERS (35 QUESTIONS) ---
+            { topic: "Heart Structure & Chambers", question: "The two main components of the cardiovascular system are the Heart and which other component?", options: ["Chambers", "Muscle Tissue", "Electrical Activity", "Blood Vessels"], answer: "Blood Vessels", sourcePage: "Structure (p. 3)", summary: "The cardiovascular system is essentially a transport system consisting of the **Heart** (the pump) and **Blood Vessels** (the distribution network)." },
+            { topic: "Heart Structure & Chambers", question: "Which of the following is NOT listed as a main component of the heart's structure?", options: ["Chambers", "Valves", "Nerves", "Muscle Tissue"], answer: "Nerves", sourcePage: "Structure (p. 3)", summary: "While the heart has nerves, the primary structural components listed are Chambers, Valves, Muscle Tissue, and Electrical Activity." },
+            { topic: "Heart Structure & Chambers", question: "Which type of blood vessel is described as 'tiny branching blood vessels'?", options: ["Arteries", "Veins", "Vena Cava", "Capillaries"], answer: "Capillaries", sourcePage: "Structure (p. 3)", summary: "**Capillaries** are the microscopic vessels connecting arterioles and venules, acting as the site of exchange." },
+            { topic: "Heart Structure & Chambers", question: "The **Right Atrium** receives oxygen-poor blood from the body via which large vessel?", options: ["Aorta", "Pulmonary Vein", "Pulmonary Artery", "Vena Cava"], answer: "Vena Cava", sourcePage: "Chambers (p. 4)", summary: "The **Vena Cava** (Superior and Inferior) are the main veins that return deoxygenated blood to the **Right Atrium**." },
+            { topic: "Heart Structure & Chambers", question: "After receiving blood, the **Right Atrium** pumps it directly into which chamber?", options: ["Left Atrium", "Right Ventricle", "Left Ventricle", "Aorta"], answer: "Right Ventricle", sourcePage: "Chambers (p. 4)", summary: "Blood moves from the **Right Atrium** through the Tricuspid valve into the **Right Ventricle**." },
+            { topic: "Heart Structure & Chambers", question: "The **Right Ventricle** receives blood from the right atria and pumps blood to which organ?", options: ["The Brain", "The Lungs", "The Liver", "The Kidneys"], answer: "The Lungs", sourcePage: "Chambers (p. 4)", summary: "The **Right Ventricle** is responsible for pumping blood through the Pulmonary Artery to the **Lungs** for oxygenation." },
+            { topic: "Heart Structure & Chambers", question: "The **Left Atrium** receives oxygen-rich blood from the lungs via which vessels?", options: ["Pulmonary Arteries", "Pulmonary Veins", "Aorta", "Vena Cavae"], answer: "Pulmonary Veins", sourcePage: "Chambers (p. 4)", summary: "Oxygenated blood returns from the lungs to the **Left Atrium** via the **Pulmonary Veins**." },
+            { topic: "Heart Structure & Chambers", question: "After receiving blood, the **Left Atrium** pumps it directly into which chamber?", options: ["Right Atrium", "Right Ventricle", "Left Ventricle", "Aorta"], answer: "Left Ventricle", sourcePage: "Chambers (p. 4)", summary: "Blood moves from the **Left Atrium** through the Mitral valve into the **Left Ventricle**." },
+            { topic: "Heart Structure & Chambers", question: "The **Left Ventricle** receives blood from the left atria and pumps blood to the body via which large vessel?", options: ["Vena Cava", "Pulmonary Artery", "Aorta", "Pulmonary Vein"], answer: "Aorta", sourcePage: "Chambers (p. 4)", summary: "The **Left Ventricle** generates the pressure to pump oxygenated blood into the **Aorta** for distribution throughout the body." },
+            { topic: "Heart Structure & Chambers", question: "Blood on the **Right Side** of the heart (Right Atrium and Right Ventricle) is generally:", options: ["Oxygen-rich", "Oxygenated", "Oxygen-poor (Deoxygenated)", "Mixed"], answer: "Oxygen-poor (Deoxygenated)", sourcePage: "Chambers Diagram (p. 4)", summary: "The right side of the heart manages the circulation of blood that is returning from the body, which is **Oxygen-poor**." },
+            { topic: "Heart Structure & Chambers", question: "Blood on the **Left Side** of the heart (Left Atrium and Left Ventricle) is generally:", options: ["Oxygen-poor (Deoxygenated)", "Oxygen-neutral", "Oxygen-rich (Oxygenated)", "Mixed"], answer: "Oxygen-rich (Oxygenated)", sourcePage: "Chambers Diagram (p. 4)", summary: "The left side of the heart manages the circulation of blood that has just returned from the lungs, which is **Oxygen-rich**." },
+            { topic: "Heart Structure & Chambers", question: "The **Tricuspid valve** allows blood to flow from the right atrium to the right ventricle and prevents the flow from going:", options: ["Back into the vena cava", "Forward to the lungs", "Backward to the right atrium", "To the left side of the heart"], answer: "Backward to the right atrium", sourcePage: "Valves (p. 5)", summary: "Heart valves are one-way gates. The Tricuspid valve prevents blood from flowing **Backward to the right atrium** when the ventricle contracts." },
+            { topic: "Heart Structure & Chambers", question: "The Tricuspid valve is named for having how many leaflets?", options: ["One", "Two", "Three", "Four"], answer: "Three", sourcePage: "Valves (p. 5)", summary: "The **Tricuspid valve** has **three leaflets** (or cusps)." },
+            { topic: "Heart Structure & Chambers", question: "The **Pulmonary valve** allows blood to pump from the right ventricle to which artery?", options: ["Aorta", "Pulmonary Artery", "Vena Cava", "Coronary Artery"], answer: "Pulmonary Artery", sourcePage: "Valves (p. 5)", summary: "The **Pulmonary valve** opens to allow blood into the **Pulmonary Artery**, leading to the lungs." },
+            { topic: "Heart Structure & Chambers", question: "The Pulmonary valve has how many leaflets?", options: ["One", "Two", "Three", "Four"], answer: "Three", sourcePage: "Valves (p. 5)", summary: "The Pulmonary valve, like the Aortic valve, has **three leaflets** (it is a semilunar valve)." },
+            { topic: "Heart Structure & Chambers", question: "The **Mitral valve** is also commonly known as the:", options: ["Tricuspid Valve", "Aortic Valve", "Bicuspid Valve", "Pulmonary Valve"], answer: "Bicuspid Valve", sourcePage: "Valves (p. 5)", summary: "The **Mitral valve** is located on the left side of the heart and is known as the **Bicuspid Valve** because it has two leaflets." },
+            { topic: "Heart Structure & Chambers", question: "The Mitral valve has how many leaflets?", options: ["One", "Two", "Three", "Four"], answer: "Two", sourcePage: "Valves (p. 5)", summary: "The Mitral valve has only **two leaflets**." },
+            { topic: "Heart Structure & Chambers", question: "The **Mitral valve** prevents backward blood flow from the left ventricle into the:", options: ["Aorta", "Left Atrium", "Right Atrium", "Pulmonary Vein"], answer: "Left Atrium", sourcePage: "Valves (p. 5)", summary: "It prevents regurgitation of blood back into the **Left Atrium** when the powerful left ventricle contracts." },
+            { topic: "Heart Structure & Chambers", question: "The **Aortic valve** opens to let blood flow from the left ventricle to which major vessel?", options: ["Pulmonary Artery", "Superior Vena Cava", "Inferior Vena Cava", "Aorta"], answer: "Aorta", sourcePage: "Valves (p. 5)", summary: "The **Aortic valve** controls the entry of oxygenated blood into the **Aorta**." },
+            { topic: "Heart Structure & Chambers", question: "The Aortic valve has how many leaflets?", options: ["One", "Two", "Three", "Four"], answer: "Three", sourcePage: "Valves (p. 5)", summary: "The Aortic valve, like the Pulmonary valve, has **three leaflets** (it is a semilunar valve)." },
+            { topic: "Heart Structure & Chambers", question: "Blood first enters the heart via the vena cava into the:", options: ["Right Ventricle", "Left Atrium", "Left Ventricle", "Right Atrium"], answer: "Right Atrium", sourcePage: "Blood Flow (p. 6)", summary: "Deoxygenated blood from the body first arrives at the **Right Atrium**." },
+            { topic: "Heart Structure & Chambers", question: "Which valve does blood pass through from the right atrium to the right ventricle?", options: ["Mitral valve", "Pulmonary valve", "Aortic valve", "Tricuspid valve"], answer: "Tricuspid valve", sourcePage: "Blood Flow (p. 6)", summary: "The **Tricuspid valve** controls the flow between the right atrium and the right ventricle." },
+            { topic: "Heart Structure & Chambers", question: "Blood passes through the pulmonary valve into the **pulmonary artery** on its way to the:", options: ["Body tissues", "Lungs", "Aorta", "Left Atrium"], answer: "Lungs", sourcePage: "Blood Flow (p. 6)", summary: "The pulmonary artery carries blood to the **Lungs** for gas exchange." },
+            { topic: "Heart Structure & Chambers", question: "Blood returns from the lungs via the **pulmonary veins** into the:", options: ["Right Atrium", "Right Ventricle", "Left Ventricle", "Left Atrium"], answer: "Left Atrium", sourcePage: "Blood Flow (p. 6)", summary: "Oxygenated blood returns to the **Left Atrium**." },
+            { topic: "Heart Structure & Chambers", question: "Which valve does blood pass through from the left atrium to the left ventricle?", options: ["Aortic valve", "Pulmonary valve", "Tricuspid valve", "Mitral valve"], answer: "Mitral valve", sourcePage: "Blood Flow (p. 6)", summary: "The **Mitral valve** controls the flow between the left atrium and the left ventricle." },
+            { topic: "Heart Structure & Chambers", question: "Final valve before systemic circulation: Blood passes through the **aortic valve** into the **aorta** and out through the:", options: ["Pulmonary Circuit", "Vena Cava", "Body", "Pulmonary Artery"], answer: "Body", sourcePage: "Blood Flow (p. 6)", summary: "The $\text{Aorta}$ distributes oxygenated blood to the entire **Body** (Systemic Circuit)." },
+            { topic: "Heart Structure & Chambers", question: "The **Pulmonary Circuit** carries blood between the heart and the:", options: ["Body Tissues", "Lungs", "Digestive System", "Head and Arms"], answer: "Lungs", sourcePage: "Circuits (p. 7)", summary: "The Pulmonary Circuit is the path for blood to get oxygenated in the **Lungs**." },
+            { topic: "Heart Structure & Chambers", question: "The **Systemic Circuit** carries blood between the heart and the:", options: ["Lungs", "Capillary beds of the lungs", "Capillary beds of all body tissues", "Pulmonary Veins"], answer: "Capillary beds of all body tissues", sourcePage: "Circuits (p. 7)", summary: "The Systemic Circuit supplies oxygen and nutrients to the **Capillary beds of all body tissues**." },
+            { topic: "Heart Structure & Chambers", question: "Gas exchange (oxygen/carbon dioxide) occurs in the capillary beds of the lungs and where else?", options: ["In the aorta", "In the vena cavae", "In the heart chambers", "In the capillary beds of all body tissues"], answer: "In the capillary beds of all body tissues", sourcePage: "Circuits (p. 7)", summary: "Exchange occurs at the smallest vessels of both the pulmonary and **systemic circuits**." },
+            { topic: "Heart Structure & Chambers", question: "Aorta and branches carry blood that is primarily:", options: ["$CO_{2}$-poor and Oxygen-poor", "Oxygen-rich and $CO_{2}$-poor", "Oxygen-rich and $CO_{2}$-rich", "Oxygen-poor and $CO_{2}$-rich"], answer: "Oxygen-rich and $CO_{2}$-poor", sourcePage: "Circuits (p. 7)", summary: "The $\text{Aorta}$ carries the oxygenated blood that will be delivered to the tissues." },
+            { topic: "Heart Structure & Chambers", question: "Vena Cavae carry blood that is primarily:", options: ["Oxygen-rich and $CO_{2}$-poor", "Oxygen-rich and $CO_{2}$-rich", "Oxygen-poor and $CO_{2}$-rich", "Oxygen-poor and $CO_{2}$-poor"], answer: "Oxygen-poor and $CO_{2}$-rich", sourcePage: "Circuits (p. 7)", summary: "The $\text{Vena Cavae}$ carry the blood returning from the tissues, which is high in **$CO_{2}$** and **Oxygen-poor**." },
+            { topic: "Heart Structure & Chambers", question: "Which chamber has the thickest muscle tissue because it pumps blood to the entire body?", options: ["Right Atrium", "Right Ventricle", "Left Atrium", "Left Ventricle"], answer: "Left Ventricle", sourcePage: "Chambers (p. 4)", summary: "The **Left Ventricle** performs the largest workload, generating the pressure required for the entire systemic circulation." },
+            { topic: "Heart Structure & Chambers", question: "The main purpose of the heart valves is to ensure blood flows in the correct direction and prevent:", options: ["High pressure", "Systole", "Backward flow", "Diastole"], answer: "Backward flow", sourcePage: "Valves (p. 5)", summary: "Valves are essential for preventing **Backward flow** (regurgitation) of blood." },
+            { topic: "Heart Structure & Chambers", question: "The $\text{Pulmonary Artery}$ is unique because it carries blood that is **Oxygen-poor**.", options: ["True", "False"], answer: "True", sourcePage: "Blood Vessels (p. 13)", summary: "While most arteries carry oxygenated blood, the **Pulmonary Artery** carries deoxygenated blood to the lungs." },
+            { topic: "Heart Structure & Chambers", question: "The $\text{Pulmonary Vein}$ is unique because it carries blood that is **Oxygenated**.", options: ["True", "False"], answer: "True", sourcePage: "Blood Vessels (p. 13)", summary: "While most veins carry deoxygenated blood, the **Pulmonary Vein** carries oxygenated blood from the lungs." },
+            
+            // --- SECTION 2: CARDIAC CYCLE & ELECTRICAL ACTIVITY (35 QUESTIONS) ---
+            { topic: "Cardiac Cycle & Electrical Activity", question: "Blood flow in the heart and circulatory system always moves from areas of **low pressure** to areas of **high pressure**.", options: ["True", "False"], answer: "False", sourcePage: "Cardiac Cycle (p. 8)", summary: "Blood always flows from areas of **high pressure** to areas of **low pressure** (a pressure gradient)." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "During **Diastole**, the heart relaxes, causing the blood pressure in all four chambers to:", options: ["Increase", "Decrease", "Stay the same", "Equalize to arterial pressure"], answer: "Decrease", sourcePage: "Cardiac Cycle (p. 8)", summary: "**Diastole** is the relaxation phase, which leads to a **decrease in blood pressure** in the chambers as they expand and fill." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "During **Diastole**, blood flows into both atria and then ventricles because the blood pressure in the veins is:", options: ["Higher than in the heart chambers", "Lower than in the heart chambers", "Equal to the heart chambers", "Negligible"], answer: "Higher than in the heart chambers", sourcePage: "Cardiac Cycle (p. 8)", summary: "The relaxing chambers' low pressure creates a pressure gradient that draws blood from the veins, which have a relatively **Higher pressure**." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "During **Atrial Systole**, both atria contract, causing the blood pressure in the atria to:", options: ["Decrease significantly", "Increase", "Equalize with the ventricles", "Remain unchanged"], answer: "Increase", sourcePage: "Cardiac Cycle (p. 8)", summary: "**Systole** is the contraction phase, which forcefully ejects blood and **Increases** pressure in the chamber." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "During **Ventricular Systole**, the ventricles contract, causing the blood to flow from the ventricles to the:", options: ["Atria", "Veins (Vena Cava and Pulmonary Vein)", "Arteries (Aorta and Pulmonary Artery)", "Capillaries"], answer: "Arteries (Aorta and Pulmonary Artery)", sourcePage: "Cardiac Cycle (p. 8)", summary: "Contraction of the ventricles forces blood into the **Arteries** (Pulmonary Artery and Aorta)." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "What happens to the **Mitral** and **Tricuspid** valves during Ventricular Systole?", options: ["They open", "They close", "They remain relaxed", "They switch functions"], answer: "They close", sourcePage: "Cardiac Cycle Diagram (p. 8)", summary: "The Mitral and Tricuspid (AV) valves **close** to prevent backward flow into the atria." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "What happens to the **Mitral** and **Tricuspid** valves during Atrial Systole?", options: ["They open", "They close", "They remain relaxed", "They switch functions"], answer: "They open", sourcePage: "Cardiac Cycle Diagram (p. 8)", summary: "The $\text{AV}$ valves are **open** to allow blood to flow from the atria into the ventricles." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The **Aortic** and **Pulmonary** valves are in what state during Diastole (the heart relaxation phase)?", options: ["Open", "Closed", "Starting to open", "Fully contracting"], answer: "Closed", sourcePage: "Cardiac Cycle Diagram (p. 8)", summary: "The semilunar valves are **Closed** during diastole to prevent blood in the arteries from rushing back into the relaxed ventricles." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "During Atrial Systole, the ventricles are:", options: ["Contracting", "Relaxed", "Ejecting blood", "Closing the semilunar valves"], answer: "Relaxed", sourcePage: "Cardiac Cycle (p. 8)", summary: "The ventricles are still in $\text{Diastole}$ (relaxed) while the atria contract to top them up." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The **Myocardium** is the middle layer of the heart and consists of multiple interlocking layers of which tissue?", options: ["Smooth muscle tissue", "Skeletal muscle tissue", "Cardiac muscle tissue", "Connective tissue"], answer: "Cardiac muscle tissue", sourcePage: "Muscle Tissue (p. 9)", summary: "The **Myocardium** is the thick, muscular layer made of **Cardiac muscle tissue**." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "Cardiac muscle tissue is characterized as an involuntary, striated muscle where cells form a branching network that are bound by:", options: ["Tendons", "Ligaments", "Intercalated Discs", "Fascia"], answer: "Intercalated Discs", sourcePage: "Muscle Tissue (p. 9)", summary: "**Intercalated Discs** are specialized junctions that electrically connect cardiac muscle cells." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "**Intercalated Discs** enable the cardiac muscles to work together during:", options: ["Rest", "Relaxation", "Contraction", "Nerve stimulation"], answer: "Contraction", sourcePage: "Muscle Tissue (p. 9)", summary: "They allow the heart muscle to act as a functional syncytium, coordinating **Contraction**." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The natural initiation of electrical stimulation in the heart begins in the:", options: ["AV Node", "Bundle of His", "Purkinje Fibers", "Sinoatrial Node (SA Node)"], answer: "Sinoatrial Node (SA Node)", sourcePage: "Electrical Activity (p. 10)", summary: "The **SA Node** is the heart's natural pacemaker." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "After the Sinoatrial Node, the electrical impulse moves onto the:", options: ["Bundle of His", "Purkinje Fibers", "Atrial Ventricular Node (AV Node)", "Left Bundle Branch"], answer: "Atrial Ventricular Node (AV Node)", sourcePage: "Electrical Activity (p. 10)", summary: "The $\text{AV Node}$ is the gatekeeper that delays the impulse before sending it to the ventricles." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "After the Atrial Ventricular Node (AV Node), the impulse travels down the:", options: ["Left Bundle Branch", "Purkinje Fibers", "Bundle of His", "Bachmann's Bundle"], answer: "Bundle of His", sourcePage: "Electrical Activity (p. 10)", summary: "The $\text{Bundle of His}$ conducts the impulse from the $\text{AV Node}$ down into the interventricular septum." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The electrical impulse is finally distributed throughout the ventricles by the:", options: ["SA Node", "Bundle of His", "AV Node", "Purkinje Fibers"], answer: "Purkinje Fibers", sourcePage: "Electrical Activity (p. 10)", summary: "The **Purkinje Fibers** spread the impulse rapidly to the ventricular muscle cells, causing contraction." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The electrical impulses allow the heart to work semi-independently, but which two factors can speed up or slow down the heart rhythm?", options: ["Lungs and Liver", "Kidneys and Spleen", "Brain Stem and Hormones", "Arteries and Veins"], answer: "Brain Stem and Hormones", sourcePage: "Electrical Activity (p. 10)", summary: "The $\text{Autonomic Nervous System}$ (via the **Brain Stem**) and **Hormones** ($\text{e.g., adrenaline}$) modulate the intrinsic rhythm." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "At rest, the $\text{SA}$ nodal myocytes depolarize at an intrinsic rate between what range of beats per minute?", options: ["40 and 60 bpm", "60 and 90 bpm", "90 and 120 bpm", "100 and 150 bpm"], answer: "60 and 90 bpm", sourcePage: "Heart Rate (p. 12)", summary: "The normal intrinsic rate for the $\text{SA}$ Node at rest is $\mathbf{60}$ and $\mathbf{90}$ **beats per minute** ($\text{bpm}$)." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The autonomic nervous system regulates the firing of the $\text{SA}$ Node to influence:", options: ["Blood pressure only", "Stroke volume only", "Heart rate", "Vessel elasticity"], answer: "Heart rate", sourcePage: "Heart Rate (p. 12)", summary: "Autonomic input (sympathetic and parasympathetic) provides tight control over the $\text{SA}$ Node's firing rate, influencing the **Heart rate**." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "**Parasympathetic input** slows down the rate of action potential production, thereby causing the heart rate to:", options: ["Increase", "Decrease", "Stay constant", "Only affect the stroke volume"], answer: "Decrease", sourcePage: "Heart Rate (p. 12)", summary: "**Parasympathetic input** is the 'rest and digest' signal, which acts to **Decrease** heart rate." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "**Sympathetic input** increases the rate of action potential production, thereby causing the heart rate to:", options: ["Decrease", "Stay constant", "Only affect blood pressure", "Increase"], answer: "Increase", sourcePage: "Heart Rate (p. 12)", summary: "**Sympathetic input** is the 'fight or flight' signal, which causes the heart rate to **Increase**." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The heart responds to the body's increased oxygen demand by increasing sympathetic input during:", options: ["Sleep", "Meditation", "Exercise", "Rest"], answer: "Exercise", sourcePage: "Heart Rate (p. 12)", summary: "During **Exercise**, the body's increased $\text{O}_{2}$ demand triggers sympathetic input to raise the heart rate." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The descriptive term used for Intercalated Discs that enable cardiac muscles to work together is the:", options: ["The rigid bits", "The strong bits", "The stripey bits", "The nerve bits"], answer: "The stripey bits", sourcePage: "Muscle Tissue (p. 9)", summary: "The microscopic appearance of these discs has led them to be informally described as the 'stripey bits'." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The Myocardium consists of multiple **interlocking layers** of which tissue?", options: ["Smooth muscle tissue", "Skeletal muscle tissue", "Cardiac muscle tissue", "Connective tissue"], answer: "Cardiac muscle tissue", sourcePage: "Muscle Tissue (p. 9)", summary: "The $\text{Myocardium}$ is composed of layers of specialized $\text{Cardiac muscle tissue}$." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "Which structure transmits the impulse directly *after* the $\text{AV}$ Node and *before* the bundle branches?", options: ["SA Node", "Purkinje Fibers", "Bundle of His", "Internodal Pathway"], answer: "Bundle of His", sourcePage: "Conduction Diagram (p. 11)", summary: "The impulse is delayed at the $\text{AV}$ Node and then rapidly travels down the **Bundle of His**." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The Right and Left Bundle Branches receive electrical impulses directly from which structure?", options: ["AV Node", "Purkinje Fibers", "SA Node", "Bundle of His"], answer: "Bundle of His", sourcePage: "Conduction Diagram (p. 11)", summary: "The **Bundle of His** splits into the right and left bundle branches." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "What is the name of the bundle of fibers that conducts impulses from the right atrium to the left atrium?", options: ["Bundle of His", "Internodal Pathway", "Purkinje Fibers", "Bachmann's Bundle"], answer: "Bachmann's Bundle", sourcePage: "Conduction Diagram (p. 11)", summary: "**Bachmann's Bundle** ensures simultaneous contraction of the atria." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The heart's inherent electrical property allows it to work **semi independently**.", options: ["True", "False"], answer: "True", sourcePage: "Electrical Activity (p. 10)", summary: "The heart can generate its own rhythm without constant nerve input from the brain." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "During Atrial Systole, blood flows into both ventricles because they are **relaxed** and have **less blood pressure**.", options: ["True", "False"], answer: "True", sourcePage: "Cardiac Cycle (p. 8)", summary: "The pressure gradient facilitates the flow from the contracting atria into the relaxed ventricles." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "What does the 'SA' in $\text{SA Node}$ stand for?", options: ["Septal Atrial", "Superior Atrial", "Systemic Atrial", "Sinoatrial"], answer: "Sinoatrial", sourcePage: "Electrical Activity (p. 10)", summary: "The pacemaker is the **Sinoatrial** Node." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "What part of the $\text{AV}$ valve prevents blood from flowing backward into the atria during ventricular contraction?", options: ["Tricuspid Valve", "Mitral Valve", "The leaflets", "The papillary muscles"], answer: "The leaflets", sourcePage: "Valves (p. 5)", summary: "The **leaflets** (cusps) of the AV valves (Tricuspid and Mitral) seal shut under pressure." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The period when the ventricles are relaxed and filling with blood is known as $\text{Ventricular}$ $\text{Diastole}$", options: ["True", "False"], answer: "True", sourcePage: "Cardiac Cycle (p. 8)", summary: "Diastole is the relaxation and filling phase for all chambers." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "Which node acts as a crucial electrical delay to ensure the ventricles are fully filled before contracting?", options: ["SA Node", "Bundle of His", "Purkinje Fibers", "AV Node"], answer: "AV Node", sourcePage: "Electrical Activity (p. 10)", summary: "The **AV Node** delays the impulse to allow for optimal ventricular filling." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The $\text{Autonomic Nervous System}$ regulates the heart rate by tightly controlling input into the **Sinus Node**.", options: ["True", "False"], answer: "True", sourcePage: "Heart Rate (p. 12)", summary: "The $\text{SA}$ $\text{Node}$ (Sinus Node) is the primary target for autonomic control of $\text{HR}$." },
+            { topic: "Cardiac Cycle & Electrical Activity", question: "The heart rate adaptation during exercise involves increasing which autonomic input?", options: ["Vagal", "Parasympathetic", "Cholinergic", "Sympathetic"], answer: "Sympathetic", sourcePage: "Heart Rate (p. 12)", summary: "**Sympathetic** input is increased to raise the heart rate during exercise." },
+
+            // --- SECTION 3: BLOOD VESSELS & CIRCULATION (40 QUESTIONS) ---
+            { topic: "Blood Vessels & Circulation", question: "In general, **Arteries** carry blood **away from** the heart and typically carry:", options: ["Deoxygenated blood", "Oxygenated blood", "Mixed blood", "Waste products"], answer: "Oxygenated blood", sourcePage: "Blood Vessels (p. 13)", summary: "Arteries are defined by carrying blood **away** from the heart, and generally carry **Oxygenated blood** (except the pulmonary artery)." },
+            { topic: "Blood Vessels & Circulation", question: "In general, **Veins** carry blood **towards** the heart and typically carry:", options: ["Oxygenated blood", "Nutrients", "Deoxygenated blood", "Hormones"], answer: "Deoxygenated blood", sourcePage: "Blood Vessels (p. 13)", summary: "Veins carry blood **towards** the heart, and generally carry **Deoxygenated blood** (except the pulmonary vein)." },
+            { topic: "Blood Vessels & Circulation", question: "The one major artery that carries **deoxygenated** blood is the:", options: ["Aorta", "Coronary artery", "Femoral artery", "Pulmonary artery"], answer: "Pulmonary artery", sourcePage: "Blood Vessels (p. 13)", summary: "The **Pulmonary artery** transports deoxygenated blood to the lungs." },
+            { topic: "Blood Vessels & Circulation", question: "The one major vein that carries **oxygenated** blood is the:", options: ["Vena Cava", "Jugular vein", "Renal vein", "Pulmonary vein"], answer: "Pulmonary vein", sourcePage: "Blood Vessels (p. 13)", summary: "The **Pulmonary vein** transports oxygenated blood from the lungs to the left atrium." },
+            { topic: "Blood Vessels & Circulation", question: "What is the primary function of **Capillaries**?", options: ["Pump blood out of the heart", "Return blood to the heart", "Exchange substances between blood and tissues", "Filter waste from blood"], answer: "Exchange substances between blood and tissues", sourcePage: "Blood Vessels (p. 13)", summary: "**Capillaries** have thin walls, making them the ideal site for the **Exchange of substances**." },
+            { topic: "Blood Vessels & Circulation", question: "Arteries, which carry blood away from the heart, must have walls that are:", options: ["Thin and non-elastic", "Thick and non-elastic", "Thin and elastic", "Thick and elastic"], answer: "Thick and elastic", sourcePage: "Arteries (p. 14)", summary: "Artery walls are **Thick and elastic** to withstand the high pressure from the heart." },
+            { topic: "Blood Vessels & Circulation", question: "Which type of artery has **more elastic** tissue than muscular tissue to accommodate surges of blood?", options: ["Arterioles", "Muscular Arteries", "Capillaries", "Elastic Arteries"], answer: "Elastic Arteries", sourcePage: "Arteries (p. 14)", summary: "**Elastic Arteries** (like the Aorta) have high elasticity to handle the immediate pressure surge from ventricular contraction." },
+            { topic: "Blood Vessels & Circulation", question: "Which type of artery contains **less elastin and more smooth muscle fiber** to control blood flow via expansion and contraction?", options: ["Elastic Arteries", "Arterioles", "Muscular Arteries", "Venules"], answer: "Muscular Arteries", sourcePage: "Arteries (p. 14)", summary: "**Muscular Arteries** (like the Coronary artery) use smooth muscle to actively regulate blood flow." },
+            { topic: "Blood Vessels & Circulation", question: "Arterioles help distribute blood through networks of which microscopic vessels?", options: ["Veins", "Muscular Arteries", "Elastic Arteries", "Capillaries"], answer: "Capillaries", sourcePage: "Arteries (p. 14)", summary: "**Arterioles** are the smallest arteries that regulate flow into the **Capillaries**." },
+            { topic: "Blood Vessels & Circulation", question: "Unlike arteries, veins are generally described as having walls that are:", options: ["Thick and elastic", "Thin-walled and not elastic", "Thick and stiff", "Thin and highly elastic"], answer: "Thin-walled and not elastic", sourcePage: "Veins (p. 16)", summary: "Veins have **Thin-walled and not elastic** walls because the venous pressure is much lower." },
+            { topic: "Blood Vessels & Circulation", question: "The thin-walled and less elastic nature of veins allows them to hold what percentage of the circulating blood volume?", options: ["About one-quarter", "Nearly three-fourths", "Less than 10%", "Exactly half"], answer: "Nearly three-fourths", sourcePage: "Veins (p. 16)", summary: "Veins are highly compliant and can hold **Nearly three-fourths** ($\sim 75\%$) of the body's circulating blood volume." },
+            { topic: "Blood Vessels & Circulation", question: "The **Venules** are the smallest veins and receive blood directly from the:", options: ["Arteries", "Muscular Arteries", "Arterioles", "Capillaries"], answer: "Capillaries", sourcePage: "Veins (p. 16)", summary: "**Venules** are the first vessels to receive blood from the **Capillaries**." },
+            { topic: "Blood Vessels & Circulation", question: "The exchange of water (solvent) across a membrane from high to low solvent concentration, which happens in capillaries, is called:", options: ["Diffusion", "Filtration", "Active Transport", "Osmosis"], answer: "Osmosis", sourcePage: "Capillaries (p. 18)", summary: "**Osmosis** is the definition of water moving across a semipermeable membrane from high water concentration (low solute) to low water concentration (high solute)." },
+            { topic: "Blood Vessels & Circulation", question: "Which artery on the side of the head is listed as a pulse site?", options: ["Apical", "Carotid", "Temporal artery", "Brachial"], answer: "Temporal artery", sourcePage: "Pulse Sites (p. 15)", summary: "The **Temporal artery** is palpable anterior to the ear." },
+            { topic: "Blood Vessels & Circulation", question: "Which major artery in the neck is commonly used to check for signs of life?", options: ["Radial", "Femoral", "Apical", "Carotid"], answer: "Carotid", sourcePage: "Pulse Sites (p. 15)", summary: "The **Carotid** pulse is used because it supplies the brain and is palpable high on the neck." },
+            { topic: "Blood Vessels & Circulation", question: "Which pulse is located in the inner elbow region?", options: ["Apical", "Radial", "Brachial", "Popliteal"], answer: "Brachial", sourcePage: "Pulse Sites (p. 15)", summary: "The **Brachial** pulse is often used to measure blood pressure." },
+            { topic: "Blood Vessels & Circulation", question: "Which artery is palpated on the thumb side of the wrist?", options: ["Ulnar", "Apical", "Femoral", "Radial"], answer: "Radial", sourcePage: "Pulse Sites (p. 15)", summary: "The **Radial** pulse is the most common site for checking heart rate." },
+            { topic: "Blood Vessels & Circulation", question: "Which major pulse is located in the groin area?", options: ["Popliteal", "Pedal", "Femoral", "Posterior tibial artery"], answer: "Femoral", sourcePage: "Pulse Sites (p. 15)", summary: "The **Femoral** pulse is found in the groin." },
+            { topic: "Blood Vessels & Circulation", question: "Which artery pulse is located behind the knee?", options: ["Pedal", "Brachial", "Popliteal artery", "Radial"], answer: "Popliteal artery", sourcePage: "Pulse Sites (p. 15)", summary: "The **Popliteal artery** is located behind the knee." },
+            { topic: "Blood Vessels & Circulation", question: "Which artery is located on the top of the foot (often referred to as Dorsalis Pedis)?", options: ["Posterior tibial artery", "Pedal", "Popliteal", "Femoral"], answer: "Pedal", sourcePage: "Pulse Sites (p. 15)", summary: "The pulse on the top of the foot is referred to as the **Pedal** pulse." },
+            { topic: "Blood Vessels & Circulation", question: "Arterioles primarily consist of smooth muscle cells in their **Tunica Media** layer.", options: ["True", "False"], answer: "True", sourcePage: "Arteries Diagram (p. 14)", summary: "The middle layer (**Tunica Media**) contains smooth muscle cells that control the diameter of the arteriole." },
+            { topic: "Blood Vessels & Circulation", question: "During capillary exchange, which two primary substances move *out* of the capillary into the tissue fluid?", options: ["Carbon Dioxide and Wastes", "Oxygen and Glucose", "Water and Salt", "Amino Acids and Water"], answer: "Oxygen and Glucose", sourcePage: "Capillary Exchange (p. 18)", summary: "The body's tissues need **Oxygen and Glucose**, so these move **out** of the capillary." },
+            { topic: "Blood Vessels & Circulation", question: "During capillary exchange, which two primary substances move *into* the venule end of the capillary from the tissue fluid?", options: ["Oxygen and Amino Acids", "Salt and Water", "Carbon Dioxide and Wastes", "Glucose and Plasma Protein"], answer: "Carbon Dioxide and Wastes", sourcePage: "Capillary Exchange (p. 18)", summary: "The capillary picks up **Carbon Dioxide and Wastes** produced by the tissues." },
+            { topic: "Blood Vessels & Circulation", question: "Besides valves, what helps aid the blood flow in the leg veins?", options: ["Gravity alone", "High venous pressure", "Muscle contractions", "High elasticity of the walls"], answer: "Muscle contractions", sourcePage: "Veins (p. 16)", summary: "Skeletal **Muscle contractions** compress the veins and, along with the valves, help push blood back to the heart (the muscular pump)." },
+            { topic: "Blood Vessels & Circulation", question: "The major difference in the wall structure of an artery versus a vein is the presence of a **valve** in the:", options: ["Artery", "Vein"], answer: "Vein", sourcePage: "Vein vs. Artery Diagram (p. 17)", summary: "Veins rely on one-way **Valves** to combat gravity and prevent blood backflow." },
+            { topic: "Blood Vessels & Circulation", question: "In the diagram comparing artery vs. vein, which vessel has a significantly thicker **smooth muscle/elastic layer**?", options: ["Artery", "Vein"], answer: "Artery", sourcePage: "Vein vs. Artery Diagram (p. 17)", summary: "The $\text{Artery}$ has a thicker Tunica Media/elastic layer to handle high pulsatile pressure." },
+            { topic: "Blood Vessels & Circulation", question: "Examples of **Muscular Arteries** include the coronary and femoral arteries.", options: ["True", "False"], answer: "True", sourcePage: "Arteries (p. 14)", summary: "These arteries contain more smooth muscle for vasoconstriction and vasodilation." },
+            { topic: "Blood Vessels & Circulation", question: "The smallest veins that receive blood from capillaries are called:", options: ["Arterioles", "Veins", "Vena Cava", "Venules"], answer: "Venules", sourcePage: "Veins (p. 16)", summary: "Flow moves from capillaries to **Venules**." },
+            { topic: "Blood Vessels & Circulation", question: "The **Apical pulse** is checked directly over which organ?", options: ["Heart", "Wrist", "Neck", "Groin"], answer: "Heart", sourcePage: "Pulse Sites (p. 15)", summary: "The $\text{Apical}$ $\text{pulse}$ is palpated or auscultated directly over the **Heart**." },
+            { topic: "Blood Vessels & Circulation", question: "At the arterial end of a capillary, the blood pressure is generally **higher** than the osmotic pressure.", options: ["True", "False"], answer: "True", sourcePage: "Capillary Exchange (p. 18)", summary: "The higher blood pressure forces fluid and nutrients **out** of the capillary at the arterial end." },
+            { topic: "Blood Vessels & Circulation", question: "The **Tunica Media** is the middle layer of blood vessels and is responsible for regulating vessel diameter.", options: ["True", "False"], answer: "True", sourcePage: "Arteries Diagram (p. 14)", summary: "The Tunica Media contains smooth muscle and elastic fibers, controlling the vessel's size." },
+            { topic: "Blood Vessels & Circulation", question: "The **Elastic Arteries** are the ones that come directly out of the heart (e.g., the Aorta).", options: ["True", "False"], answer: "True", sourcePage: "Arteries (p. 14)", summary: "These arteries are positioned to absorb the force of the heart's contraction." },
+            { topic: "Blood Vessels & Circulation", question: "The structure of veins permits them to $\text{hold}$ a very high percentage of the blood in circulation.", options: ["True", "False"], answer: "True", sourcePage: "Veins (p. 16)", summary: "Veins are highly distensible and act as the body's major blood reservoir." },
+            { topic: "Blood Vessels & Circulation", question: "In the systemic circuit, the vessels that bring the Oxygen-poor blood back to the heart are the $\text{Vena Cavae}$ and their branches.", options: ["True", "False"], answer: "True", sourcePage: "Circuits (p. 7)", summary: "The $\text{Vena Cavae}$ complete the systemic loop by returning blood to the right atrium." },
+            { topic: "Blood Vessels & Circulation", question: "The **Posterior tibial artery** is located where in the body?", options: ["Behind the knee", "On the top of the foot", "Near the ankle", "In the groin"], answer: "Near the ankle", sourcePage: "Pulse Sites (p. 15)", summary: "This pulse is typically found posterior to the medial malleolus (inner ankle bone)." },
+            { topic: "Blood Vessels & Circulation", question: "The exchange of $O_{2}$ and $CO_{2}$ across the capillary walls is primarily achieved by:", options: ["Active transport", "Endocytosis", "Diffusion", "Osmosis"], answer: "Diffusion", sourcePage: "Capillary Exchange (p. 18)", summary: "Gases move by **Diffusion** due to concentration gradients." },
+            { topic: "Blood Vessels & Circulation", question: "The smooth muscle fibers in $\text{Muscular Arteries}$ allow them to **expand and contract** to control blood flow.", options: ["True", "False"], answer: "True", sourcePage: "Arteries (p. 14)", summary: "This ability to actively change diameter is critical for regulating systemic blood pressure." },
+            { topic: "Blood Vessels & Circulation", question: "The smallest veins that receive blood from capillaries are also prone to rupture with excessive volume due to being thin-walled.", options: ["True", "False"], answer: "True", sourcePage: "Veins (p. 16)", summary: "The **Venules** are thin-walled and vulnerable to excessive volume." },
+            { topic: "Blood Vessels & Circulation", question: "The **Pulmonary Veins** carry blood into the **Left Atrium**.", options: ["True", "False"], answer: "True", sourcePage: "Blood Flow (p. 6)", summary: "This is the final step in the pulmonary circuit, returning oxygenated blood to the heart." },
+            { topic: "Blood Vessels & Circulation", question: "The process of **Osmosis** in capillaries is the movement of **water (solvent)** across a membrane.", options: ["True", "False"], answer: "True", sourcePage: "Capillaries (p. 18)", summary: "Osmosis focuses specifically on the movement of water." },
+
+            // --- SECTION 4: BLOOD PRESSURE & SYSTEMIC FUNCTION (30 QUESTIONS) ---
+            { topic: "Blood Pressure & Systemic Function", question: "**Cardiac Output** (CO) is the volume of blood pumped out of the heart per minute, calculated by the formula: Stroke Volume $\times$ ?", options: ["BP", "SV", "HR", "RR"], answer: "HR", sourcePage: "Blood Pressure (p. 19)", summary: "Cardiac Output is calculated as Stroke Volume ($\text{SV}$) multiplied by **Heart Rate** ($\text{HR}$) (CO = SV x HR)." },
+            { topic: "Blood Pressure & Systemic Function", question: "The volume of blood expelled from the heart by a single beat is known as:", options: ["Cardiac Output", "Diastolic Pressure", "Stroke Volume", "Mean Arterial Pressure"], answer: "Stroke Volume", sourcePage: "Blood Pressure (p. 19)", summary: "**Stroke Volume** ($\text{SV}$) is the amount of blood ejected by the ventricle in one beat." },
+            { topic: "Blood Pressure & Systemic Function", question: "The **Systolic Blood Pressure** (top number) is measured when which chambers contract?", options: ["Atrial", "Ventricular", "Arterial", "Venous"], answer: "Ventricular", sourcePage: "Blood Pressure (p. 19)", summary: "The peak pressure is measured when the **Ventricular** chambers contract and push blood into the arteries." },
+            { topic: "Blood Pressure & Systemic Function", question: "The **Diastolic Blood Pressure** (bottom number) is measured when the heart is at rest and:", options: ["The ventricles contract", "The heart fills with blood", "The atria contract", "The aorta expands"], answer: "The heart fills with blood", sourcePage: "Blood Pressure (p. 19)", summary: "Diastolic pressure is the residual pressure in the arteries while **The heart fills with blood** (at rest)." },
+            { topic: "Blood Pressure & Systemic Function", question: "What is generally considered a **Normal Blood Pressure** reading?", options: ["140/90", "110/70", "120/80", "100/60"], answer: "120/80", sourcePage: "Blood Pressure (p. 20)", summary: "The target normal blood pressure is typically **120/80** $\text{mmHg}$." },
+            { topic: "Blood Pressure & Systemic Function", question: "What is the term for a systolic blood pressure that is **above $140mmHg$**?", options: ["Hypotension", "Normotension", "Tachycardia", "Hypertension"], answer: "Hypertension", sourcePage: "Blood Pressure (p. 20)", summary: "Blood pressure above $\text{140/90}$ is generally classified as **Hypertension** (High $\text{BP}$)." },
+            { topic: "Blood Pressure & Systemic Function", question: "What is the term for a systolic blood pressure that is **below $100mmHg$**?", options: ["Hypertension", "Normotension", "Bradycardia", "Hypotension"], answer: "Hypotension", sourcePage: "Blood Pressure (p. 20)", summary: "Blood pressure below $\text{100mmHg}$ (systolic) is often classified as **Hypotension** (Low $\text{BP}$)." },
+            { topic: "Blood Pressure & Systemic Function", question: "In the overall function of transport, the heart acts as the:", options: ["Filter", "Distribution tubes", "Pump", "Exchanger"], answer: "Pump", sourcePage: "Function (p. 22)", summary: "The heart's role is to generate force and act as the central **Pump** for the fluid." },
+            { topic: "Blood Pressure & Systemic Function", question: "In the overall function of transport, the blood vessels act as the:", options: ["Filter", "Pump", "Exchanger", "Distribution tubes"], answer: "Distribution tubes", sourcePage: "Function (p. 22)", summary: "The vessels carry the blood, acting as the **Distribution tubes**." },
+            { topic: "Blood Pressure & Systemic Function", question: "The system transports blood into smaller and smaller vessels until it slows down enough that it can:", options: ["Increase pressure", "Exchange nutrients and waste", "Reverse flow direction", "Go to the lungs"], answer: "Exchange nutrients and waste", sourcePage: "Function (p. 22)", summary: "The ultimate function of the circulation is to **Exchange nutrients and waste** at the capillaries." },
+            { topic: "Blood Pressure & Systemic Function", question: "Which of the following is NOT explicitly listed as a substance the cardiovascular system transports?", options: ["Oxygen", "Carbon Dioxide", "Bone Marrow", "Hormones"], answer: "Bone Marrow", sourcePage: "Function (p. 22)", summary: "The system transports **Blood cells**, $\text{Hormones}$, $\text{Oxygen}$, $\text{Water}$, $\text{Nutrients}$, and $\text{Waste}$ but not $\text{Bone Marrow}$." },
+            { topic: "Blood Pressure & Systemic Function", question: "Which sequence shows the correct flow order for transport from the heart to the tissue and back?", options: ["Veins $\to$ Capillaries $\to$ Arterioles", "Arterioles $\to$ Capillaries $\to$ Venules", "Capillaries $\to$ Arteries $\to$ Veins", "Venules $\to$ Arterioles $\to$ Arteries"], answer: "Arterioles $\to$ Capillaries $\to$ Venules", sourcePage: "Function (p. 22)", summary: "The microcirculation pathway is: **Arterioles $\to$ Capillaries $\to$ Venules**." },
+            { topic: "Blood Pressure & Systemic Function", question: "The **Baroreflex** is an important mechanism the cardiovascular system uses to maintain:", options: ["Body Temperature", "Glucose Levels", "Homeostasis", "Muscle Contraction"], answer: "Homeostasis", sourcePage: "Homeostasis (p. 23)", summary: "The **Baroreflex** is a neural reflex loop that regulates blood pressure to maintain cardiovascular **Homeostasis**." },
+            { topic: "Blood Pressure & Systemic Function", question: "The driving force for blood flow throughout the body is the movement from **high pressure** to **low pressure**.", options: ["True", "False"], answer: "True", sourcePage: "Cardiac Cycle (p. 8)", summary: "A pressure gradient is required for fluid movement." },
+            { topic: "Blood Pressure & Systemic Function", question: "Heart Rate control mechanism", question: "The heart's electrical rhythm is controlled by the autonomic nervous system input into the:", options: ["AV Node", "Bundle of His", "Purkinje Fibers", "SA Node"], answer: "SA Node", sourcePage: "Heart Rate (p. 12)", summary: "The $\text{SA Node}$ is the primary pacemaker." },
+            { topic: "Blood Pressure & Systemic Function", question: "Vein pressure vs. Artery pressure", question: "Compared to the arterial system, the venous pressure is:", options: ["High", "Very High", "Low", "Equal"], answer: "Low", sourcePage: "Veins (p. 16)", summary: "Veins have low pressure, allowing them to act as a volume reservoir." },
+            { topic: "Blood Pressure & Systemic Function", question: "Blood pressure as an arterial measure", question: "Blood pressure is defined as the pressure exerted by the blood against the **arterial** walls.", options: ["True", "False"], answer: "True", sourcePage: "Blood Pressure (p. 19)", summary: "The measurement refers to the pressure in the arteries." },
+            { topic: "Blood Pressure & Systemic Function", question: "Diastolic blood pressure state", question: "Diastolic pressure reflects the pressure in the blood vessels when the heart is:", options: ["Contracting fully", "Ejecting blood", "At rest", "Receiving blood from the lungs"], answer: "At rest", sourcePage: "Blood Pressure (p. 19)", summary: "Diastole is the resting phase." },
+            { topic: "Blood Pressure & Systemic Function", question: "Cardiac Output components", question: "The two components multiplied to calculate Cardiac Output are Stroke Volume and:", options: ["Blood Pressure", "Vessel Resistance", "Heart Rate", "Respiratory Rate"], answer: "Heart Rate", sourcePage: "Blood Pressure (p. 19)", summary: "CO = SV $\times$ **HR**." },
+            { topic: "Blood Pressure & Systemic Function", question: "The definition of Hypertension", question: "A systolic blood pressure above $140mmHg$ is defined as Hypertension.", options: ["True", "False"], answer: "True", sourcePage: "Blood Pressure (p. 20)", summary: "This is the $\text{WHO}$ threshold provided." },
+            { topic: "Blood Pressure & Systemic Function", question: "Vessel exchange at the capillary", question: "At the venule end of the capillary, the **osmotic pressure** is generally higher than the blood pressure, drawing fluid in.", options: ["True", "False"], answer: "True", sourcePage: "Capillary Exchange (p. 18)", summary: "The balance of forces shifts at the venule end, favoring fluid reabsorption due to osmotic pressure." },
+            { topic: "Blood Pressure & Systemic Function", question: "Vessel exchange location", question: "The primary site where the exchange of oxygen, nutrients, $CO_{2}$, and wastes occurs is the:", options: ["Arterioles", "Venules", "Arteries", "Capillaries"], answer: "Capillaries", sourcePage: "Function (p. 22)", summary: "Capillaries are the site of exchange." },
+            { topic: "Blood Pressure & Systemic Function", question: "Vessel type with valves", question: "Which blood vessels have valves to prevent back flow?", options: ["Arteries", "Arterioles", "Capillaries", "Veins"], answer: "Veins", sourcePage: "Veins (p. 16)", summary: "Veins use valves to ensure one-way flow." },
+            { topic: "Blood Pressure & Systemic Function", question: "Artery type controlling blood flow to capillary beds", question: "Which small arteries help distribute and control blood flow through networks of capillaries?", options: ["Elastic Arteries", "Muscular Arteries", "Arterioles", "Venules"], answer: "Arterioles", sourcePage: "Arteries (p. 14)", summary: "Arterioles control flow into the capillary beds." },
+            { topic: "Blood Pressure & Systemic Function", question: "The body's primary transport function", question: "Simply put, the cardiovascular system is a fluid (blood) **transport system**.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 22)", summary: "This is the precise definition of Cardiac Output." },
+            { topic: "Blood Pressure & Systemic Function", question: "The cardiovascular system transports hormones, blood cells, and water, in addition to gases and nutrients.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 22)", summary: "The system transports all these essential substances." },
+            { topic: "Blood Pressure & Systemic Function", question: "Blood pressure is defined as the pressure exerted by the blood against the **arterial walls** by the pumping force of the heart.", options: ["True", "False"], answer: "True", sourcePage: "Blood Pressure (p. 19)", summary: "This is the full definition provided." },
+            { topic: "Blood Pressure & Systemic Function", question: "Stroke volume is the volume of blood expelled from the heart by a single beat.", options: ["True", "False"], answer: "True", sourcePage: "Blood Pressure (p. 19)", summary: "This is the definition of $\text{Stroke Volume}$ ($\text{SV}$)." },
+            { topic: "Blood Pressure & Systemic Function", question: "Hypotension is the term for when the systolic blood pressure is below $100mmHg$.", options: ["True", "False"], answer: "True", sourcePage: "Blood Pressure (p. 20)", summary: "This is the definition provided for $\text{Hypotension}$ (Low $\text{BP}$)." },
+            { topic: "Blood Pressure & Systemic Function", question: "The $\text{Baroreflex}$ is a homeostatic mechanism that primarily senses and corrects blood pressure.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 23)", summary: "The reflex uses $\text{baroreceptors}$ to regulate $\text{BP}$." },
+
+            // --- SECTION 5: LIFESPAN & PATHOLOGY (40 QUESTIONS) ---
+            { topic: "Lifespan & Pathology", question: "In **Foetal Circulation**, the placenta acts as a barrier between the mother's circulatory system and the foetus's circulatory system.", options: ["True", "False"], answer: "True", sourcePage: "Foetal Circulation (p. 25)", summary: "The **Placenta** provides the interface for gas and nutrient exchange without blood mixing." },
+            { topic: "Lifespan & Pathology", question: "Foetal blood flow is diverted away from the lungs, gastrointestinal system, and **kidneys** as they are not used:", options: ["After the first trimester", "In utero", "During birth", "Until 1 year of age"], answer: "In utero", sourcePage: "Foetal Circulation (p. 25)", summary: "These organs are bypassed because the placenta performs their functions **In utero**." },
+            { topic: "Lifespan & Pathology", question: "Once the umbilical cord is severed, the baby's circulatory system quickly begins to mirror that of:", options: ["A child's", "The mother's", "A fully grown adult's", "A simpler amphibian's"], answer: "A fully grown adult's", sourcePage: "Birth (p. 26)", summary: "The circulatory system rapidly adapts to become a **fully grown adult's** system once the umbilical cord is cut." },
+            { topic: "Lifespan & Pathology", question: "As a person ages, cardiac function generally:", options: ["Improves slightly", "Remains stable", "Declines", "Increases in efficiency"], answer: "Declines", sourcePage: "Ageing: Heart (p. 27)", summary: "Cardiovascular function **Declines** due to various structural and functional changes." },
+            { topic: "Lifespan & Pathology", question: "With age, what generally happens to **Cardiac Output** (CO)?", options: ["It rises sharply", "It stays constant", "It falls", "It becomes erratic"], answer: "It falls", sourcePage: "Ageing: Heart (p. 27)", summary: "The heart's pumping efficiency decreases, causing **Cardiac Output to fall**." },
+            { topic: "Lifespan & Pathology", question: "A change in the heart due to aging is a reduction in the number of:", options: ["Nerve cells", "Valves", "Muscle cells", "Arterial cells"], answer: "Muscle cells", sourcePage: "Ageing: Heart (p. 27)", summary: "The heart's strength reduces due to a **Reduction in muscle cell numbers**." },
+            { topic: "Lifespan & Pathology", question: "The term for muscle cell enlargement and an increase in ventricle size that occurs with aging is called:", options: ["Angina", "Cardiomyopathy", "Ischemia", "Cardiac hypertrophy"], answer: "Cardiac hypertrophy", sourcePage: "Ageing: Heart (p. 27)", summary: "**Cardiac hypertrophy** is the term for the enlargement of heart muscle cells." },
+            { topic: "Lifespan & Pathology", question: "The elasticity of the heart (and contractile strength) generally **reduces** with age.", options: ["True", "False"], answer: "True", sourcePage: "Ageing: Heart (p. 27)", summary: "The heart tissue becomes stiffer and less able to stretch and recoil." },
+            { topic: "Lifespan & Pathology", question: "With age, there is a reduction in the ability of the heart to respond to:", options: ["Parasympathetic stimulation", "Calcium influx", "Sympathetic stimulation", "Hormonal control"], answer: "Sympathetic stimulation", sourcePage: "Ageing: Heart (p. 27)", summary: "The heart is less responsive to signals that would typically **Increase** heart rate (Sympathetic stimulation)." },
+            { topic: "Lifespan & Pathology", question: "With vessel aging, the body's response capabilities for **vasoconstriction** and **vasodilation** are:", options: ["Greater", "Lesser", "Normal, but faster", "Only affected by medication"], answer: "Lesser", sourcePage: "Ageing: Vessels (p. 28)", summary: "The ability to rapidly change vessel diameter in response to stimulus is **Lesser**." },
+            { topic: "Lifespan & Pathology", question: "Aging causes arterial walls to become **less elastic and stiffer**, which contributes to:", options: ["A decrease in blood pressure", "A decrease in the workload of the left ventricle", "Raising blood pressure", "Lowering heart rate"], answer: "Raising blood pressure", sourcePage: "Ageing: Vessels (p. 28)", summary: "Stiff arteries cannot accommodate blood surges, leading to **Raising blood pressure**." },
+            { topic: "Lifespan & Pathology", question: "Due to natural neuronal aging, the **Baroreceptor reflex** becomes:", options: ["Faster", "More sensitive", "Slower", "Inactive"], answer: "Slower", sourcePage: "Ageing: Vessels (p. 28)", summary: "The reflex loop is less responsive, leading to a **Slower** baroreflex response." },
+            { topic: "Lifespan & Pathology", question: "In the foetus, the organ that serves as the site for gas and nutrient exchange is the:", options: ["Foetal Lungs", "Foetal Heart", "Umbilical Cord", "Placenta"], answer: "Placenta", sourcePage: "Foetal Circulation (p. 25)", summary: "The **Placenta** acts as the fetal organ of respiration and nutrition." },
+            { topic: "Lifespan & Pathology", question: "Which specific change in the heart's cellular composition is noted with aging?", options: ["Increase in muscle cell numbers", "Increase in nerve endings", "Reduction in muscle cell numbers", "Calcification of valves"], answer: "Reduction in muscle cell numbers", sourcePage: "Ageing: Heart (p. 27)", summary: "There is a progressive **Reduction in muscle cell numbers** in the myocardium." },
+            { topic: "Lifespan & Pathology", question: "Arterial walls becoming stiffer with age **increases** the workload of the Left Ventricle.", options: ["True", "False"], answer: "True", sourcePage: "Ageing: Vessels (p. 28)", summary: "The stiff arteries create more resistance, **Increasing the workload** on the left ventricle." },
+            { topic: "Lifespan & Pathology", question: "The lessened vasoconstriction and vasodilation responses in aging vessels are key factors in altered blood flow regulation.", options: ["True", "False"], answer: "True", sourcePage: "Ageing: Vessels (p. 28)", summary: "This diminished response limits the body's ability to quickly regulate $\text{BP}$." },
+            { topic: "Lifespan & Pathology", question: "The **Umbilical Vein** in fetal circulation carries blood that is:", options: ["Oxygen-poor", "Oxygen-rich", "Mixed", "Only waste"], answer: "Oxygen-rich", sourcePage: "Foetal Circulation Diagram (p. 25)", summary: "The umbilical vein brings **Oxygen-rich** blood from the placenta to the foetus." },
+            { topic: "Lifespan & Pathology", question: "The adaptation that allows blood to bypass the lungs in the foetus by shunting flow from the right atrium to the left atrium is the:", options: ["Ductus Arteriosus", "Ductus Venosus", "Umbilical Artery", "Foramen Ovale"], answer: "Foramen Ovale", sourcePage: "Foetal Circulation Diagram (p. 25)", summary: "The **Foramen Ovale** is an opening that allows blood to bypass the pulmonary circuit." },
+            { topic: "Lifespan & Pathology", question: "The core physiology of a **Pulmonary Embolism (PE)** involves a blockage becoming lodged in smaller vessels within which organ?", options: ["The Heart", "The Liver", "The Kidneys", "The Lung"], answer: "The Lung", sourcePage: "Pathology (p. 29)", summary: "A $\text{PE}$ is a blockage in the vasculature of **The Lung**." },
+            { topic: "Lifespan & Pathology", question: "The blockage in a Pulmonary Embolism is most often what substance?", options: ["Plaque buildup", "Air bubble", "Fat deposit", "Blood clot"], answer: "Blood clot", sourcePage: "Pathology (p. 29)", summary: "The embolus is typically a **Blood clot** ($\text{thromboembolism}$) that originated elsewhere." },
+            { topic: "Lifespan & Pathology", question: "The lodged blockage in a $\text{PE}$ **occludes** the vessel, which means it:", options: ["Expands the vessel", "Stops blood flow beyond the blockage", "Increases blood flow", "Causes immediate rupture"], answer: "Stops blood flow beyond the blockage", sourcePage: "Pathology (p. 29)", summary: "Occlusion means it **Stops blood flow beyond the blockage**." },
+            { topic: "Lifespan & Pathology", question: "Pulmonary Embolism is often associated with which condition arising in the deep veins?", options: ["Varicose Veins", "Venous Thromboembolism (DVT)", "Atherosclerosis", "Hypertension"], answer: "Venous Thromboembolism (DVT)", sourcePage: "Pathology (p. 29)", summary: "The $\text{embolus}$ typically originates from a **Deep Vein Thrombosis (DVT)** in the leg." },
+            { topic: "Lifespan & Pathology", question: "Small Pulmonary Emboli may present with which symptom?", options: ["Crushing central chest pain", "Sudden collapse", "May go unnoticed", "Haemoptysis"], answer: "May go unnoticed", sourcePage: "Pathology (p. 29)", summary: "**Small Emboli** often cause minimal symptoms and **May go unnoticed**." },
+            { topic: "Lifespan & Pathology", question: "Which of the following is characteristic of a **Moderate** Pulmonary Emboli?", options: ["Syncope", "Chest pain, dyspnoea, sense of impending doom", "Hypotension and cyanosis", "No symptoms"], answer: "Chest pain, dyspnoea, sense of impending doom", sourcePage: "Pathology (p. 29)", summary: "The triad of $\text{Chest pain}$, $\text{dyspnoea}$ (difficulty breathing), and $\text{sense of impending doom}$ is common in $\text{Moderate Emboli}$." },
+            { topic: "Lifespan & Pathology", question: "Which symptom is associated with a **Large** Pulmonary Emboli?", options: ["Only mild dyspnoea", "Tachycardia and mild chest pain", "Crushing central chest pain, haemoptysis, syncope, sudden collapse", "Hypotension only"], answer: "Crushing central chest pain, haemoptysis, syncope, sudden collapse", sourcePage: "Pathology (p. 29)", summary: "A $\text{Large Emboli}$ can be fatal, causing severe symptoms like **syncope** and **crushing chest pain**." },
+            { topic: "Lifespan & Pathology", question: "A symptom that can be present with any size of Pulmonary Emboli is:", options: ["Bradycardia", "Polycythemia", "Hypoxia", "Normal blood pressure"], answer: "Hypoxia", sourcePage: "Pathology (p. 29)", summary: "Since blood flow to the lungs is impaired, gas exchange is compromised, leading to **Hypoxia** (low oxygen saturation)." },
+            { topic: "Lifespan & Pathology", question: "A general sign that can be present with any size of Pulmonary Emboli is **tachycardia** (high heart rate) and:", options: ["Hypertension", "Normal heart rhythm", "Bradypnoea", "Hypotension (low blood pressure)"], answer: "Hypotension (low blood pressure)", sourcePage: "Pathology (p. 29)", summary: "The heart speeds up ($\text{tachycardia}$) to compensate for poor $\text{O}_{2}$ and blood return, leading to **Hypotension**." },
+            { topic: "Lifespan & Pathology", question: "Which common cause of $\text{PE}$ is related to **prolonged lack of movement**?", options: ["Fractures", "Surgery", "Immobility", "Obesity"], answer: "Immobility", sourcePage: "Pathology (p. 29)", summary: "Stasis (pooling of blood) from **Immobility** is a major risk factor." },
+            { topic: "Lifespan & Pathology", question: "Which hormonal factor is listed as a cause of $\text{PE}$?", options: ["Menopause", "Diabetes", "Hormones (pregnancy or contraceptive pill)", "Thyroid disorder"], answer: "Hormones (pregnancy or contraceptive pill)", sourcePage: "Pathology (p. 29)", summary: "High estrogen levels associated with **Hormones (pregnancy or contraceptive pill)** increase clotting risk." },
+            { topic: "Lifespan & Pathology", question: "A key treatment for Pulmonary Embolism involves which type of medication?", options: ["Antibiotics", "Vasoconstrictors", "Oral anticoagulants", "Beta-blockers"], answer: "Oral anticoagulants", sourcePage: "Pathology (p. 29)", summary: "**Oral anticoagulants** prevent future clot formation." },
+            { topic: "Lifespan & Pathology", question: "Besides medication, a simple treatment/prevention method listed is:", options: ["Dietary restriction", "Heat application", "Exercise/movement", "Increased fluid intake"], answer: "Exercise/movement", sourcePage: "Pathology (p. 29)", summary: "**Exercise/movement** prevents blood stasis in the veins." },
+            { topic: "Lifespan & Pathology", question: "Haemoptysis, a symptom of large emboli, refers to:", options: ["Low blood oxygen", "Coughing up blood", "Fainting", "Blue discoloration"], answer: "Coughing up blood", sourcePage: "Pathology (p. 29)", summary: "**Haemoptysis** is the medical term for **Coughing up blood**." },
+            { topic: "Lifespan & Pathology", question: "Syncope, a symptom of large emboli, refers to:", options: ["Rapid heart rate", "Low blood pressure", "Fainting or temporary loss of consciousness", "Difficulty breathing"], answer: "Fainting or temporary loss of consciousness", sourcePage: "Pathology (p. 29)", summary: "**Syncope** is the medical term for **Fainting**." },
+            { topic: "Lifespan & Pathology", question: "Cyanosis, a general symptom, is visible as a **blue** discoloration due to lack of:", options: ["Blood cells", "Oxygen", "Water", "Hormones"], answer: "Oxygen", sourcePage: "Pathology (p. 29)", summary: "Cyanosis is a sign of poor tissue perfusion and low **Oxygen** saturation." },
+            { topic: "Lifespan & Pathology", question: "Aging is listed as a cause of Pulmonary Embolism due to changes in mobility and vascular health.", options: ["True", "False"], answer: "True", sourcePage: "Pathology (p. 29)", summary: "**Ageing** is a risk factor for thromboembolism." },
+            { topic: "Lifespan & Pathology", question: "Surgery is a common cause for $\text{PE}$ due to periods of immobility and tissue injury.", options: ["True", "False"], answer: "True", sourcePage: "Pathology (p. 29)", summary: "**Surgery** causes both trauma (clotting cascade activation) and immobility (stasis)." },
+            { topic: "Lifespan & Pathology", question: "Obesity is listed as a cause of Pulmonary Embolism.", options: ["True", "False"], answer: "True", sourcePage: "Pathology (p. 29)", summary: "**Obesity** is listed as a common reason for $\text{PE}$." },
+            { topic: "Lifespan & Pathology", question: "Dyspnoea, a symptom of moderate emboli, means:", options: ["Chest pain", "Rapid heart rate", "Coughing", "Difficulty breathing"], answer: "Difficulty breathing", sourcePage: "Pathology (p. 29)", summary: "**Dyspnoea** is the medical term for $\text{Difficulty breathing}$." },
+            { topic: "Lifespan & Pathology", question: "Tachycardia, a general symptom of $\text{PE}$, means:", options: ["Slow heart rate", "Irregular heart rate", "Fast heart rate", "Normal heart rate"], answer: "Fast heart rate", sourcePage: "Pathology (p. 29)", summary: "**Tachycardia** is a $\text{Fast heart rate}$." },
+            { topic: "Lifespan & Pathology", question: "Hypotension, a general symptom of $\text{PE}$, means:", options: ["High blood pressure", "Normal blood pressure", "Low blood pressure", "Fluctuating blood pressure"], answer: "Low blood pressure", sourcePage: "Pathology (p. 29)", summary: "**Hypotension** is $\text{Low blood pressure}$." },
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper function to show selection screen and populate buttons
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [
+                "Heart Structure & Chambers", 
+                "Cardiac Cycle & Electrical Activity", 
+                "Blood Vessels & Circulation", 
+                "Blood Pressure & Systemic Function", 
+                "Lifespan & Pathology"
+            ];
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+        
+        // Helper function to start the quiz for the selected topic
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatMath(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatMath(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Normalize the selected option and correct answer by stripping all formatting markers for comparison
+            const normalize = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+                                              .replace(/\$(.*?)\$/g, '$1') // Remove $ signs
+                                              .replace(/_\{(.*?)\}/g, '$1') // Remove subscript braces
+                                              .replace(/_([a-zA-Z0-9+\s-])/g, '$1') // Remove single char subscript
+                                              .replace(/\^\{(.*?)\}/g, '$1') // Remove superscript braces
+                                              .replace(/\^([a-zA-Z0-9+\s-])/g, '$1') // Remove single char superscript
+                                              .trim();
+
+            const isCorrect = normalize(selectedOption) === normalize(correctAnswer);
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    // Check if the normalized button content matches the normalized correct answer
+                    if (normalize(btn.textContent) === normalize(correctAnswer)) {
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                // Use formatMath for displaying the correct answer in feedback
+                const formattedCorrectAnswer = formatMath(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatMath(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

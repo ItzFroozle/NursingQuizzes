@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digestive System Quiz (Science for Nursing)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light professional gray fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Green/Teal Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Green/Teal/Yellow Gradient */
+            background: linear-gradient(334deg, #d1fae5, #ecfdf5, #a7f3d0);
+            background-size: 140% 140%;
+            animation: gradient-animation 15s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding base classes with success/error colors */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Green/Teal for the Swell theme
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#059669', /* Emerald Green 600 */
+                        'secondary': '#047857', /* Emerald Green 700 */
+                        'accent': '#facc15', /* Amber 500 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Digestive System Emoji: Updated to Apple for nutrition/digestion -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Apple representing digestion and nutrients">🍎</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Gastrointestinal System Quiz
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-primary/10 rounded-lg border border-primary/30 w-full hidden">
+                    <h4 class="text-xl font-bold text-secondary mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                    Choose New Topic
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to correctly format LaTeX style math strings, particularly subscripts
+        function formatMath(text) {
+            // 1. Convert bold markdown (**) to HTML strong tags
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 2. Process LaTeX-style math notation ($...$)
+            formattedText = formattedText.replace(/\$(.*?)\$/g, (match, p1) => {
+                // Inside the math environment, replace __{subscript} with <sub>subscript</sub>
+                const mathContent = p1.replace(/_\{(.*?)\}/g, '<sub>$1</sub>')
+                                        .replace(/\^\{(.*?)\}/g, '<sup>$1</sup>') // Handle superscripts if present
+                                        .replace(/\^([a-zA-Z0-9+\s-])/g, '<sup>$1</sup>') // Handle single character superscripts
+                                        .replace(/_([a-zA-Z0-9+\s-])/g, '<sub>$1</sub>'); // Handle single character subscripts
+                
+                // Wrap the entire math expression in a span for a monospace font if needed, otherwise just return content
+                return `<span class="font-mono">${mathContent}</span>`;
+            });
+
+            return formattedText;
+        }
+
+        // --- QUIZ DATA (300 Questions drafted from Digestive system.pptx) ---
+        const allQuizData = [
+            // --- SECTION 1: GI TRACT STRUCTURE & LAYERS (40 Questions) ---
+            { topic: "GI Tract Structure & Layers", question: "The basic structure of the GI tract wall, from the lower oesophagus to the anal canal, includes four distinct layers. From the inside outward, which layer is the innermost lining?", options: ["Submucosa", "Muscularis", "Serosa", "Mucosa"], answer: "Mucosa", sourcePage: "Structure (p. 4)", summary: "The **Mucosa** is the inner lining of the GI tract, consisting of the epithelium, lamina propria, and muscularis mucosae." },
+            { topic: "GI Tract Structure & Layers", question: "Which layer of the GI tract wall contains the **submucosal plexus (plexus of Meissner)** and many blood/lymphatic vessels to receive absorbed food molecules?", options: ["Muscularis Mucosae", "Mucosa", "Submucosa", "Muscularis"], answer: "Submucosa", sourcePage: "Structure (p. 4)", summary: "The **Submucosa** is the connective tissue layer deep to the mucosa, containing the neural network and vessels crucial for absorption." },
+            { topic: "GI Tract Structure & Layers", question: "The **Muscularis** layer contains smooth muscle fibres arranged in an inner sheet of circular fibres and an outer sheet of longitudinal fibres. Which plexus of neurons is found between these two sheets?", options: ["Meissner's Plexus", "Myenteric Plexus (Auerbach)", "Submucosal Plexus", "Entero-endocrine Network"], answer: "Myenteric Plexus (Auerbach)", sourcePage: "Structure (p. 4)", summary: "The **Myenteric Plexus** (also known as the plexus of Auerbach) controls the involuntary contractions (peristalsis) of the Muscularis layer." },
+            { topic: "GI Tract Structure & Layers", question: "Which layer is the most superficial layer of the GI tract suspended in the abdomino-pelvic cavity, and is also known as the serous membrane?", options: ["Submucosa", "Muscularis", "Adventitia", "Serosa"], answer: "Serosa", sourcePage: "Structure (p. 4)", summary: "The **Serosa** is the superficial, protective serous membrane. The Oesophagus is the exception, having only the Adventitia layer instead." },
+            { topic: "GI Tract Structure & Layers", question: "What is the primary function of the **Muscularis Mucosae**, a thin layer of smooth muscle in the Mucosa?", options: ["To propel food along the tract", "To secrete mucus and fluid", "To cause local folding to increase surface area", "To store lymphatic tissue"], answer: "To cause local folding to increase surface area", sourcePage: "Structure (p. 4)", summary: "Contraction of the **Muscularis Mucosae** causes local folding (e.g., rugae in the stomach) to increase the surface area for digestion and absorption." },
+            { topic: "GI Tract Structure & Layers", question: "Which component of the Mucosa contains blood and lymphatic vessels that transport absorbed products of digestion?", options: ["Epithelium", "Muscularis Mucosae", "Entero-endocrine cells", "Lamina Propria"], answer: "Lamina Propria", sourcePage: "Structure (p. 4)", summary: "The **Lamina Propria** is the connective tissue layer within the mucosa that facilitates nutrient transport." },
+            { topic: "GI Tract Structure & Layers", question: "The inner sheet of smooth muscle in the Muscularis layer is oriented in which direction?", options: ["Longitudinal", "Diagonal", "Circular", "Spiral"], answer: "Circular", sourcePage: "Structure (p. 4)", summary: "The inner layer is composed of **circular** fibres, which decrease the diameter of the lumen when contracted." },
+            { topic: "GI Tract Structure & Layers", question: "The outer sheet of smooth muscle in the Muscularis layer is oriented in which direction?", options: ["Circular", "Diagonal", "Longitudinal", "Vertical"], answer: "Longitudinal", sourcePage: "Structure (p. 4)", summary: "The outer layer is composed of **longitudinal** fibres, which shorten the tract when contracted." },
+            { topic: "GI Tract Structure & Layers", question: "Which structures in the stomach and small intestine are temporary large folds that increase surface area?", options: ["Villi", "Microvilli", "Rugae of mucosa", "Lacteal"], answer: "Rugae of mucosa", sourcePage: "Stomach Structure (p. 5)", summary: "**Rugae** are the large folds in the stomach that allow it to expand and increase surface area." },
+            { topic: "GI Tract Structure & Layers", question: "The Muscularis of the mouth, pharynx, and upper oesophagus contains **skeletal muscle** that produces which action?", options: ["Involuntary peristalsis", "Secretion of mucus", "Voluntary swallowing", "Chemical digestion"], answer: "Voluntary swallowing", sourcePage: "Structure (p. 4)", summary: "Skeletal muscle allows for **voluntary control** of the initial swallowing phase." },
+            { topic: "GI Tract Structure & Layers", question: "The external anal sphincter, which permits voluntary control of defaecation, is composed of which type of muscle?", options: ["Cardiac muscle", "Smooth muscle", "Skeletal muscle", "Connective tissue"], answer: "Skeletal muscle", sourcePage: "Structure (p. 4)", summary: "Like the upper GI tract, the external anal sphincter is **skeletal muscle** for voluntary control." },
+            { topic: "GI Tract Structure & Layers", question: "Which specialized cells in the epithelium secrete hormones that help regulate the digestive process?", options: ["Exocrine cells", "Epithelial cells", "Entero-endocrine cells", "Absorptive cells"], answer: "Entero-endocrine cells", sourcePage: "Structure (p. 4)", summary: "The **Entero-endocrine cells** are responsible for releasing GI hormones into the blood." },
+            { topic: "GI Tract Structure & Layers", question: "What is the name of the sphincter muscle located at the base of the stomach, controlling flow into the duodenum?", options: ["Lower oesophageal sphincter", "Ileocaecal sphincter", "Pyloric sphincter", "Anal sphincter"], answer: "Pyloric sphincter", sourcePage: "Stomach Structure (p. 5)", summary: "The **Pyloric sphincter** regulates the emptying of chyme from the stomach." },
+            { topic: "GI Tract Structure & Layers", question: "The stomach has three layers of muscle (longitudinal, circular, and oblique/diagonal). Which layer is unique to the stomach?", options: ["Longitudinal", "Circular", "Oblique/Diagonal muscle", "Inner layer"], answer: "Oblique/Diagonal muscle", sourcePage: "Stomach Structure (p. 5)", summary: "The **Oblique/Diagonal muscle** provides the stomach with extra strength for churning food." },
+            { topic: "GI Tract Structure & Layers", question: "The inner lining of the gut lumen, which is the innermost part of the mucosa, is composed of what kind of cells?", options: ["Stratified squamous epithelium", "Simple columnar epithelium", "Cuboidal epithelium", "Transitional epithelium"], answer: "Simple columnar epithelium", sourcePage: "Structure (p. 4)", summary: "The gut lumen is lined by a single layer of **simple columnar epithelial cells**." },
+            { topic: "GI Tract Structure & Layers", question: "The structure that is lacking a serosa layer and instead has only a single layer of connective tissue called the adventitia is the:", options: ["Stomach", "Small Intestine", "Large Intestine", "Oesophagus"], answer: "Oesophagus", sourcePage: "Structure (p. 4)", summary: "The **Oesophagus** is not suspended in the abdominopelvic cavity and thus has an adventitia, not a serosa." },
+            { topic: "GI Tract Structure & Layers", question: "The Lymph system within the Mucosa-Associated Lymphatic Tissues (MALT) serves what primary function?", options: ["To transport absorbed fat", "To produce digestive enzymes", "To transport $B_{12}$", "To produce an immune response to pathogens"], answer: "To produce an immune response to pathogens", sourcePage: "Structure (p. 4)", summary: "**MALT** provides immune surveillance against pathogens ingested with food." },
+            { topic: "GI Tract Structure & Layers", question: "The nervous system that consists of nerve nets residing entirely within the gut wall is termed the:", options: ["Central Nervous System (CNS)", "Autonomic Nervous System (ANS)", "Somatic Nervous System", "Enteric Nervous System (ENS)"], answer: "Enteric Nervous System (ENS)", sourcePage: "Structure (p. 4)", summary: "The **ENS** is the 'brain of the gut', controlling motility and secretion locally." },
+            { topic: "GI Tract Structure & Layers", question: "The internal surface of the stomach has large folds called rugae to increase surface area.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Structure (p. 5)", summary: "The rugae allow for distension and increased surface area in the stomach." },
+            { topic: "GI Tract Structure & Layers", question: "The process of epithelial cells being replaced by new cells every 5-7 days primarily occurs in the Mucosa layer.", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 4)", summary: "The Mucosa, being exposed to harsh conditions, has a high cell turnover rate." },
+            { topic: "GI Tract Structure & Layers", question: "The Nerve net found between the circular and longitudinal muscle layers is the Myenteric Plexus.", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 4)", summary: "This is the location of the Myenteric (Auerbach's) Plexus, controlling motility." },
+            { topic: "GI Tract Structure & Layers", question: "The pyloric sphincter is located at the base of the stomach and regulates the movement of chyme into the Duodenum.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Structure (p. 5)", summary: "The pyloric sphincter is the muscular valve controlling stomach emptying." },
+            { topic: "GI Tract Structure & Layers", question: "The lower oesophageal sphincter muscle is responsible for 'sealing' the top of the stomach.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Structure (p. 5)", summary: "It prevents gastroesophageal reflux." },
+            { topic: "GI Tract Structure & Layers", question: "The serosa is the inner lining of the GI tract.", options: ["True", "False"], answer: "False", sourcePage: "Structure (p. 4)", summary: "The Mucosa is the inner lining; the Serosa is the superficial outer layer." },
+            { topic: "GI Tract Structure & Layers", question: "Which GI tract layer's main function is the involuntary mixing and propulsion of food?", options: ["Mucosa", "Submucosa", "Muscularis", "Serosa"], answer: "Muscularis", sourcePage: "Structure (p. 4)", summary: "The Muscularis contains the smooth muscle necessary for peristalsis and segmentation." },
+            { topic: "GI Tract Structure & Layers", question: "The term for the connective tissue that adheres the epithelium to the lower layers in the Mucosa is the:", options: ["Submucosa", "Lamina Propria", "Adventitia", "Muscularis"], answer: "Lamina Propria", sourcePage: "Structure (p. 4)", summary: "The **Lamina Propria** is the middle layer of the Mucosa." },
+            { topic: "GI Tract Structure & Layers", question: "Which part of the stomach connects to the oesophagus?", options: ["Fundus", "Pylorus", "Body", "Cardia"], answer: "Cardia", sourcePage: "Stomach Structure (p. 5)", summary: "The Cardia is the region nearest the lower oesophageal sphincter." },
+            { topic: "GI Tract Structure & Layers", question: "The intestinal folds in the small intestine, specifically in the Duodenum, are called:", options: ["Villi", "Microvilli", "Plicae", "Rugae"], answer: "Plicae", sourcePage: "Small Intestine (p. 18)", summary: "**Plicae** (or circular folds) are permanent folds in the small intestine wall." },
+            { topic: "GI Tract Structure & Layers", question: "The entire nervous system residing within the gut is referred to as the ENS (Enteric Nervous System).", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 4)", summary: "The ENS controls the GI tract autonomously." },
+            { topic: "GI Tract Structure & Layers", question: "Exocrine cells in the Mucosa secrete which substance into the GI tract lumen?", options: ["Hormones", "Enzymes", "Bile salts", "Mucus and fluid"], answer: "Mucus and fluid", sourcePage: "Structure (p. 4)", summary: "These secretions lubricate and protect the lining." },
+            { topic: "GI Tract Structure & Layers", question: "The inner sheet of circular fibres in the Muscularis layer is responsible for which type of movement?", options: ["Shortening the tract", "Folding the mucosa", "Segmentation (mixing)", "Voluntary control"], answer: "Segmentation (mixing)", sourcePage: "Structure (p. 4)", summary: "Circular contractions lead to localized mixing and squeezing (segmentation)." },
+            { topic: "GI Tract Structure & Layers", question: "The Longitudinal muscle layer in the Muscularis is responsible for which type of movement?", options: ["Folding the mucosa", "Voluntary control", "Peristalsis (propulsion)", "Chemical secretion"], answer: "Peristalsis (propulsion)", sourcePage: "Structure (p. 4)", summary: "Longitudinal contractions push contents forward (peristalsis)." },
+            { topic: "GI Tract Structure & Layers", question: "The **Ileocaecal valve** controls the flow of contents from the terminal Ileum into the:", options: ["Stomach", "Duodenum", "Rectum", "Caecum (Large Intestine)"], answer: "Caecum (Large Intestine)", sourcePage: "Large Intestine (p. 27)", summary: "This valve prevents backflow from the Large Intestine into the Small Intestine." },
+            { topic: "GI Tract Structure & Layers", question: "The large folds on the internal surface of the stomach are called Rugae of mucosa.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Structure (p. 5)", summary: "These folds accommodate stomach expansion." },
+            { topic: "GI Tract Structure & Layers", question: "The outer serous membrane (Serosa) consists of connective tissue and epithelial cells.", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 4)", summary: "The Serosa is a protective layer in the abdominal cavity." },
+            { topic: "GI Tract Structure & Layers", question: "The Muscularis Mucosae layer is primarily responsible for the large, structural folding of the small intestine.", options: ["True", "False"], answer: "False", sourcePage: "Structure (p. 4)", summary: "It causes **local folding**; Plicae and Villi are formed by other mechanisms." },
+            { topic: "GI Tract Structure & Layers", question: "The Submucosal Plexus is found within the Muscularis layer.", options: ["True", "False"], answer: "False", sourcePage: "Structure (p. 4)", summary: "The Submucosal Plexus is found in the **Submucosa** layer." },
+            { topic: "GI Tract Structure & Layers", question: "The small intestine is approximately **325cm** (3.25m) in length.", options: ["True", "False"], answer: "False", sourcePage: "Small Intestine (p. 18)", summary: "Based on the length provided in the document ($25cm + 100cm + 200cm$), the total is $325cm$." },
+            { topic: "GI Tract Structure & Layers", question: "The longest section of the small intestine is the Ileum (approx. $200cm$).", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The Ileum is the terminal and longest segment." },
+            { topic: "GI Tract Structure & Layers", question: "The Muscularis layer of the GI tract is responsible for defaecation.", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 4)", summary: "Skeletal muscle in the external anal sphincter (part of Muscularis) is involved in voluntary defaecation." },
+            { topic: "GI Tract Structure & Layers", question: "The stomach connects to the Jejunum via the Pyloric Sphincter.", options: ["True", "False"], answer: "False", sourcePage: "Stomach Function (p. 12)", summary: "The stomach connects to the **Duodenum**, not the Jejunum." },
+
+            // --- SECTION 2: DIGESTION PROCESSES & MOUTH (45 Questions) ---
+            { topic: "Digestion Processes & Mouth", question: "The digestive system's 6 basic processes, in order, begin with **Ingestion** and end with **Defaecation**. Which process comes directly after Secretion but before Absorption?", options: ["Ingestion", "Digestion", "Mixing and Propulsion", "Elimination"], answer: "Digestion", sourcePage: "Processes (p. 8)", summary: "The correct order is: Ingestion $\to$ **Secretion** $\to$ **Mixing and Propulsion** $\to$ **Digestion** $\to$ **Absorption** $\to$ **Defaecation**." },
+            { topic: "Digestion Processes & Mouth", question: "**Salivary amylase** begins the chemical digestion of which nutrient in the mouth?", options: ["Lipids (Fats)", "Proteins", "Minerals", "Starches (Polysaccharides)"], answer: "Starches (Polysaccharides)", sourcePage: "Mouth Digestion (p. 10)", summary: "**Salivary amylase** hydrolyzes starches (polysaccharides) into disaccharides (maltose) until it is inactivated by stomach acid." },
+            { topic: "Digestion Processes & Mouth", question: "What is the primary function of **Lingual lipase**, secreted in the mouth, which is only activated once it reaches the stomach acid?", options: ["To digest proteins", "To digest starches", "To digest triglycerides", "To kill bacteria"], answer: "To digest triglycerides", sourcePage: "Mouth Digestion (p. 10)", summary: "**Lingual lipase** starts the breakdown of triglycerides (TGs) into FAs and diglycerides." },
+            { topic: "Digestion Processes & Mouth", question: "What term describes the chewing or grinding of food in the mouth that forms the easily swallowed food bolus?", options: ["Deglutition", "Peristalsis", "Mastication", "Segmentation"], answer: "Mastication", sourcePage: "Mouth Digestion (p. 10)", summary: "**Mastication** is the mechanical process of chewing." },
+            { topic: "Digestion Processes & Mouth", question: "What is the primary function of the Pharynx in the GI tract?", options: ["Secretion of HCl", "Transport food to stomach", "Swallowing", "Absorption of water"], answer: "Swallowing", sourcePage: "Function (p. 9)", summary: "The **Pharynx** is the passageway for food and air, and its primary GI role is **Swallowing** (deglutition)." },
+            { topic: "Digestion Processes & Mouth", question: "The primary function of the Oesophagus is to:", options: ["Store and churn food", "Transport food", "Complete digestion", "Digest proteins"], answer: "Transport food", sourcePage: "Function (p. 9)", summary: "The **Oesophagus** acts as a tube to **transport** the food **bolus** to the **stomach**." },
+            { topic: "Digestion Processes & Mouth", question: "The mixture of saliva, food, and gastric juice formed in the stomach is known as:", options: ["Bolus", "Faeces", "Chyme", "Gastrin"], answer: "Chyme", sourcePage: "Stomach Function (p. 12)", summary: "**Chyme** is the semi-fluid mass of partially digested food that leaves the stomach." },
+            { topic: "Digestion Processes & Mouth", question: "The basic process of the GI system that involves moving food along the tract is called:", options: ["Absorption", "Secretion", "Digestion", "Mixing and Propulsion"], answer: "Mixing and Propulsion", sourcePage: "Processes (p. 8)", summary: "**Mixing and Propulsion** includes peristalsis and segmentation." },
+            { topic: "Digestion Processes & Mouth", question: "Which enzyme is bacteriolytic in the mouth but is insufficient to kill all oral bacteria?", options: ["Amylase", "Lipase", "Lysozyme", "Pepsin"], answer: "Lysozyme", sourcePage: "Mouth Digestion (p. 10)", summary: "**Lysozyme** provides a minor immune defence in saliva." },
+            { topic: "Digestion Processes & Mouth", question: "The process of food being broken down into a form that can be absorbed and assimilated by the tissues of the body is called:", options: ["Absorption", "Secretion", "Digestion", "Elimination"], answer: "Digestion", sourcePage: "Digestion Definition (p. 7)", summary: "This is the precise definition of **Digestion**." },
+            { topic: "Digestion Processes & Mouth", question: "The process by which macro-nutrients, water, vitamins, and minerals enter the body cells from the GI tract is called:", options: ["Digestion", "Ingestion", "Elimination", "Absorption"], answer: "Absorption", sourcePage: "Digestion Definition (p. 7)", summary: "**Absorption** is the uptake of usable products." },
+            { topic: "Digestion Processes & Mouth", question: "Chemical digestion in the mouth is mainly performed by Salivary Amylase until it is inactivated by:", options: ["Bile", "Stomach acid", "Pancreatic juice", "Peptidases"], answer: "Stomach acid", sourcePage: "Mouth Digestion (p. 10)", summary: "The low pH of the stomach inactivates **Salivary Amylase**." },
+            { topic: "Digestion Processes & Mouth", question: "The food mass formed after mastication and mixing with saliva is known as the:", options: ["Chyme", "Bolus", "Feces", "Peptide"], answer: "Bolus", sourcePage: "Mouth Digestion (p. 10)", summary: "The soft mass ready for swallowing is the **Bolus**." },
+            { topic: "Digestion Processes & Mouth", question: "The final step in the GI tract's basic processes is Defaecation (elimination of waste).", options: ["True", "False"], answer: "True", sourcePage: "Processes (p. 8)", summary: "This is the last of the six processes." },
+            { topic: "Digestion Processes & Mouth", question: "The small intestine's role includes completing digestion and absorbing nutrients, water, and most minerals and vitamins.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "The **Small Intestine** is the primary site of absorption." },
+            { topic: "Digestion Processes & Mouth", question: "The Liver's function includes breaking down and building up many biological molecules, storing vitamins and iron, and aiding digestion via bile.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "The **Liver** has numerous metabolic and digestive roles." },
+            { topic: "Digestion Processes & Mouth", question: "The Pancreas regulates blood glucose levels and secretes bicarbonates to neutralize stomach acid.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "The **Pancreas** has both endocrine (insulin/glucagon) and exocrine (digestive juices) roles." },
+            { topic: "Digestion Processes & Mouth", question: "The three macronutrients digested by the GI tract are proteins, lipids (fats), and carbohydrates (CHO).", options: ["True", "False"], answer: "True", sourcePage: "Digestion Definition (p. 7)", summary: "These are the three major food groups that require digestion." },
+            { topic: "Digestion Processes & Mouth", question: "The stomach stores and churns food, secretes HCl to activate enzymes, and performs chemical digestion of proteins and some lipids.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "The **stomach** is a mixing chamber and a site for initial protein and lipid breakdown." },
+            { topic: "Digestion Processes & Mouth", question: "Salivary glands moisten and lubricate food and secrete Amylase to digest polysaccharides.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "This is the combined mechanical and chemical role of saliva." },
+            { topic: "Digestion Processes & Mouth", question: "Which basic process of the GI system involves the conscious intake of food through the mouth?", options: ["Secretion", "Ingestion", "Absorption", "Digestion"], answer: "Ingestion", sourcePage: "Processes (p. 8)", summary: "**Ingestion** is the act of taking food into the body." },
+            { topic: "Digestion Processes & Mouth", question: "The main purpose of the Gallbladder is to:", options: ["Produce bile", "Store and concentrate bile", "Filter blood", "Synthesize proteins"], answer: "Store and concentrate bile", sourcePage: "Function (p. 9)", summary: "The Liver produces bile; the **Gallbladder** stores and **concentrates** it." },
+            { topic: "Digestion Processes & Mouth", question: "The Large Intestine is responsible for the reabsorption of some water and ions and the formation and storage of faeces.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "These are the primary functions of the **Large Intestine**." },
+            { topic: "Digestion Processes & Mouth", question: "The three segments of the small intestine in order are:", options: ["Jejunum, Duodenum, Ileum", "Duodenum, Ileum, Jejunum", "Ileum, Jejunum, Duodenum", "Duodenum, Jejunum, Ileum"], answer: "Duodenum, Jejunum, Ileum", sourcePage: "Small Intestine (p. 18)", summary: "The order of segments is **Duodenum** $\to$ **Jejunum** $\to$ **Ileum**." },
+            { topic: "Digestion Processes & Mouth", question: "The Liver destroys old blood cells and poisons, and stores vitamins and iron.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "These are crucial metabolic and storage functions of the **Liver**." },
+            { topic: "Digestion Processes & Mouth", question: "The Anus is the opening for the elimination of faeces.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "The **Anus** is the exit point of the GI tract." },
+            { topic: "Digestion Processes & Mouth", question: "The Pancreas secretes Amylase to digest polysaccharides and Lipase to digest lipids.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "Pancreatic Amylase and Lipase are essential digestive enzymes." },
+            { topic: "Digestion Processes & Mouth", question: "The Small Intestine secretes Peptidase to digest proteins and Sucrase to digest sugars.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "These are examples of brush border enzymes." },
+            { topic: "Digestion Processes & Mouth", question: "Which component of saliva starts the chemical digestion of starches?", options: ["Lingual lipase", "Lysozyme", "Salivary amylase", "Water"], answer: "Salivary amylase", sourcePage: "Mouth Digestion (p. 10)", summary: "Salivary amylase breaks down **starches** (polysaccharides) into **maltose** (disaccharides)." },
+            { topic: "Digestion Processes & Mouth", question: "The formation of chyme involves the mixing of food, saliva, and gastric juice.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Function (p. 12)", summary: "**Chyme** is the liquidized product of stomach digestion." },
+            { topic: "Digestion Processes & Mouth", question: "The basic process of **Secretion** involves the release of water, acid, buffers, and enzymes into the GI tract lumen.", options: ["True", "False"], answer: "True", sourcePage: "Processes (p. 8)", summary: "Secretion is necessary for both chemical digestion and protection." },
+            { topic: "Digestion Processes & Mouth", question: "The function of Peristalsis is to mix food contents, while Segmentation is to propel them forward.", options: ["True", "False"], answer: "False", sourcePage: "Structure (p. 4)", summary: "It's the reverse: **Peristalsis** (longitudinal contractions) **propels**; **Segmentation** (circular contractions) **mixes**." },
+            { topic: "Digestion Processes & Mouth", question: "Digestion is completed in the Stomach before moving to the Small Intestine for absorption.", options: ["True", "False"], answer: "False", sourcePage: "Digestion Summary (p. 15)", summary: "Digestion is **completed** in the **Small Intestine**." },
+            { topic: "Digestion Processes & Mouth", question: "The Liver's role in digestion is primarily through the production of Bile.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "Bile is essential for fat emulsification." },
+            { topic: "Digestion Processes & Mouth", question: "The Pancreas regulates blood glucose levels via Insulin and Glucagon.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "This is the endocrine role of the Pancreas." },
+            { topic: "Digestion Processes & Mouth", question: "The initial products of starch digestion in the mouth are disaccharides (maltose).", options: ["True", "False"], answer: "True", sourcePage: "Mouth Digestion (p. 10)", summary: "Salivary Amylase performs this initial breakdown." },
+            { topic: "Digestion Processes & Mouth", question: "Absorption of nutrients primarily takes place in the Large Intestine.", options: ["True", "False"], answer: "False", sourcePage: "Function (p. 9)", summary: "Absorption of most nutrients occurs in the **Small Intestine**." },
+            { topic: "Digestion Processes & Mouth", question: "Gastric juice components include HCl, Pepsinogen, Gastric Lipase, and Intrinsic Factor.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Juice (p. 12)", summary: "These are the four main components secreted by the **stomach**." },
+            { topic: "Digestion Processes & Mouth", question: "The stomach can absorb significant amounts of nutrients.", options: ["True", "False"], answer: "False", sourcePage: "Function (p. 9)", summary: "The **stomach** has only **limited** absorption." },
+            { topic: "Digestion Processes & Mouth", question: "Which step in the basic process of digestion comes immediately after Ingestion?", options: ["Digestion", "Absorption", "Secretion", "Mixing and Propulsion"], answer: "Secretion", sourcePage: "Processes (p. 8)", summary: "The act of eating triggers the **release of digestive juices**." },
+            { topic: "Digestion Processes & Mouth", question: "The final product of carbohydrate digestion absorbed by the small intestine is Monosaccharides.", options: ["True", "False"], answer: "True", sourcePage: "Carbohydrate Digestion (p. 23)", summary: "Simple sugars are the only absorbable form." },
+            { topic: "Digestion Processes & Mouth", question: "The final products of protein digestion absorbed by the small intestine are Amino Acids.", options: ["True", "False"], answer: "True", sourcePage: "Protein Digestion (p. 23)", summary: "Small amounts of peptides are absorbed, but the majority of protein is absorbed as **Amino Acids**." },
+            { topic: "Digestion Processes & Mouth", question: "The final products of fat digestion absorbed by the small intestine include Monoglycerides and Fatty Acids.", options: ["True", "False"], answer: "True", sourcePage: "Fat Digestion (p. 22)", summary: "These, along with **glycerol**, are the breakdown products." },
+            { topic: "Digestion Processes & Mouth", question: "The Rectum stores and expels faeces.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "This is the primary function of the **Rectum**." },
+            { topic: "Digestion Processes & Mouth", question: "Which organ produces Bile?", options: ["Gallbladder", "Pancreas", "Small Intestine", "Liver"], answer: "Liver", sourcePage: "Function (p. 9)", summary: "The **Liver** is the site of Bile production." },
+            { topic: "Digestion Processes & Mouth", question: "Gastrointestinal motility refers to peristaltic and mixing wave muscular actions of the stomach and the opening/closing of the pyloric sphincter.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Motility (p. 14)", summary: "Motility involves both **mixing** and **control of emptying**." },
+            { topic: "Digestion Processes & Mouth", question: "Gastric juice is secreted into the Stomach lumen.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Function (p. 12)", summary: "Gastric juice acts within the **stomach**." },
+            
+            // --- SECTION 3: STOMACH FUNCTION & GLANDS (30 Questions) ---
+            { topic: "Stomach Function & Glands", question: "Which cell type in the gastric glands secretes **hydrochloric acid (HCl)** and **intrinsic factor**?", options: ["Chief Cells", "G Cells", "Mucous Neck Cells", "Parietal Cells"], answer: "Parietal Cells", sourcePage: "Gastric Glands (p. 11)", summary: "**Parietal Cells** produce the strong acid (HCl) necessary to kill microbes and the intrinsic factor needed for $B_{12}$ absorption." },
+            { topic: "Stomach Function & Glands", question: "Which cell type in the gastric glands secretes the inactive enzyme **pepsinogen** and **gastric lipase**?", options: ["Parietal Cells", "G Cells", "Surface Mucous Cells", "Chief Cells"], answer: "Chief Cells", sourcePage: "Gastric Glands (p. 11)", summary: "The **Chief Cells** secrete the inactive protease, Pepsinogen (activated to Pepsin by HCl)." },
+            { topic: "Stomach Function & Glands", question: "The G Cells in the gastric glands secrete the hormone **Gastrin**. What is its primary function in the stomach?", options: ["Inhibit acid secretion", "Stimulate gastric juice secretion and motility", "Denature proteins directly", "Neutralize stomach acid"], answer: "Stimulate gastric juice secretion and motility", sourcePage: "Gastric Glands (p. 12)", summary: "**Gastrin** increases the secretion of gastric juice and enhances stomach motility." },
+            { topic: "Stomach Function & Glands", question: "The stomach acts as a reservoir for food before it passes through the **pyloric sphincter** into which part of the small intestine?", options: ["Jejunum", "Ileum", "Colon", "Duodenum"], answer: "Duodenum", sourcePage: "Stomach Function (p. 12)", summary: "The **Duodenum** is the first part of the small intestine that receives chyme from the stomach." },
+            { topic: "Stomach Function & Glands", question: "The initial taste or smell of food triggers the **Cephalic Phase** of digestion. Which nerve stimulates the gastric glands during this phase?", options: ["Facial Nerve", "Glossopharyngeal Nerve", "Vagus Nerve", "Spinal Nerve"], answer: "Vagus Nerve", sourcePage: "Phases of Digestion (p. 13)", summary: "The **Vagus Nerve** (Cranial Nerve X) carries parasympathetic impulses that stimulate gastric juice production." },
+            { topic: "Stomach Function & Glands", question: "When chyme passes into the duodenum, which two mechanisms reduce gastric motility and slow down gastric emptying?", options: ["Gastrin and Vagal Reflex", "Chemoreceptors and Stretch Receptors", "Enterogastric reflex and Cholecystokinin (CCK)", "Secretin and HCl"], answer: "Enterogastric reflex and Cholecystokinin (CCK)", sourcePage: "Gastric Motility (p. 14)", summary: "The **Enterogastric reflex** and the hormone **CCK** are critical feedback mechanisms to ensure controlled release of chyme into the small intestine." },
+            { topic: "Stomach Function & Glands", question: "The primary function of HCl in gastric juice is to kill microbes, partially denature food proteins, and stimulate secretion of hormones.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Juice (p. 12)", summary: "**HCl's** acidity is vital for sanitation, protein breakdown, and enzyme activation." },
+            { topic: "Stomach Function & Glands", question: "Pepsinogen is activated to its active form, Pepsin, by which component of the gastric juice?", options: ["Intrinsic Factor", "Gastrin", "Mucus", "Stomach acid (HCl)"], answer: "Stomach acid (HCl)", sourcePage: "Gastric Juice (p. 12)", summary: "The low pH converts the **zymogen** (inactive form) into the active protease." },
+            { topic: "Stomach Function & Glands", question: "What is the function of **Intrinsic Factor** (IF), secreted by the Parietal Cells?", options: ["To kill bacteria", "To protect the stomach wall", "To absorb water", "To aid $B_{12}$ absorption in the ileum"], answer: "To aid $B_{12}$ absorption in the ileum", sourcePage: "Gastric Juice (p. 12)", summary: "**IF** is crucial for binding and transporting Vitamin $B_{12}$." },
+            { topic: "Stomach Function & Glands", question: "The **Mucus** layer covering the stomach endothelium serves which protective function?", options: ["To liquefy stomach contents", "To protect the endothelium from acid and enzymes", "To start lipid digestion", "To activate Pepsinogen"], answer: "To protect the endothelium from acid and enzymes", sourcePage: "Gastric Juice (p. 12)", summary: "The thick **mucus layer** is the stomach's main defence against autodigestion." },
+            { topic: "Stomach Function & Glands", question: "The **Gastric Phase** of digestion is activated when chemo- or stretch receptors are stimulated by:", options: ["The sight of food", "Food in the duodenum", "Increased pH (protein buffering) or bulk of food in stomach", "The body is fasting"], answer: "Increased pH (protein buffering) or bulk of food in stomach", sourcePage: "Phases of Digestion (p. 13)", summary: "The presence of food and the subsequent **distension** or **buffering** trigger the Gastric Phase." },
+            { topic: "Stomach Function & Glands", question: "The **Intestinal Phase** begins when acid chyme enters the duodenum, stimulating the release of which inhibitory hormone?", options: ["Gastrin", "Ghrelin", "Secretin", "Insulin"], answer: "Secretin", sourcePage: "Phases of Digestion (p. 13)", summary: "**Secretin** inhibits gastric juice secretion to slow digestion in the stomach." },
+            { topic: "Stomach Function & Glands", question: "Gastrin secretion is suppressed as the pH of chyme becomes more **acidic** in the late Gastric Phase.", options: ["True", "False"], answer: "False", sourcePage: "Phases of Digestion (p. 13)", summary: "Gastrin stimulates HCl secretion, so it is suppressed when **pH decreases** (becomes more acidic)." },
+            { topic: "Stomach Function & Glands", question: "The three muscle layers of the stomach (longitudinal, circular, oblique) are required for which mechanical digestion action?", options: ["Defaecation", "Segmentation", "Chewing", "Mixing waves (churning)"], answer: "Mixing waves (churning)", sourcePage: "Stomach Function (p. 12)", summary: "The oblique layer is especially key for the forceful **churning**." },
+            { topic: "Stomach Function & Glands", question: "Gastric Lipase splits short-chain TGs into FAs and MGs.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Juice (p. 12)", summary: "This enzyme provides minor **fat digestion** in the stomach." },
+            { topic: "Stomach Function & Glands", question: "The stomach normally empties its contents into the duodenum within how many hours of eating?", options: ["Less than 1 hour", "2-4 hours", "5-7 hours", "Over 10 hours"], answer: "2-4 hours", sourcePage: "Gastric Motility (p. 14)", summary: "This is the typical time frame for gastric emptying." },
+            { topic: "Stomach Function & Glands", question: "Gastrin primarily **increases** motility in the stomach and **relaxes** the pyloric sphincter.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Motility (p. 14)", summary: "Gastrin promotes gastric emptying." },
+            { topic: "Stomach Function & Glands", question: "The chemoreceptors in the stomach are activated when the pH increases due to the protein in the food acting as a buffer.", options: ["True", "False"], answer: "True", sourcePage: "Phases of Digestion (p. 13)", summary: "This buffering effect triggers the **Gastric Phase**." },
+            { topic: "Stomach Function & Glands", question: "Which layer of the stomach surface consists of flat epithelial cells covered by a thick mucus layer?", options: ["Rugae of mucosa", "Gastric glands", "Gastric pits surface", "Lamina propria"], answer: "Gastric pits surface", sourcePage: "Stomach Structure (p. 5)", summary: "The **surface epithelium** is primarily for **protection**." },
+            { topic: "Stomach Function & Glands", question: "The **Cardia** region of the stomach is the area that receives food from the oesophagus.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Structure (p. 5)", summary: "This is the region near the **Lower Oesophageal Sphincter**." },
+            { topic: "Stomach Function & Glands", question: "The **Duodenum feedback** mechanisms, such as the **Enterogastric reflex**, act to **increase** gastric emptying.", options: ["True", "False"], answer: "False", sourcePage: "Gastric Motility (p. 14)", summary: "Duodenal feedback **decreases** gastric emptying to allow proper processing of chyme." },
+            { topic: "Stomach Function & Glands", question: "The Pyloric Antrum and Pyloric Canal are parts of the **Pylorus** region of the stomach.", options: ["True", "False"], answer: "True", sourcePage: "Stomach Structure (p. 5)", summary: "These regions lead up to the pyloric sphincter." },
+            { topic: "Stomach Function & Glands", question: "The Vagus Nerves stimulate gastric glands to secrete gastric juice during the Cephalic Phase.", options: ["True", "False"], answer: "True", sourcePage: "Phases of Digestion (p. 13)", summary: "This is a **parasympathetic response**." },
+            { topic: "Stomach Function & Glands", question: "The **Gastric Lipase** secreted by Chief Cells is activated by **acid** in the stomach.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Juice (p. 12)", summary: "It is functional at the low pH." },
+            { topic: "Stomach Function & Glands", question: "The conversion of Pepsinogen to Pepsin is a form of **autocatalysis** once HCl is present.", options: ["True", "False"], answer: "True", sourcePage: "Gastric Juice (p. 12)", summary: "Pepsin can activate other Pepsinogen molecules." },
+            { topic: "Stomach Function & Glands", question: "Which hormone is released by **G cells** when the stomach is **distended** or when partially digested proteins are present?", options: ["Secretin", "Cholecystokinin (CCK)", "Gastrin", "Ghrelin"], answer: "Gastrin", sourcePage: "Phases of Digestion (p. 13)", summary: "**Gastrin** amplifies the Gastric Phase." },
+            { topic: "Stomach Function & Glands", question: "The part of the stomach that is primarily responsible for storing undigested food is the Pylorus.", options: ["True", "False"], answer: "False", sourcePage: "Stomach Function (p. 12)", summary: "The **Body** and **Fundus** serve as the main reservoir areas." },
+            { topic: "Stomach Function & Glands", question: "The **Cephalic Phase** involves neural centres in the cerebral cortex, hypothalamus, and brain stem.", options: ["True", "False"], answer: "True", sourcePage: "Phases of Digestion (p. 13)", summary: "These centres coordinate the **'head-start'** response." },
+            { topic: "Stomach Function & Glands", question: "Mucous Neck Cells secrete which substance into the gastric pits?", options: ["HCl", "Intrinsic Factor", "Mucus", "Pepsinogen"], answer: "Mucus", sourcePage: "Gastric Glands (p. 11)", summary: "These cells contribute to the **protective mucus layer**." },
+            { topic: "Stomach Function & Glands", question: "Acetylcholine (ACh) from parasympathetic neurons stimulates Gastrin secretion during the Gastric Phase.", options: ["True", "False"], answer: "True", sourcePage: "Phases of Digestion (p. 13)", summary: "**ACh** is a key neural transmitter for **stimulation**." },
+            
+            // --- SECTION 4: HORMONAL CONTROL & ACCESSORY ORGANS (45 Questions) ---
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormone, secreted by the small intestine, primarily increases the secretion of **pancreatic enzymes** and causes **gallbladder contraction**?", options: ["Secretin", "Insulin", "Gastrin", "Cholecystokinin (CCK)"], answer: "Cholecystokinin (CCK)", sourcePage: "Hormonal Control (p. 21)", summary: "**CCK** is released in response to fatty acids and amino acids and is vital for fat and protein digestion." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormone, secreted by the small intestine, increases the secretion of water and **bicarbonate-rich fluid** from the pancreas to buffer acidic chyme?", options: ["Gastrin", "Ghrelin", "Secretin", "Pancreatic Polypeptide"], answer: "Secretin", sourcePage: "Hormonal Control (p. 21)", summary: "**Secretin** is stimulated by acidic chyme and its main role is to neutralize the acidity to protect the duodenum." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The inactive proteolytic enzyme $trypsinogen$ is activated to $trypsin$ in the small intestine by which brush border enzyme?", options: ["Pepsin", "Chymotrypsinogen", "Amylase", "Enterokinase"], answer: "Enterokinase", sourcePage: "Enzyme Activation (p. 20)", summary: "**Enterokinase** (or enteropeptidase) is the brush border enzyme that catalyzes the activation of trypsinogen." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The breakdown of large lipid droplets into smaller, emulsified droplets by **bile salts** is a process that acts like a:", options: ["Protease", "Facilitative transporter", "Detergent", "Chemoreceptor"], answer: "Detergent", sourcePage: "Fat Digestion (p. 22)", summary: "**Bile salts** are amphipathic molecules that act as a **Detergent** to increase the surface area for pancreatic lipase." },
+            { topic: "Hormonal Control & Accessory Organs", question: "CCK causes the relaxation of which sphincter to allow bile and pancreatic juice to flow into the duodenum?", options: ["Pyloric sphincter", "Lower oesophageal sphincter", "Sphincter of Oddi", "Internal anal sphincter"], answer: "Sphincter of Oddi", sourcePage: "Hormonal Control (p. 21)", summary: "The **Sphincter of Oddi** (hepatopancreatic sphincter) controls the entry of secretions into the Duodenum." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which pancreatic enzyme is responsible for the digestion of starches (polysaccharides)?", options: ["Trypsin", "Lipase", "Amylase", "Elastase"], answer: "Amylase", sourcePage: "Other Pancreatic Enzymes (p. 20)", summary: "**Pancreatic Amylase** continues the digestion of carbohydrates started in the mouth." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which pancreatic enzyme is responsible for the digestion of triglycerides (fats)?", options: ["Trypsin", "Lipase", "Amylase", "Elastase"], answer: "Lipase", sourcePage: "Other Pancreatic Enzymes (p. 20)", summary: "**Pancreatic Lipase** is the most important enzyme for fat digestion." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Secretin is primarily stimulated by the presence of what in the duodenum?", options: ["Fats and amino acids", "High sugar concentration", "Acidic chyme", "Water"], answer: "Acidic chyme", sourcePage: "Hormonal Control (p. 21)", summary: "**Secretin's** function is triggered by **acidity** to initiate **neutralization**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The inactive protease chymotrypsinogen is activated by which active pancreatic enzyme in the small intestine?", options: ["Pepsin", "Enterokinase", "Trypsin", "Carboxypeptidase"], answer: "Trypsin", sourcePage: "Enzyme Activation (p. 20)", summary: "**Trypsin** acts as the key activator for zymogens like chymotrypsinogen and procarboxypeptidase." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Bile is produced by the Liver and is essential for the digestion and absorption of:", options: ["Carbohydrates", "Water-soluble vitamins", "Lipids (fats)", "Proteins"], answer: "Lipids (fats)", sourcePage: "Fat Digestion (p. 22)", summary: "**Bile salts** emulsify fats, making them accessible to lipase." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Bile is synthesized in the Liver from which major molecule?", options: ["Glucose", "Amino Acids", "Fatty Acids", "Cholesterol"], answer: "Cholesterol", sourcePage: "Fat Digestion (p. 22)", summary: "**Bile acids** (the precursor to salts) are synthesized from **Cholesterol**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "After performing their function in the duodenum, bile acids are reabsorbed in the Ileum and pass back to the Liver. This cycle is called:", options: ["Portal Circulation", "Systemic Circulation", "Enterohepatic Circulation", "Glycolysis"], answer: "Enterohepatic Circulation", sourcePage: "Fat Digestion (p. 22)", summary: "The recycling of **bile acids** is the **Enterohepatic Circulation**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The role of **Pancreatic juice** in the small intestine is to digest CHO, fats, and proteins and to neutralize acidic chyme.", options: ["True", "False"], answer: "True", sourcePage: "Digestion Summary Table (p. 36)", summary: "**Pancreatic juice** is a comprehensive mix of enzymes and bicarbonate." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The two main components of Pancreatic juice are enzymes and a bicarbonate-rich fluid.", options: ["True", "False"], answer: "True", sourcePage: "Hormonal Control (p. 21)", summary: "The **enzymes** handle digestion and the **bicarbonate** handles neutralization." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormone causes the contraction of the gallbladder wall?", options: ["Secretin", "Gastrin", "Ghrelin", "Cholecystokinin (CCK)"], answer: "Cholecystokinin (CCK)", sourcePage: "Hormonal Control (p. 21)", summary: "**CCK** signals the gallbladder to release bile." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which enzyme from the pancreas is responsible for the digestion of proteins?", options: ["Amylase", "Lipase", "Trypsin (proteases)", "Nuclease"], answer: "Trypsin (proteases)", sourcePage: "Function (p. 9)", summary: "**Trypsin**, Chymotrypsin, and Carboxypeptidase are the main pancreatic proteases." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Brunner's Glands in the duodenal submucosa produce an alkaline mucus to neutralize chyme.", options: ["True", "False"], answer: "True", sourcePage: "Intestinal Secretion (p. 19)", summary: "This mucus works with **pancreatic bicarbonate** and **bile salts** to raise the pH." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The optimal pH for Amylase to function is approximately:", options: ["2", "4", "7", "8"], answer: "7", sourcePage: "Enzyme Table (p. 30)", summary: "**Amylase** works best in a **neutral environment** (mouth and small intestine)." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The optimal pH for Pepsin (a protease) to function is approximately:", options: ["2", "5", "7", "9"], answer: "2", sourcePage: "Enzyme Table (p. 30)", summary: "**Pepsin** is active in the highly **acidic stomach**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Trypsin (a protease) functions optimally at an alkaline pH of approximately:", options: ["2", "5", "7", "8-9"], answer: "8-9", sourcePage: "Enzyme Table (p. 30)", summary: "**Trypsin** is active in the small intestine after chyme has been neutralized." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The primary purpose of emulsification by bile salts is to increase the surface area for:", options: ["Pepsin", "Amylase", "Lipase", "Sucrase"], answer: "Lipase", sourcePage: "Fat Digestion (p. 22)", summary: "**Lipase** needs a large surface area to access the triglycerides." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormone is associated with stimulating **hunger** and growth hormone release (mainly from the stomach)?", options: ["Gastrin", "Secretin", "Ghrelin", "Cholecystokinin (CCK)"], answer: "Ghrelin", sourcePage: "Gut Hormones (p. 34)", summary: "**Ghrelin** is known as the 'hunger hormone'." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormones ($GLP-1$, $PYY_{3-36}$) are associated with **satiation** and are primarily released from the small intestine and colon?", options: ["Ghrelin", "Leptin", "Incretins and PYY", "Insulin"], answer: "Incretins and PYY", sourcePage: "Gut Hormones (p. 34)", summary: "These hormones signal **fullness** and reduce food intake." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Liver converts Cholesterol into Bile acids.", options: ["True", "False"], answer: "True", sourcePage: "Fat Digestion (p. 22)", summary: "This is a key synthetic function of the **Liver**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The function of Colipase (a pancreatic enzyme) is to **bind** to bile salts and **help lipase access fats**.", options: ["True", "False"], answer: "True", sourcePage: "Other Pancreatic Enzymes (p. 20)", summary: "**Colipase** is necessary for effective lipase action." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The major control mechanism for pancreatic secretion is:", options: ["Neural (Vagal Nerve)", "Hormonal (CCK and Secretin)", "Stretch receptors in stomach", "Blood glucose level"], answer: "Hormonal (CCK and Secretin)", sourcePage: "Hormonal Control (p. 21)", summary: "**CCK and Secretin** ensure the pancreas responds precisely to chyme composition." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Secretin enhances flow of bile rich in bicarbonate ($HCO_{3}^-$) from the Liver.", options: ["True", "False"], answer: "True", sourcePage: "Control Diagram (p. 21)", summary: "This aids in the **neutralization process**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The presence of fatty acids and amino acids in chyme entering the duodenum stimulates the secretion of CCK.", options: ["True", "False"], answer: "True", sourcePage: "Control Diagram (p. 21)", summary: "This is the **stimulus** for **fat and protein digestion**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Pancreas secretes proteases, amylases, and lipases.", options: ["True", "False"], answer: "True", sourcePage: "Other Pancreatic Enzymes (p. 20)", summary: "These are the three major pancreatic enzyme groups." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which pancreatic enzyme breaks down DNA and RNA?", options: ["Amylase", "Lipase", "Trypsin", "RNAase and DNAase"], answer: "RNAase and DNAase", sourcePage: "Other Pancreatic Enzymes (p. 20)", summary: "These are **nucleases**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Procarboxypeptidase is activated to carboxypeptidase by Trypsin.", options: ["True", "False"], answer: "True", sourcePage: "Enzyme Activation (p. 20)", summary: "**Trypsin** is the universal activator." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Liver stores glucose as glycogen and releases it when needed for homeostasis.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "This is a key **metabolic** and **homeostatic function**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The gallbladder contracts in response to Ghrelin.", options: ["True", "False"], answer: "False", sourcePage: "Hormonal Control (p. 21)", summary: "It contracts in response to **CCK**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Pancreas secretes its digestive enzymes via the pancreatic duct into the Duodenum.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The **pancreatic duct** merges with the bile duct at the **Sphincter of Oddi**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Bile is secreted through the bile duct into the duodenum when food enters the stomach.", options: ["True", "False"], answer: "True", sourcePage: "Fat Digestion (p. 22)", summary: "The presence of fats stimulates CCK release, causing bile release." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Lipids are partially hydrolysed in the stomach by **Lingual Lipase** and **Gastric Lipase**.", options: ["True", "False"], answer: "True", sourcePage: "Fat Digestion (p. 22)", summary: "These two **acid-stable lipases** begin the breakdown." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormone primarily regulates blood glucose levels?", options: ["Gastrin", "Cholecystokinin (CCK)", "Insulin and Glucagon", "Secretin"], answer: "Insulin and Glucagon", sourcePage: "Gut Hormones (p. 34)", summary: "These are pancreatic endocrine hormones." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Enterokinase is a brush border enzyme that activates trypsinogen.", options: ["True", "False"], answer: "True", sourcePage: "Enzyme Activation (p. 20)", summary: "It is found on the **surface** of small intestine epithelial cells." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Liver's function includes destroying poisons.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "The **Liver** is the main detoxifying organ." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which pancreatic enzyme digests lipids (fats) to glycerol and fatty acids?", options: ["Protease", "Amylase", "Lipase", "Nuclease"], answer: "Lipase", sourcePage: "Fat Digestion (p. 22)", summary: "**Lipase** breaks down fats." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Bile salts combine with fat derivatives to form tiny droplets called:", options: ["Chylomicrons", "Villi", "Lipoproteins", "Mixed micelles"], answer: "Mixed micelles", sourcePage: "Fat Digestion (p. 22)", summary: "These droplets are essential for **fat absorption**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The **Cephalic Phase** of digestion is triggered by the sight, smell, or thought of food.", options: ["True", "False"], answer: "True", sourcePage: "Phases of Digestion (p. 13)", summary: "This **prepares the stomach for food**." },
+            { topic: "Hormonal Control & Accessory Organs", question: "Which hormone is associated with **Incretin activity** and **satiation**?", options: ["Gastrin", "Ghrelin", "GLP-1", "Secretin"], answer: "GLP-1", sourcePage: "Gut Hormones (p. 34)", summary: "**GLP-1** (Glucagon-like peptide-1) is an incretin." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Gallbladder is the site of bile production.", options: ["True", "False"], answer: "False", sourcePage: "Function (p. 9)", summary: "The **Liver** produces bile." },
+            { topic: "Hormonal Control & Accessory Organs", question: "The Pancreas secretes trypsin and chymotrypsin to digest proteins.", options: ["True", "False"], answer: "True", sourcePage: "Function (p. 9)", summary: "These are **pancreatic proteases**." },
+
+            // --- SECTION 5: SMALL INTESTINE & ABSORPTION (45 Questions) ---
+            { topic: "Small Intestine & Absorption", question: "The Jejunum is about $100cm$ long and is the major site of digestion and where the plicae are tallest.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The **Jejunum** is characterized by its tall plicae and is the main region for the completion of digestion." },
+            { topic: "Small Intestine & Absorption", question: "What is the key mechanism by which Glucose and Galactose are absorbed into the small intestine epithelial cells?", options: ["Simple Diffusion", "Osmosis", "Facilitated Diffusion", "Active Transport (with Sodium)"], answer: "Active Transport (with Sodium)", sourcePage: "Absorption (p. 25)", summary: "Both Glucose and Galactose are absorbed via **Secondary Active Transport** coupled with Sodium ($Na^{+}$)." },
+            { topic: "Small Intestine & Absorption", question: "After fat digestion derivatives are reconstituted into $triglycerides$ in the epithelial cell, they are packaged into $chylomicrons$. These chylomicrons diffuse into which vessel type?", options: ["Blood Capillaries", "Portal Vein", "Arterioles", "Lacteals (Lymphatic vessels)"], answer: "Lacteals (Lymphatic vessels)", sourcePage: "Absorption (p. 25)", summary: "**Chylomicrons** are too large for blood capillaries, so they enter the **Lacteals** and bypass the liver initially, entering the bloodstream via the lymphatic system." },
+            { topic: "Small Intestine & Absorption", question: "Which vitamin requires **Intrinsic Factor (IF)** for its absorption in the terminal ileum?", options: ["Vitamin A", "Vitamin C", "Vitamin $D$", "Vitamin $B_{12}$"], answer: "Vitamin $B_{12}$", sourcePage: "Absorption (p. 25)", summary: "**Intrinsic Factor**, secreted by Parietal Cells in the stomach, is absolutely essential for Vitamin $B_{12}$ absorption in the Ileum." },
+            { topic: "Small Intestine & Absorption", question: "The absorptive surface of the small intestine is vastly increased by permanent folds ($plicae$), $villi$ (finger-like projections), and $microvilli$ (brush border).", options: ["True", "False"], answer: "True", sourcePage: "Villi & Microvilli (p. 19)", summary: "This **tri-fold structure** maximizes surface area for efficient absorption." },
+            { topic: "Small Intestine & Absorption", question: "The $microvilli$ (brush border) contain specialized enzymes such as $Maltase$, $Sucrase$, and $Lactase$ that complete CHO digestion.", options: ["True", "False"], answer: "True", sourcePage: "Brush Border Enzymes (p. 24)", summary: "These enzymes are vital for breaking **disaccharides** into **monosaccharides**." },
+            { topic: "Small Intestine & Absorption", question: "The primary function of the **Lacteal** inside a small intestine $villus$ is to absorb:", options: ["Amino acids", "Glucose", "Water", "Chylomicrons (fats)"], answer: "Chylomicrons (fats)", sourcePage: "Absorption (p. 25)", summary: "**Lacteals** are the lymphatic vessels specialized for **fat absorption**." },
+            { topic: "Small Intestine & Absorption", question: "Which monosaccharide is absorbed by **Facilitated Diffusion** rather than Active Transport with Sodium?", options: ["Glucose", "Galactose", "Fructose", "Sucrose"], answer: "Fructose", sourcePage: "Absorption (p. 25)", summary: "**Fructose** uses a concentration gradient via a transporter, which is **Facilitated Diffusion**." },
+            { topic: "Small Intestine & Absorption", question: "The **Duodenum** is the shortest segment of the small intestine (approx. $25cm$).", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The **Duodenum** is the first and shortest segment." },
+            { topic: "Small Intestine & Absorption", question: "Amino acids and peptides are absorbed by Active Transport into the epithelial cells and then move into which vessel?", options: ["Lacteals", "Hepatic portal vein (blood capillaries)", "Lymphatic vessels", "Arterioles"], answer: "Hepatic portal vein (blood capillaries)", sourcePage: "Absorption (p. 25)", summary: "**Water-soluble nutrients** go directly to the Liver via the **Portal Vein**." },
+            { topic: "Small Intestine & Absorption", question: "The primary mechanism for water absorption in the small intestine is:", options: ["Simple diffusion", "Active transport", "Facilitated diffusion", "Osmosis"], answer: "Osmosis", sourcePage: "Absorption (p. 25)", summary: "**Water** follows the **osmotic gradient** created by absorbed solutes." },
+            { topic: "Small Intestine & Absorption", question: "The **Ileum** is primarily known as the main site of nutrient absorption.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The **Ileum** is the longest segment and the main site of terminal absorption." },
+            { topic: "Small Intestine & Absorption", question: "The tiny structures that form the 'brush border' on the surface of absorptive cells are called:", options: ["Villi", "Plicae", "Microvilli", "Intestinal glands"], answer: "Microvilli", sourcePage: "Villi & Microvilli (p. 19)", summary: "The **Microvilli** are projections on the villi that greatly increase surface area." },
+            { topic: "Small Intestine & Absorption", question: "The brush border enzyme **Sucrase** hydrolyzes Sucrose into which two monosaccharides?", options: ["Glucose and Galactose", "Glucose and Fructose", "Maltose and Glucose", "Fructose and Galactose"], answer: "Glucose and Fructose", sourcePage: "Brush Border Enzymes (p. 24)", summary: "**Sucrase** yields one **glucose** and one **fructose**." },
+            { topic: "Small Intestine & Absorption", question: "Fat-soluble vitamins (A, D, E, K) are absorbed in the same manner as:", options: ["Amino Acids", "Water", "Carbohydrates", "Fat (Chylomicrons)"], answer: "Fat (Chylomicrons)", sourcePage: "Absorption (p. 25)", summary: "They are packaged into **micelles** and then **chylomicrons**." },
+            { topic: "Small Intestine & Absorption", question: "Which mechanism of absorption uses a transporting system but does **not require energy** to move nutrients **down** a concentration gradient?", options: ["Simple Diffusion", "Active Transport", "Facilitated Diffusion", "Osmosis"], answer: "Facilitated Diffusion", sourcePage: "Absorption Mechanisms (p. 25)", summary: "This mechanism assists movement with a transporter." },
+            { topic: "Small Intestine & Absorption", question: "Maltase hydrolyzes Maltose into which final product?", options: ["Glucose and Fructose", "Galactose and Fructose", "Glucose and Glucose", "Amino Acids"], answer: "Glucose and Glucose", sourcePage: "Brush Border Enzymes (p. 24)", summary: "**Maltose** is a disaccharide made of **two glucose units**." },
+            { topic: "Small Intestine & Absorption", question: "The small intestine secretes **Lysozyme** (an antibacterial enzyme) from which specialized cell type?", options: ["Absorptive cell", "Goblet cell", "Paneth cell", "Enteroendocrine cell"], answer: "Paneth cell", sourcePage: "Villi & Microvilli (p. 19)", summary: "**Paneth cells** provide localized immune defence." },
+            { topic: "Small Intestine & Absorption", question: "The primary site of nutrient absorption in the small intestine is the Duodenum.", options: ["True", "False"], answer: "False", sourcePage: "Small Intestine (p. 18)", summary: "The **Ileum** is listed as the main site of nutrient absorption." },
+            { topic: "Small Intestine & Absorption", question: "Short-chain fatty acids (SCFAs) are able to diffuse directly into the epithelial cells.", options: ["True", "False"], answer: "True", sourcePage: "Absorption (p. 25)", summary: "They are small enough to pass without micelle formation." },
+            { topic: "Small Intestine & Absorption", question: "The process where nutrients move across the cell membrane according to the concentration gradient without a carrier is Simple Diffusion.", options: ["True", "False"], answer: "True", sourcePage: "Absorption Mechanisms (p. 25)", summary: "This requires **no energy or transporter**." },
+            { topic: "Small Intestine & Absorption", question: "The brush border enzyme Lactase breaks Lactose (milk sugar) into glucose and galactose.", options: ["True", "False"], answer: "True", sourcePage: "Brush Border Enzymes (p. 24)", summary: "Lactase is required to digest milk sugar." },
+            { topic: "Small Intestine & Absorption", question: "The **Duodenum** receives secretions from the gallbladder and pancreas via the **Sphincter of Oddi**.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The Duodenum is the central mixing pot for stomach chyme and accessory organ juices." },
+            { topic: "Small Intestine & Absorption", question: "The **Ileum** contains Peyer's patches (lymphatic tissue) to guard against pathogens entering from the Large Intestine.", options: ["True", "False"], answer: "True", sourcePage: "Structure (p. 4)", summary: "The Ileum has a high concentration of MALT." },
+            { topic: "Small Intestine & Absorption", question: "Dipeptides and Tripeptides are often absorbed by Secondary Active Transport coupled with which ion?", options: ["Sodium ($Na^{+}$)", "Chloride ($Cl^{-}$)", "Potassium ($K^{+}$)", "Hydrogen ($H^{+}$)"], answer: "Hydrogen ($H^{+}$)", sourcePage: "Absorption Diagram (p. 26)", summary: "This mechanism allows the uptake of small protein fragments." },
+            { topic: "Small Intestine & Absorption", question: "The absorptive cells of the villi have microvilli on their apical surface.", options: ["True", "False"], answer: "True", sourcePage: "Villi & Microvilli (p. 19)", summary: "The **apical surface** faces the lumen." },
+            { topic: "Small Intestine & Absorption", question: "The formation of chylomicrons involves packaging triglycerides with a lipoprotein coat.", options: ["True", "False"], answer: "True", sourcePage: "Absorption (p. 25)", summary: "This coat makes them **water-soluble for lymphatic transport**." },
+            { topic: "Small Intestine & Absorption", question: "After absorption into blood capillaries, monosaccharides travel to the Liver via the **Hepatic Portal Vein**.", options: ["True", "False"], answer: "True", sourcePage: "Absorption (p. 25)", summary: "The Liver first processes absorbed sugars and amino acids." },
+            { topic: "Small Intestine & Absorption", question: "The absorption of water is mainly a **passive process** driven by **osmosis**.", options: ["True", "False"], answer: "True", sourcePage: "Absorption (p. 25)", summary: "Water follows solutes." },
+            { topic: "Small Intestine & Absorption", question: "The **Goblet cells** in the villi secrete mucus.", options: ["True", "False"], answer: "True", sourcePage: "Villi & Microvilli (p. 19)", summary: "**Mucus** protects the gut wall." },
+            { topic: "Small Intestine & Absorption", question: "The small intestine's three segments are the Duodenum ($25cm$), Jejunum ($100cm$), and Ileum ($200cm$).", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "This summarizes the segments and approximate lengths." },
+            { topic: "Small Intestine & Absorption", question: "Which enzyme is deficient in individuals with **Lactose Intolerance**?", options: ["Amylase", "Maltase", "Lactase", "Sucrase"], answer: "Lactase", sourcePage: "Carbohydrate Digestion (p. 23)", summary: "**Lactase deficiency** leads to undigested lactose in the intestine." },
+            { topic: "Small Intestine & Absorption", question: "Secondary Lactase Deficiency is caused by **damage to the mucosa** from disease (e.g., malnutrition, HIV infection).", options: ["True", "False"], answer: "True", sourcePage: "Carbohydrate Digestion (p. 23)", summary: "This type is **reversible** if the underlying mucosal damage is treated." },
+            { topic: "Small Intestine & Absorption", question: "The final products of fat digestion (monoglycerides, FAs) form **micelles** with bile salts.", options: ["True", "False"], answer: "True", sourcePage: "Fat Digestion (p. 22)", summary: "**Micelles** transport fats to the brush border." },
+            { topic: "Small Intestine & Absorption", question: "The Duodenum is an important site of **digestion** but has **minimal absorption** compared to the Jejunum and Ileum.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "Its primary role is **mixing and initial breakdown**." },
+            { topic: "Small Intestine & Absorption", question: "Fructose is absorbed via Active Transport with Sodium ($Na^+$).", options: ["True", "False"], answer: "False", sourcePage: "Absorption (p. 25)", summary: "**Fructose** uses **Facilitated Diffusion**." },
+            { topic: "Small Intestine & Absorption", question: "The process of Fat Absorption involves the chylomicrons **bypassing the Liver** before entering the blood stream.", options: ["True", "False"], answer: "True", sourcePage: "Absorption (p. 25)", summary: "This occurs via the **lymphatic system** (lacteals)." },
+            { topic: "Small Intestine & Absorption", question: "The intestinal glands (Crypts of Lieberkuhn) produce digestive juices and hormones.", options: ["True", "False"], answer: "True", sourcePage: "Intestinal Secretion (p. 19)", summary: "These pits house **Paneth cells** and **enteroendocrine cells**." },
+            { topic: "Small Intestine & Absorption", question: "Lactase deficiency can lead to **distension** and **diarrhoea**.", options: ["True", "False"], answer: "True", sourcePage: "Carbohydrate Digestion (p. 23)", summary: "The undigested lactose draws water in by **osmosis**." },
+            { topic: "Small Intestine & Absorption", question: "The brush border enzymes are synthesised **inside** the small intestine epithelial cells and inserted into the membrane.", options: ["True", "False"], answer: "True", sourcePage: "Brush Border Enzymes (p. 24)", summary: "They **act on the surface** of the cells." },
+            { topic: "Small Intestine & Absorption", question: "The Small Intestine absorbs vitamins and electrolytes in addition to the macronutrients.", options: ["True", "False"], answer: "True", sourcePage: "Summary Table (p. 31)", summary: "The **Small Intestine** is the main site for **all nutrient uptake**." },
+            { topic: "Small Intestine & Absorption", question: "Which brush border enzyme breaks lactose into glucose and galactose?", options: ["Maltase", "Sucrase", "Lactase", "Glucoamylase"], answer: "Lactase", sourcePage: "Brush Border Enzymes (p. 24)", summary: "**Lactase** is the specific enzyme for lactose digestion." },
+            { topic: "Small Intestine & Absorption", question: "The Villi contain **blood capillaries** and a **Lacteal**.", options: ["True", "False"], answer: "True", sourcePage: "Villi & Microvilli (p. 19)", summary: "The capillaries absorb water-soluble nutrients while the lacteal absorbs fats." },
+            { topic: "Small Intestine & Absorption", question: "The Small Intestine is responsible for the **completion of digestion** using pancreatic enzymes, bile, and intestinal juice.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "The small intestine **integrates all three secretions**." },
+            { topic: "Small Intestine & Absorption", question: "The Ileum is the main site for absorption of amino acids, peptides, and monosaccharides.", options: ["True", "False"], answer: "True", sourcePage: "Small Intestine (p. 18)", summary: "While some digestion occurs in the jejunum, the **ileum handles the bulk of nutrient absorption**." },
+            { topic: "Small Intestine & Absorption", question: "The Mucosa of the Small Intestine is smooth to allow fast passage of chyme.", options: ["True", "False"], answer: "False", sourcePage: "Villi & Microvilli (p. 19)", summary: "It is highly folded by **Plicae, Villi, and Microvilli** to increase surface area for absorption." },
+            { topic: "Small Intestine & Absorption", question: "Which absorption mechanism transports nutrients **against a concentration gradient**, requiring energy (ATP or ion coupling)?", options: ["Simple Diffusion", "Facilitated Diffusion", "Osmosis", "Active Transport"], answer: "Active Transport", sourcePage: "Absorption Mechanisms (p. 25)", summary: "**Active Transport** allows nutrients to accumulate inside the cell at a higher concentration." },
+
+            // --- SECTION 6: LARGE INTESTINE & EXCRETION (45 Questions) ---
+            { topic: "Large Intestine & Excretion", question: "The primary function of the large intestine (colon) is the **final salvage of water and electrolytes** and the **formation of faeces**.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine (p. 27)", summary: "The **Colon** performs final absorption and compaction; absorption of most nutrients is complete before the chyme enters the large intestine." },
+            { topic: "Large Intestine & Excretion", question: "Defaecation is assisted by the **voluntary relaxation** of which muscle structure?", options: ["Internal Anal Sphincter", "Rectum Muscularis", "External Anal Sphincter", "Ileocaecal Sphincter"], answer: "External Anal Sphincter", sourcePage: "Defaecation Reflex (p. 29)", summary: "The **External Anal Sphincter** is composed of **skeletal muscle** and provides **voluntary** control over defaecation." },
+            { topic: "Large Intestine & Excretion", question: "The Large Intestine wall contains villi to increase surface area for absorption of water.", options: ["True", "False"], answer: "False", sourcePage: "Large Intestine Structure (p. 27)", summary: "The **Large Intestine has No Villi**." },
+            { topic: "Large Intestine & Excretion", question: "The Epithelium of the Colon contains mostly **absorptive and goblet cells** located in **Intestinal Glands** (Crypts of Lieberkuhn).", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Structure (p. 27)", summary: "These cells reabsorb water and secrete mucus." },
+            { topic: "Large Intestine & Excretion", question: "The final products of **dietary fibre** digestion by **bacteria** in the colon are primarily:", options: ["Monosaccharides", "Amino Acids", "Short-Chain Fatty Acids (SCFAs)", "Chylomicrons"], answer: "Short-Chain Fatty Acids (SCFAs)", sourcePage: "Summary Table (p. 31)", summary: "**SCFAs** (Acetate, Propionate, Butyrate) are **absorbed in the colon**." },
+            { topic: "Large Intestine & Excretion", question: "The **faeces** are primarily coloured by the bile pigment:", options: ["Bilirubin", "Haemoglobin", "Stercobilin", "Urobilin"], answer: "Stercobilin", sourcePage: "Faeces Composition (p. 28)", summary: "**Stercobilin** is the product of bilirubin breakdown." },
+            { topic: "Large Intestine & Excretion", question: "The bacteria in the colon **synthesize** which important nutrient for the body?", options: ["Amino Acids", "Vitamins (K and B groups)", "Glucose", "Fats"], answer: "Vitamins (K and B groups)", sourcePage: "Faeces Composition (p. 28)", summary: "Bacterial flora produce **essential vitamins**." },
+            { topic: "Large Intestine & Excretion", question: "The **Defaecation Reflex** is initiated by **stretch receptors in the rectal wall** when it is distended.", options: ["True", "False"], answer: "True", sourcePage: "Defaecation Reflex (p. 29)", summary: "The filling of the rectum triggers the **urge to defaecate**." },
+            { topic: "Large Intestine & Excretion", question: "The **Internal Anal Sphincter** is composed of **smooth muscle** and is under **involuntary control**.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "This sphincter relaxes automatically during the reflex." },
+            { topic: "Large Intestine & Excretion", question: "Which term describes the **simultaneous contraction of circular muscle** at several regions of the colon for **mixing** contents?", options: ["Peristalsis", "Mass Movement", "Segmentation", "Defaecation"], answer: "Segmentation", sourcePage: "Movement of Contents (p. 29)", summary: "**Segmentation** is the mixing action." },
+            { topic: "Large Intestine & Excretion", question: "**Mass movement** is a strong, wave-like contraction that forces colonic content into the Rectum.", options: ["True", "False"], answer: "True", sourcePage: "Movement of Contents (p. 29)", summary: "This **propels** faeces towards the anus." },
+            { topic: "Large Intestine & Excretion", question: "The **Gastro-colic Reflex** is the mechanism that may trigger **Mass Movement** after eating.", options: ["True", "False"], answer: "True", sourcePage: "Movement of Contents (p. 29)", summary: "This **reflex** links stomach filling to colon activity." },
+            { topic: "Large Intestine & Excretion", question: "The **Appendix** is lymphatic tissue with a narrow lumen attached to which part of the Large Intestine?", options: ["Rectum", "Sigmoid Colon", "Ascending Colon", "Caecum"], answer: "Caecum", sourcePage: "Large Intestine Structure (p. 27)", summary: "The **Appendix** (Vermiform Appendix) is connected to the **Caecum**." },
+            { topic: "Large Intestine & Excretion", question: "The **Teniae coli** are three bands of longitudinal muscle that cause the colon to form pouches called:", options: ["Plicae", "Villi", "Haustra", "Rugae"], answer: "Haustra", sourcePage: "Large Intestine Diagram (p. 27)", summary: "The **Haustra** are the segmental pouches of the colon." },
+            { topic: "Large Intestine & Excretion", question: "The **total fluid ingested and secreted** in the GI tract per day is approximately $9.3$ litres.", options: ["True", "False"], answer: "True", sourcePage: "Fluid Balance (p. 28)", summary: "This includes saliva, gastric juice, bile, pancreatic juice, and intestinal juice." },
+            { topic: "Large Intestine & Excretion", question: "Most of the fluid is absorbed in the Small Intestine ($8.3$ litres) with minimal reabsorption in the Large Intestine ($0.9$ litres).", options: ["True", "False"], answer: "True", sourcePage: "Fluid Balance (p. 28)", summary: "The **Small Intestine** absorbs the vast majority of water." },
+            { topic: "Large Intestine & Excretion", question: "Excreted in faeces is approximately $0.1$ litres of water per day.", options: ["True", "False"], answer: "True", sourcePage: "Fluid Balance (p. 28)", summary: "This shows the **high efficiency of water reabsorption**." },
+            { topic: "Large Intestine & Excretion", question: "The faeces are composed of water, inorganic salts, bacteria, and undigested food material (fibre).", options: ["True", "False"], answer: "True", sourcePage: "Faeces Composition (p. 28)", summary: "Faeces are mostly **bacteria and water**." },
+            { topic: "Large Intestine & Excretion", question: "The Defaecation Reflex **increases contraction of the colon** while **relaxing the smooth muscle of the Internal Anal Sphincter**.", options: ["True", "False"], answer: "True", sourcePage: "Defaecation Reflex (p. 29)", summary: "This **involuntary relaxation** creates the conscious urge to defaecate." },
+            { topic: "Large Intestine & Excretion", question: "Appendicitis is inflammation of the appendix, which if ruptured, can cause **peritonitis**.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Structure (p. 27)", summary: "**Peritonitis** (inflammation of the abdominal lining) is a **life-threatening complication**." },
+            { topic: "Large Intestine & Excretion", question: "The colon synthesizes vitamin $B_{12}$.", options: ["True", "False"], answer: "False", sourcePage: "Absorption (p. 25)", summary: "Bacteria synthesize B vitamins (and K), but **$B_{12}$ is absorbed in the ileum**." },
+            { topic: "Large Intestine & Excretion", question: "The colon consists of the **ascending**, **transverse**, and **descending** sections.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "These are the major parts of the colon." },
+            { topic: "Large Intestine & Excretion", question: "The **Vermiform Appendix** is located at the junction of the Ileum and Caecum.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "Its location makes it prone to blockage and infection." },
+            { topic: "Large Intestine & Excretion", question: "The Large Intestine has a thin **Muscularis Externa layer** comprised of three muscle bands (Teniae coli).", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Structure (p. 27)", summary: "This is **unique to the colon**." },
+            { topic: "Large Intestine & Excretion", question: "The Bristol Stool Chart **Type 4** is considered the ideal stool consistency (**Like a sausage or snake, smooth and soft**).", options: ["True", "False"], answer: "True", sourcePage: "Bristol Stool Chart (p. 29)", summary: "**Type 4** indicates optimal bowel function." },
+            { topic: "Large Intestine & Excretion", question: "Type 1 on the Bristol Stool Chart indicates diarrhoea.", options: ["True", "False"], answer: "False", sourcePage: "Bristol Stool Chart (p. 29)", summary: "**Type 1** is separate hard lumps (constipation); **Type 7** is entirely liquid (diarrhoea)." },
+            { topic: "Large Intestine & Excretion", question: "The **Rectum** and **Anal Canal** are the terminal portions of the Large Intestine.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "These structures control storage and expulsion." },
+            { topic: "Large Intestine & Excretion", question: "The process of **Defaecation** is assisted by **increasing intra-abdominal pressure**.", options: ["True", "False"], answer: "True", sourcePage: "Defaecation Reflex (p. 29)", summary: "This **forcefully pushes faeces out**." },
+            { topic: "Large Intestine & Excretion", question: "The **Left Colic (Splenic) Flexure** is the bend between the Transverse Colon and Descending Colon.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "This flexure is under the spleen." },
+            { topic: "Large Intestine & Excretion", question: "The primary site of water absorption in the Large Intestine is the Sigmoid Colon.", options: ["True", "False"], answer: "False", sourcePage: "Large Intestine (p. 27)", summary: "Water absorption occurs mostly in the **Proximal Colon** (ascending and transverse)." },
+            { topic: "Large Intestine & Excretion", question: "The Internal Anal Sphincter is composed of skeletal muscle for voluntary control.", options: ["True", "False"], answer: "False", sourcePage: "Large Intestine Diagram (p. 27)", summary: "It is **smooth muscle** (involuntary). The external sphincter is skeletal muscle." },
+            { topic: "Large Intestine & Excretion", question: "The faeces contains about $10^{11}$ bacteria per gram.", options: ["True", "False"], answer: "True", sourcePage: "Faeces Composition (p. 28)", summary: "The colon is **densely populated** with bacteria." },
+            { topic: "Large Intestine & Excretion", question: "The colon is responsible for the **mucin breakdown** and **conversion of bilirubin to urobilinogen**.", options: ["True", "False"], answer: "True", sourcePage: "Summary Table (p. 31)", summary: "These processes are **mediated by colonic bacteria**." },
+            { topic: "Large Intestine & Excretion", question: "The **Caecum** is the small pouch that connects the Ileum to the Ascending Colon.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "The **Caecum** is the beginning of the Large Intestine." },
+            { topic: "Large Intestine & Excretion", question: "The **Defaecation Reflex** is controlled by **nerves in the sacral spinal cord**.", options: ["True", "False"], answer: "True", sourcePage: "Defaecation Reflex (p. 29)", summary: "The reflex is a **spinal cord reflex**." },
+            { topic: "Large Intestine & Excretion", question: "The **Right Colic (Hepatic) Flexure** is the bend between the Ascending Colon and Transverse Colon.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "This flexure is under the liver." },
+            { topic: "Large Intestine & Excretion", question: "The **Sigmoid Colon** is the S-shaped portion that leads to the Rectum.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "It **stores faeces** before defaecation." },
+            { topic: "Large Intestine & Excretion", question: "The **Anal Canal** contains the **Internal** and **External Anal Sphincters**.", options: ["True", "False"], answer: "True", sourcePage: "Large Intestine Diagram (p. 27)", summary: "These sphincters control faecal expulsion." },
+            { topic: "Large Intestine & Excretion", question: "**Organic acid production** (acetate buffer system) occurs in the colon.", options: ["True", "False"], answer: "True", sourcePage: "Summary Table (p. 31)", summary: "This is a result of **bacterial fermentation**." },
+            { topic: "Large Intestine & Excretion", question: "The colon absorbs **Magnesium** and **Calcium** in the form of soaps with fatty acids.", options: ["True", "False"], answer: "True", sourcePage: "Summary Table (p. 31)", summary: "This absorption is part of the **mineral salvage function**." },
+            { topic: "Large Intestine & Excretion", question: "The **Total Absorbed fluid** in the GI tract is approximately $9.2$ litres.", options: ["True", "False"], answer: "True", sourcePage: "Fluid Balance (p. 28)", summary: "This is the sum of small and large intestine absorption." },
+
+            // --- SECTION 7: PATHOLOGY, PHARMACOLOGY & LIFESPAN (50 Questions) ---
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which class of GI medication acts by inhibiting gastric acid secretion at the **proton pump**?", options: ["H2 Receptor Antagonists", "Antacids", "Proton Pump Inhibitors (PPIs)", "Antiemetics"], answer: "Proton Pump Inhibitors (PPIs)", sourcePage: "Pharmacology (p. 33)", summary: "**PPIs** (e.g., Omeprazole) provide potent acid suppression by directly blocking the $H^+/K^+$-ATPase pump." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which type of laxative acts by drawing water into the colon to soften $faeces$ and increase bulk (e.g., $Lactulose$)?", options: ["Stimulant Laxatives", "Osmotic Laxatives", "Bulk-forming Laxatives", "Stool Softeners"], answer: "Osmotic Laxatives", sourcePage: "Pharmacology (p. 33)", summary: "**Osmotic Laxatives** are non-absorbable substances that create an **osmotic gradient**, pulling water into the lumen." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which class of medication reduces acid secretion by blocking **histamine (H2) receptors** on Parietal Cells?", options: ["Antacids", "PPIs", "H2 Receptor Antagonists", "Prokinetics"], answer: "H2 Receptor Antagonists", sourcePage: "Pharmacology (p. 33)", summary: "**H2 Antagonists** (e.g., Famotidine) block a major **stimulatory pathway** for acid production." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "A key nursing consideration for **Proton Pump Inhibitors (PPIs)** is that long-term use may cause:", options: ["Hypertension", "Low blood glucose", "$B_{12}$ deficiency or low magnesium", "Weight gain"], answer: "$B_{12}$ deficiency or low magnesium", sourcePage: "Pharmacology (p. 33)", summary: "Reduced **acid production** impairs Vitamin $B_{12}$ absorption." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Antacids neutralize gastric acid and raise pH. A nursing consideration is to avoid taking them with other medications within how many hours?", options: ["30 minutes", "1 hour", "2 hours", "4 hours"], answer: "2 hours", sourcePage: "Pharmacology (p. 33)", summary: "**Antacids** can affect the absorption of other drugs." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Laxatives that **increase bulk** (e.g., $Fybogel^{\text{\textregistered}}$) require adequate fluid intake to prevent intestinal obstruction.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "These need **water to work properly**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Antidiarrhoeals (e.g., Loperamide) act by reducing bowel motility via **opioid receptors**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "This **slows peristalsis** and allows more water absorption." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The primary goal of **Triple Therapy** (PPI + Clarithromycin + Amoxicillin) is to treat which bacterial infection in the stomach?", options: ["Salmonella", "E. coli", "H. pylori", "C. difficile"], answer: "H. pylori", sourcePage: "Pharmacology (p. 33)", summary: "**H. pylori** is a major cause of peptic ulcers." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Antiemetics (e.g., Ondansetron) primarily work by **blocking receptors in the vomiting centre**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "They target dopamine, serotonin, or histamine receptors." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "A nursing consideration for Antiemetics like Metoclopramide is monitoring for which side effect?", options: ["Constipation", "Movement disorders (EPS)", "Hypertension", "Hyperglycemia"], answer: "Movement disorders (EPS)", sourcePage: "Pharmacology (p. 33)", summary: "**Extrapyramidal Symptoms (EPS)** are a risk with dopamine-blocking agents." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Antispasmodics (e.g., $Buscopan^{\text{\textregistered}}$) work by **relaxing smooth muscle** to **reduce cramping**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "They are often used for **IBS symptoms**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which hormone plays a role in the regulation of food intake by promoting **satiety** (fullness)?", options: ["Ghrelin", "Leptin", "Gastrin", "Secretin"], answer: "Leptin", sourcePage: "Gut Hormones (p. 34)", summary: "**Leptin** is released by adipose tissue to signal energy sufficiency and satiety." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The impact of **ageing** on the GI tract often involves **reduced motility** and **changes in secretions**.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan (p. 32)", summary: "These changes contribute to increased risk of **constipation** and **malabsorption** in older adults." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Dysphagia** is the medical term for:", options: ["Indigestion", "Difficulty swallowing", "Constipation", "Bloating"], answer: "Difficulty swallowing", sourcePage: "Diseases (p. 33)", summary: "**Dysphagia** can be caused by various disorders affecting the oesophagus or pharynx." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Inflammatory Bowel Disease (IBD) is the same as Irritable Bowel Syndrome (IBS).", options: ["True", "False"], answer: "False", sourcePage: "Diseases (p. 33)", summary: "**IBD** (Crohn's and Colitis) is a chronic **inflammatory** condition, while **IBS** is a **functional** disorder without inflammation." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Gastroenteritis** is an inflammation of the lining of the **stomach and intestines**.", options: ["True", "False"], answer: "True", sourcePage: "Diseases (p. 33)", summary: "It is often caused by viral or bacterial infection." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Prokinetics** (e.g., Metoclopramide) work to **enhance gut motility**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "They **increase the rate of gastric emptying** and peristalsis." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Bulk-forming laxatives** (e.g., Fybogel) **increase the volume of faeces**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "They are made from **indigestible fibre**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Loperamide is an example of a Stimulant Laxative.", options: ["True", "False"], answer: "False", sourcePage: "Pharmacology (p. 33)", summary: "**Loperamide** is an **Antidiarrhoeal**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The physiological factors controlling hunger and food intake involve **neural input**, **gut hormones**, and **gastric distension**.", options: ["True", "False"], answer: "True", sourcePage: "Hunger Control (p. 35)", summary: "These mechanisms regulate appetite and satiety." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Simeticone** is an **Antiflatulent** that works by **reducing gas bubbles**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "It relieves symptoms of bloating." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which medication class is used to treat **Inflammatory Bowel Disease (IBD)**?", options: ["Antacids", "Osmotic Laxatives", "Immunosuppressants (Azathioprine or Prednisolone)", "Antiemetics"], answer: "Immunosuppressants (Azathioprine or Prednisolone)", sourcePage: "Pharmacology (p. 33)", summary: "**IBD** treatment often requires drugs to **control inflammation**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The H2 Receptor Antagonist **Famotidine** reduces acid secretion.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "It is used for heartburn and GERD." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "A major nursing consideration for older adults taking H2 Antagonists is monitoring for **confusion**.", options: ["True", "False"], answer: "True", "SourcePage": "Pharmacology (p. 33)", summary: "**CNS side effects** are more common in the elderly." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Cholestyramine** is a **Bile acid sequestrant** that binds bile acids in the intestine.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "This **prevents their reabsorption** (enterohepatic circulation)." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Lactase Non-Persistence** (Primary Lactase Deficiency) is due to the normal disappearance of lactase **after infancy**.", options: ["True", "False"], answer: "True", sourcePage: "Carbohydrate Digestion (p. 23)", summary: "This is the **most common form globally**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The Hormone **Leptin** is known to **reduce hunger** and **promote satiety**.", options: ["True", "False"], answer: "True", sourcePage: "Hunger Control (p. 35)", summary: "**Leptin** is a key regulator of long-term energy balance." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "**Short Bowel Syndrome** is a condition resulting from the **removal of a large part of the Small Intestine**.", options: ["True", "False"], answer: "True", sourcePage: "Diseases (p. 33)", summary: "This leads to **malabsorption**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The Cephalic phase of appetite is triggered by gastric distension.", options: ["True", "False"], answer: "False", sourcePage: "Hunger Control (p. 35)", summary: "The **Cephalic phase** is triggered by **sight and smell** before food reaches the stomach." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which medication class should be used with caution in patients with **glaucoma** due to side effects like **blurred vision** (e.g., $Buscopan$)?", options: ["PPIs", "Antacids", "Antispasmodics", "Bulk Laxatives"], answer: "Antispasmodics", sourcePage: "Pharmacology (p. 33)", summary: "**Antispasmodics** have **anticholinergic effects**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Metoclopramide and Domperidone are examples of **Prokinetics** that **enhance gut motility**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "They are used to treat **delayed gastric emptying**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The Pancreatic hormone **Insulin** is associated with **satiation**.", options: ["True", "False"], answer: "True", sourcePage: "Gut Hormones (p. 34)", summary: "High blood glucose and **insulin release** contribute to the feeling of fullness." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "A nursing consideration for Laxatives is to **assess bowel habit** and **encourage fluids**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "This ensures appropriate use and prevents dehydration." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Gastroenteritis is a chronic condition like IBD.", options: ["True", "False"], answer: "False", sourcePage: "Diseases (p. 33)", summary: "**Gastroenteritis** is usually **acute** and self-limiting." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The risk of **polypharmacy** and **drug interactions** is a key nursing focus in older adults with GI disorders.", options: ["True", "False"], answer: "True", sourcePage: "Nursing Focus (p. 33)", summary: "Older adults often take multiple medications." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Mesalazine is a common drug used to treat IBD.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "It is an anti-inflammatory drug used in ulcerative colitis and Crohn's disease." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The physiologic factor that stimulates gastric juice secretion in the **cephalic phase** is **smell or taste**.", options: ["True", "False"], answer: "True", sourcePage: "Hunger Control (p. 35)", summary: "This is the **initial neural response**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The hormone **Ghrelin** is primarily released by the colon.", options: ["True", "False"], answer: "False", sourcePage: "Gut Hormones (p. 34)", summary: "**Ghrelin** is released by the **stomach**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Antidiarrhoeals should be avoided if diarrhoea is caused by an **infection** (e.g., $C. difficile$) as it slows elimination of the pathogen.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "The **pathogen needs to be cleared**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The age-related changes in the GI tract can lead to increased risk of **dysphagia**.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan (p. 32)", summary: "Changes in **swallowing mechanics** occur with age." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which nursing intervention promotes healthy GI function in older adults?", options: ["Reducing fluid intake", "Promoting adequate fibre and physical activity", "Restricting food variety", "Avoiding medication reviews"], answer: "Promoting adequate fibre and physical activity", sourcePage: "Nursing Considerations (p. 32)", summary: "This **maintains motility and bowel health**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The **Short Bowel Syndrome** primarily results in excessive nutrient absorption.", options: ["True", "False"], answer: "False", sourcePage: "Diseases (p. 33)", summary: "It results in **Malabsorption** due to reduced surface area." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The hormone $PYY_{3-36}$ is released from the colon and is associated with **satiation**.", options: ["True", "False"], answer: "True", sourcePage: "Gut Hormones (p. 34)", summary: "**PYY** signals the brain that the meal is complete." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which medication class can cause **constipation or diarrhoea** as a side effect?", options: ["PPIs", "Antacids", "Antispasmodics", "H2 Antagonists"], answer: "Antacids", sourcePage: "Pharmacology (p. 33)", summary: "**Aluminum-based** antacids cause constipation; **magnesium-based** cause diarrhoea." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Opioid receptors are the primary target of Antiemetics.", options: ["True", "False"], answer: "False", sourcePage: "Pharmacology (p. 33)", summary: "**Opioid receptors** are the target of Antidiarrhoeals (Loperamide). Antiemetics target dopamine/serotonin/histamine receptors." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The hormone **Gastrin** is released by the stomach and **promotes acid secretion**.", options: ["True", "False"], answer: "True", sourcePage: "Gut Hormones (p. 34)", summary: "This is its main action in the gastric phase." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which class of laxatives should be avoided for **long-term use** due to the risk of **bowel dependence**?", options: ["Bulk-forming", "Osmotic", "Stimulant", "Stool Softeners"], answer: "Stimulant", sourcePage: "Pharmacology (p. 33)", summary: "**Stimulant laxatives** should only be used short-term." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Infliximab is a biological drug used to treat severe IBD.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "It targets **specific inflammatory pathways**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The GI system contributes to **homeostasis** by regulating **nutrient and water balance**.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis (p. 35)", summary: "This is the system's core homeostatic role." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The nursing focus in caring for GI disorders includes monitoring **hydration** and **electrolytes**.", options: ["True", "False"], answer: "True", sourcePage: "Nursing Focus (p. 33)", summary: "This is essential due to the risk of diarrhoea or vomiting." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The hormone **Oxyntomodulin** is released from the colon and promotes **satiation**.", options: ["True", "False"], answer: "True", sourcePage: "Gut Hormones (p. 34)", summary: "It is another gut peptide involved in fullness." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which Prokinetic is also used as an Antiemetic (e.g., Metoclopramide)?", options: ["Ondansetron", "Famotidine", "Metoclopramide", "Omeprazole"], answer: "Metoclopramide", sourcePage: "Pharmacology (p. 33)", summary: "It blocks dopamine receptors in the chemoreceptor trigger zone (Antiemetic effect) and increases motility (Prokinetic effect)." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Prednisolone (corticosteroid) is used in IBD to **reduce acute inflammation**.", options: ["True", "False"], answer: "True", sourcePage: "Pharmacology (p. 33)", summary: "It is a **powerful anti-inflammatory agent**." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The **five basic tastes** detected by the oral cavity are **sweet, sour, salty, bitter, and umami**.", options: ["True", "False"], answer: "True", sourcePage: "Oral Cavity (p. 37)", summary: "These are the five fundamental taste sensations." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Gastric distension and absorption of glucose and amino acids in the duodenum are physiological factors that **reduce hunger**.", options: ["True", "False"], answer: "True", sourcePage: "Hunger Control (p. 35)", summary: "These signals tell the brain the body has received nutrients." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Nursing care for patients with GI disorders involves a **holistic assessment** of **nutrition, hydration, and bowel habits**.", options: ["True", "False"], answer: "True", sourcePage: "Nursing Considerations (p. 32)", summary: "This ensures all related needs are addressed." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "The GI feature where digestion is impaired by **Lactase deficiency** is a common scenario in **adulthood**.", options: ["True", "False"], answer: "True", sourcePage: "Carbohydrate Digestion (p. 23)", summary: "Primary **Lactase Non-Persistence** is an adult phenomenon." },
+            { topic: "Pathology, Pharmacology & Lifespan", question: "Which drug class may cause **confusion** in older adults?", options: ["Antacids", "H2 Receptor Antagonists", "Bulk Laxatives", "Simeticone"], answer: "H2 Receptor Antagonists", sourcePage: "Pharmacology (p. 33)", summary: "**H2 Antagonists** can cross the blood-brain barrier." },
+        ];
+
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+
+        // --- CORE FUNCTIONS (Copied and adapted from template) ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper function to show selection screen and populate buttons
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics from the data
+            const uniqueTopics = [...new Set(allQuizData.map(q => q.topic))];
+            
+            uniqueTopics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+        
+        // Helper function to start the quiz for the selected topic
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatMath(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatMath(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Normalize the selected option and correct answer by stripping all formatting markers for comparison
+            const normalize = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+                                              .replace(/\$(.*?)\$/g, '$1') // Remove $ signs
+                                              .replace(/_\{(.*?)\}/g, '$1') // Remove subscript braces
+                                              .replace(/_([a-zA-Z0-9+\s-])/g, '$1') // Remove single char subscript
+                                              .replace(/\^\{(.*?)\}/g, '$1') // Remove superscript braces
+                                              .replace(/\^([a-zA-Z0-9+\s-])/g, '$1') // Remove single char superscript
+                                              .trim();
+
+            const isCorrect = normalize(selectedOption) === normalize(correctAnswer);
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    // Check if the normalized button content matches the normalized correct answer
+                    if (normalize(btn.textContent) === normalize(correctAnswer)) {
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                // Use formatMath for displaying the correct answer in feedback
+                const formattedCorrectAnswer = formatMath(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatMath(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endocrine System Revision Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f3ff; /* Light professional purple fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Purple Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Purple Gradient */
+            background: linear-gradient(334deg, #ede9fe, #f5f3ff, #ede9fe);
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with green for correctness */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Purple
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#7c3aed',   /* Purple-600 */
+                        'secondary': '#8b5cf6', /* Violet-500 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Flask/Chemistry Emoji for Endocrine System -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Chemistry Flask">🧪</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Endocrine System Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to handle basic formatting and bolding for quiz text
+        function formatText(text) {
+            // Convert bold markdown (**) to HTML strong tags
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        // --- QUIZ DATA (150 questions across 5 sections) ---
+        const allQuizData = [
+            // --- Topic: Endocrine System Overview (35 Questions) ---
+            { topic: "Endocrine System Overview", question: "The Endocrine System primarily uses **chemical messengers** called hormones. What does the Nervous System primarily use?", options: ["Blood flow", "Electrical impulses", "Immune cells", "Lymphatic fluid"], answer: "Electrical impulses", sourcePage: "Control Systems", summary: "The Endocrine System uses hormones (chemical messengers) for slower, prolonged effects, whereas the Nervous System uses **electrical impulses** for rapid communication." },
+            { topic: "Endocrine System Overview", question: "The Endocrine System works with the Nervous System to regulate body functions and maintain:", options: ["Body mass index (BMI)", "Homeostasis", "Muscle strength", "Blood pressure solely"], answer: "Homeostasis", sourcePage: "Endocrine System Definition", summary: "The primary goal of the endocrine system is to maintain **homeostasis** (internal stability) by regulating various body functions." },
+            { topic: "Endocrine System Overview", question: "Endocrine glands secrete hormones directly into the:", options: ["Duodenum", "Lymphatic system", "Blood stream", "Kidneys"], answer: "Blood stream", sourcePage: "Endocrine Gland Regulation", summary: "Endocrine glands are ductless and secrete hormones directly into the surrounding fluid, which then enters the **blood stream**." },
+            { topic: "Endocrine System Overview", question: "A hormone will only act on a specific part of the body if it 'fits' a corresponding:", options: ["Enzyme", "Receptor", "Carrier protein", "Blood vessel"], answer: "Receptor", sourcePage: "Specificity of Hormones", summary: "Hormones stimulate target cells that have a specific **receptor** (lock and key mechanism) for that hormone." },
+            { topic: "Endocrine System Overview", question: "Which of the following is NOT listed as a function of the Endocrine System?", options: ["Growth and development", "Sexual function and reproduction", "Mood and stress response", "Maintaining skeletal structure"], answer: "Maintaining skeletal structure", sourcePage: "Functions of the Endocrine System", summary: "The main functions listed are Growth, Metabolism, Sexual function, and Mood/Stress response." },
+            { topic: "Endocrine System Overview", question: "Low concentrations of a hormone often trigger a gland to secrete it. What do high concentrations often trigger?", options: ["A gland to secrete more", "A gland to stop secreting", "A positive feedback loop", "A nerve impulse"], answer: "A gland to stop secreting", sourcePage: "Endocrine Gland Regulation", summary: "Feedback mechanisms are essential: high concentrations usually trigger the gland to **stop secreting** to maintain balance." },
+            { topic: "Endocrine System Overview", question: "The process where the output of a pathway **inhibits** the inputs to the pathway is known as a:", options: ["Positive feedback loop", "Neural signal", "Negative feedback loop", "Hormone cascade"], answer: "Negative feedback loop", sourcePage: "Negative Feedback Loop", summary: "A **Negative feedback loop** maintains balance by switching off the stimulus when the desired concentration or effect is reached (e.g., thermostat)." },
+            { topic: "Endocrine System Overview", question: "Which example illustrates a **Positive feedback loop** in the body?", options: ["Thyroid hormone regulation", "Blood glucose regulation", "Oxytocin release during childbirth", "Thermoregulation"], answer: "Oxytocin release during childbirth", sourcePage: "Positive Feedback Loop", summary: "In a **Positive feedback loop**, the response continues to increase the hormone to produce the desired effect, such as **Oxytocin** stimulating stronger contractions." },
+            { topic: "Endocrine System Overview", question: "The release of hormones can be controlled by neural signals, chemical signals, and which other type of signal?", options: ["Metabolic signals", "Hormone signals", "Immune signals", "Electrolyte signals"], answer: "Hormone signals", sourcePage: "Endocrine Gland Regulation", summary: "Hormone release is tightly regulated by neural, chemical, and **hormone signals** (e.g., TSH stimulating the thyroid)." },
+            { topic: "Endocrine System Overview", question: "What term describes the part of the body (cell, site, or organ) that a hormone targets?", options: ["Affector", "Receptor", "Effector", "Target"], answer: "Target", sourcePage: "Specificity of Hormones", summary: "The body part is called the **target (site/cell/organ)**, and it must have the specific receptor for the hormone to fit into." },
+            { topic: "Endocrine System Overview", question: "Hormones cause immediate effects (like glucose uptake) or delayed effects (like protein production) by setting off a **cascade of processes** within the:", options: ["Bloodstream", "Kidneys", "Cells", "Lymph nodes"], answer: "Cells", sourcePage: "Specificity of Hormones", summary: "The hormones fit the cell receptors and then initiate a cascade of processes within the **cells** to cause a physiological change." },
+            { topic: "Endocrine System Overview", question: "The process of Thermoregulation (body temperature regulation) is maintained by a type of:", options: ["Positive feedback system", "Neural stimulation only", "Negative feedback system", "Chemical stimulation only"], answer: "Negative feedback system", sourcePage: "Thermoregulation", summary: "Body temperature is maintained at $37^\circ\text{C}$ using a **negative feedback system** to balance heat production and heat loss." },
+            { topic: "Endocrine System Overview", question: "What is the core problem in Diabetes Mellitus?", options: ["Blood pressure is too low", "Blood glucose level is too high", "Thyroid is overactive", "Hormone receptors are too sensitive"], answer: "Blood glucose level is too high", sourcePage: "Diabetes Mellitus", summary: "**Diabetes** is a condition where the **blood glucose level is too high** because the body either doesn't produce enough effective insulin or any insulin at all." },
+            { topic: "Endocrine System Overview", question: "Which hormone is secreted by the beta cells of the pancreas to **decrease** blood glucose?", options: ["Glucagon", "Cortisol", "Thyroxine", "Insulin"], answer: "Insulin", sourcePage: "Blood Glucose Regulation", summary: "**Insulin** promotes the uptake of glucose into the liver, fat, and skeletal muscle to lower blood sugar." },
+            { topic: "Endocrine System Overview", question: "Which hormone is secreted by the alpha cells of the pancreas to **increase** blood glucose?", options: ["Insulin", "Adrenaline", "Glucagon", "Growth hormone"], answer: "Glucagon", sourcePage: "Blood Glucose Regulation", summary: "**Glucagon** promotes the breakdown of glycogen to glucose in the liver to raise blood sugar." },
+            { topic: "Endocrine System Overview", question: "In the short-term stress response, what effect does adrenaline have on the heart rate?", options: ["Decreases heart rate", "Increases heart rate", "No effect", "Restricts blood flow"], answer: "Increases heart rate", sourcePage: "Stress Response Short-term", summary: "Adrenaline and noradrenaline act to **increase the heart rate** (at the sinoatrial node) to maximize oxygen availability for the 'fight or flight' response." },
+            { topic: "Endocrine System Overview", question: "The hormone **ADH (Antidiuretic hormone)** acts on the kidneys to do what?", options: ["Increase urine production", "Stimulate calcium reabsorption", "Stimulate water reabsorption", "Increase glucose excretion"], answer: "Stimulate water reabsorption", sourcePage: "Action of ADH", summary: "**ADH** is secreted in response to low fluid levels, stimulating the kidneys to **reabsorb water** to reduce urine production and control fluid balance." },
+            { topic: "Endocrine System Overview", question: "What is the storage molecule for carbohydrates in the liver that can be broken down into glucose?", options: ["Fructose", "Lactose", "Glycogen", "Starch"], answer: "Glycogen", sourcePage: "Blood Glucose Regulation", summary: "**Glycogen** is the body's carbohydrate storage molecule, primarily in the liver and skeletal muscles." },
+            { topic: "Endocrine System Overview", question: "The short-term stress response prioritizes blood supply to essential organs like the heart, brain, and skeletal muscles, and **restricts** blood supply to the:", options: ["Liver and lungs", "Skin, digestive system, and kidneys", "Adrenal glands", "Pituitary gland"], answer: "Skin, digestive system, and kidneys", sourcePage: "Stress Response Short-term", summary: "During 'fight or flight', blood flow is restricted to non-essential organs like the **skin, digestive system, and kidneys**." },
+            { topic: "Endocrine System Overview", question: "Which primary body function does the hormone **Thyroxine** regulate?", options: ["Sexual development", "Calcium balance", "Metabolism and growth", "Blood glucose levels"], answer: "Metabolism and growth", sourcePage: "Specific Hormones", summary: "**Thyroxine** is the main hormone of the thyroid, regulating the overall speed at which cells work (metabolism)." },
+            { topic: "Endocrine System Overview", question: "The Endocrine System is defined as a network of **glands** that produce and secrete:", options: ["Enzymes", "Toxins", "Hormones", "Antibodies"], answer: "Hormones", sourcePage: "Endocrine System Definition", summary: "The endocrine system's defining feature is its use of glands to produce and secrete **hormones**." },
+            { topic: "Endocrine System Overview", question: "The process of digestion is regulated by hormones that stimulate stomach acid secretion, protein breakdown, and which other action?", options: ["Increasing stomach emptying", "Slowing stomach emptying", "Producing insulin", "Absorbing water"], answer: "Slowing stomach emptying", sourcePage: "Digestion Functions", summary: "Digestive hormones stimulate various digestive processes while also **slowing stomach emptying** to maximize digestion time." },
+            { topic: "Endocrine System Overview", question: "What are the two hormones secreted by the Adrenal Medulla that cause the 'fight or flight' response?", options: ["Cortisol and Aldosterone", "Thyroxine and Calcitonin", "Oestrogen and Progesterone", "Adrenaline and Noradrenaline"], answer: "Adrenaline and Noradrenaline", sourcePage: "Adrenal Gland", summary: "The Adrenal Medulla (inner part) produces the stress hormones **Adrenaline and Noradrenaline**." },
+            { topic: "Endocrine System Overview", question: "Which type of Diabetes is characterized by the body **lacking cells that produce insulin** in the pancreas?", options: ["Type 1 Diabetes", "Type 2 Diabetes", "Gestational Diabetes", "Insulin Resistance"], answer: "Type 1 Diabetes", sourcePage: "Diabetes", summary: "**Type 1 Diabetes** is an autoimmune condition where the pancreas fails to produce insulin." },
+            { topic: "Endocrine System Overview", question: "Which type of Diabetes is characterized by the body **failing to respond to insulin** (insulin resistance)?", options: ["Type 1 Diabetes", "Type 2 Diabetes", "Gestational Diabetes", "Autoimmune Diabetes"], answer: "Type 2 Diabetes", sourcePage: "Diabetes", summary: "**Type 2 Diabetes** occurs when the body's cells become resistant to the effects of insulin." },
+            { topic: "Endocrine System Overview", question: "In the thermoregulation response to **heat loss**, nerve impulses are sent to arterioles in the dermis to:", options: ["Dilate blood vessels", "Constrict blood flow", "Stimulate sweat glands", "Increase heart rate"], answer: "Constrict blood flow", sourcePage: "Thermoregulation: Heat Loss", summary: "Constricting blood flow to the skin conserves heat internally." },
+            { topic: "Endocrine System Overview", question: "The release of Oxytocin during childbirth is an example of a **Positive** feedback loop.", options: ["True", "False"], answer: "True", sourcePage: "Positive Feedback Loop", summary: "Oxytocin stimulates contractions, which signals the body to release more oxytocin, continuing until the child is born." },
+            { topic: "Endocrine System Overview", question: "Which hormone is responsible for stimulating the production of eggs and sperm?", options: ["Growth hormone", "Thyroxine", "Follicle stimulating hormone (FSH)", "Oestrogen"], answer: "Follicle stimulating hormone (FSH)", sourcePage: "Specific Hormones", summary: "**FSH** is a pituitary hormone vital for reproduction in both males and females." },
+            { topic: "Endocrine System Overview", question: "Glucose is the most common fuel for cellular respiration. Because its blood level varies greatly, homeostatic control mechanisms are necessary to regulate its levels.", options: ["True", "False"], answer: "True", sourcePage: "Blood Glucose Regulation", summary: "Glucose levels fluctuate dramatically throughout the day, requiring tight homeostatic control via hormones like insulin and glucagon." },
+            { topic: "Endocrine System Overview", question: "The hormones that regulate digestion primarily act to stimulate **stomach acid secretion** and:", options: ["Protein breakdown", "Blood glucose uptake", "Water reabsorption", "Heart rate increase"], answer: "Protein breakdown", sourcePage: "Digestion Functions", summary: "Digestive hormones stimulate acid secretion, **protein breakdown**, lipid breakdown, and pancreas digestive enzyme secretion." },
+            { topic: "Endocrine System Overview", question: "In the general example of a negative feedback loop (thermostat and heating), when the room gets too hot, the thermostat:", options: ["Turns the heating on", "Turns the heating off", "Increases the temperature setting", "Releases cortisol"], answer: "Turns the heating off", sourcePage: "Negative Feedback Loop", summary: "The thermostat turns the heating **off** to inhibit the input and bring the temperature back down." },
+            { topic: "Endocrine System Overview", question: "The hormones released by the adrenal medulla during stress primarily cause a **burst of energy** by stimulating the breakdown of:", options: ["Fat into fatty acids", "Protein into amino acids", "Glycogen into glucose", "Water into $\\text{H}_2$ and $\\text{O}_2$"], answer: "Glycogen into glucose", sourcePage: "Stress Response Short-term", summary: "Adrenaline stimulates the liver and skeletal muscles to break down **glycogen into glucose** for immediate energy." },
+            { topic: "Endocrine System Overview", question: "What is the role of the hormone **Cortisol** from the adrenals?", options: ["Regulates calcium levels", "Increases blood glucose and metabolism", "Promotes urine production", "Controls heart rate only"], answer: "Increases blood glucose and metabolism", sourcePage: "Specific Hormones", summary: "**Cortisol** is a stress hormone that raises blood sugar and adjusts metabolism in the long-term stress response." },
+            { topic: "Endocrine System Overview", question: "When the body temperature rises too high, heat loss is increased by **dilation** of arterioles in the dermis and stimulation of the:", options: ["Tear ducts", "Salivary glands", "Sweat glands", "Thyroid gland"], answer: "Sweat glands", sourcePage: "Thermoregulation: Heat Gain", summary: "Dilation of vessels brings blood closer to the skin surface, and the stimulation of **sweat glands** promotes evaporative cooling." },
+            { topic: "Endocrine System Overview", question: "The hormones that regulate digestion include those that stimulate **pancreas digestive enzyme secretion**.", options: ["True", "False"], answer: "True", sourcePage: "Digestion Functions", summary: "Hormones like secretin and CCK regulate the release of digestive enzymes from the pancreas." },
+
+            // --- Topic: Endocrine Glands & Anatomy (37 Questions) ---
+            { topic: "Endocrine Glands & Anatomy", question: "Which gland, located in the neck, regulates metabolism, growth, and development?", options: ["Pituitary", "Adrenal", "Thyroid", "Pancreas"], answer: "Thyroid", sourcePage: "Thyroid Gland", summary: "The **Thyroid Gland** controls the speed at which cells work, affecting heart rate, body temperature, and digestion." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which region of the brain links the nervous system to the endocrine system by controlling the pituitary gland?", options: ["Thalamus", "Cerebellum", "Hypothalamus", "Pons"], answer: "Hypothalamus", sourcePage: "Hypothalamus", summary: "The **Hypothalamus** is the control center for the pituitary and manages homeostatic functions like heart rate, hunger, and thirst." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which gland is often called the 'Master Gland' because it controls other glands like the thyroid and adrenals?", options: ["Hypothalamus", "Adrenal Gland", "Pituitary Gland", "Pancreas"], answer: "Pituitary Gland", sourcePage: "Pituitary Gland", summary: "The **Pituitary Gland** controls hormone release for growth, reproduction, metabolism, and stress response." },
+            { topic: "Endocrine Glands & Anatomy", question: "The adrenal glands secrete stress hormones and are located where in the body?", options: ["In the neck", "Above the kidneys", "Behind the stomach", "In the pelvis"], answer: "Above the kidneys", sourcePage: "Adrenal Gland", summary: "The **Adrenal Glands** sit directly on top of the kidneys." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which organ secretes the hormones insulin and glucagon to regulate blood glucose?", options: ["Liver", "Adrenal Medulla", "Pancreas", "Thyroid"], answer: "Pancreas", sourcePage: "Pancreas", summary: "The **Pancreas** contains the Isles of Langerhans, which produce insulin and glucagon for blood glucose regulation." },
+            { topic: "Endocrine Glands & Anatomy", question: "The two female reproductive organs that secrete oestrogen and progesterone are the:", options: ["Fallopian Tubes", "Uterus", "Ovaries", "Cervix"], answer: "Ovaries", sourcePage: "Ovaries", summary: "The **Ovaries** are the female reproductive organs that secrete sex hormones vital for the reproductive system and secondary characteristics." },
+            { topic: "Endocrine Glands & Anatomy", question: "The male reproductive organ that secretes testosterone is the:", options: ["Prostate", "Seminal Vesicles", "Testes", "Epididymis"], answer: "Testes", sourcePage: "Testes", summary: "The **Testes** are the male reproductive organs responsible for secreting testosterone." },
+            { topic: "Endocrine Glands & Anatomy", question: "The **Parathyroid Glands** are typically four small glands located:", options: ["Above the pituitary", "Behind the thyroid", "In the adrenal cortex", "Within the pancreas"], answer: "Behind the thyroid", sourcePage: "Parathyroid Gland", summary: "The four **Parathyroid Glands** are situated on the posterior surface of the thyroid gland." },
+            { topic: "Endocrine Glands & Anatomy", question: "The inner part of the adrenal gland that secretes adrenaline and noradrenaline is the:", options: ["Adrenal Cortex", "Adrenal Medulla", "Pineal Gland", "Hypothalamus"], answer: "Adrenal Medulla", sourcePage: "Adrenal Gland", summary: "The **Adrenal Medulla** is the central part, responsible for the 'fight or flight' hormones." },
+            { topic: "Endocrine Glands & Anatomy", question: "The outer layer of the adrenal gland that produces hormones like cortisol and aldosterone is the:", options: ["Adrenal Cortex", "Adrenal Medulla", "Thymus", "Pancreas"], answer: "Adrenal Cortex", sourcePage: "Adrenal Gland", summary: "The **Adrenal Cortex** produces steroid hormones involved in blood glucose control (cortisol) and salt/water balance (aldosterone)." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which gland's main functions include Growth and Development (via Growth Hormone) and Reproduction?", options: ["Thyroid", "Adrenal Gland", "Pituitary Gland", "Ovaries"], answer: "Pituitary Gland", sourcePage: "Pituitary Gland Key Functions", summary: "The **Pituitary Gland** controls growth, metabolism regulation, stress response, and reproduction." },
+            { topic: "Endocrine Glands & Anatomy", question: "The $\\text{Isles of Langerhans}$ are the hormone-secreting tissues found within the:", options: ["Adrenal Cortex", "Thyroid Gland", "Pancreas", "Hypothalamus"], answer: "Pancreas", sourcePage: "Pancreas Functions", summary: "The **Isles of Langerhans** contain the alpha and beta cells responsible for producing glucagon and insulin." },
+            { topic: "Endocrine Glands & Anatomy", question: "The Pineal Gland is shown in the image to be located:", options: ["Above the kidneys", "Behind the thyroid", "In the brain", "Attached to the trachea"], answer: "In the brain", sourcePage: "Endocrine System components (image)", summary: "The **Pineal Gland** is a small gland located deep in the brain (epithalamus) and secretes melatonin." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which hormone is secreted by the Parathyroid Glands to primarily control calcium and phosphate levels?", options: ["Calcitonin", "Thyroxine", "Parathyroid hormone (PTH)", "Aldosterone"], answer: "Parathyroid hormone (PTH)", sourcePage: "Parathyroid Gland", summary: "**Parathyroid hormone (PTH)** is the main hormone secreted by these glands, crucial for calcium homeostasis." },
+            { topic: "Endocrine Glands & Anatomy", question: "Aldosterone, a hormone produced in the adrenal cortex, is vital for balancing:", options: ["Glucose and insulin", "Calcium and phosphate", "Salt and water", "Heart rate and blood pressure"], answer: "Salt and water", sourcePage: "Adrenal Gland", summary: "**Aldosterone** helps regulate electrolyte balance by controlling the reabsorption of sodium ($\text{salt}$) and water in the kidneys." },
+            { topic: "Endocrine Glands & Anatomy", question: "The Pituitary Gland is controlled by which superior brain structure?", options: ["Cerebellum", "Pons", "Hypothalamus", "Thalamus"], answer: "Hypothalamus", sourcePage: "Hypothalamus", summary: "The **Hypothalamus** secretes releasing and inhibiting hormones that regulate the Pituitary Gland's function." },
+            { topic: "Endocrine Glands & Anatomy", question: "The Thymus gland is located in the chest cavity and primarily functions as part of the:", options: ["Digestive system", "Nervous system", "Immune system", "Reproductive system"], answer: "Immune system", sourcePage: "Endocrine System components (image)", summary: "The **Thymus** is an endocrine gland that secretes hormones involved in the development of the immune system ($\text{T}$ cells)." },
+            { topic: "Endocrine Glands & Anatomy", question: "The Pituitary Gland produces **Thyroid Stimulating Hormone (TSH)**, which acts directly on the thyroid gland.", options: ["True", "False"], answer: "True", sourcePage: "Negative Feedback Loop", summary: "The pituitary releases TSH, which stimulates the thyroid to produce thyroxine, as seen in the negative feedback loop example." },
+            { topic: "Endocrine Glands & Anatomy", question: "Hormones produced by the ovaries and testes are known as:", options: ["Adrenal hormones", "Gonadal hormones", "Pituitary hormones", "Thyroid hormones"], answer: "Gonadal hormones", sourcePage: "Ovaries / Testes", summary: "The **Gonadal hormones** (oestrogen, progesterone, testosterone) are secreted by the reproductive organs." },
+            { topic: "Endocrine Glands & Anatomy", question: "The Pancreas is unique because it secretes digestive enzymes into ducts (exocrine function) and hormones into the blood (endocrine function).", options: ["True", "False"], answer: "True", sourcePage: "Pancreas Functions", summary: "The pancreas serves both an exocrine function (digestive enzymes) and an **endocrine** function (insulin/glucagon)." },
+            { topic: "Endocrine Glands & Anatomy", question: "The hormone $\text{TRH}$ (Thyrotrophin Releasing Hormone) is secreted by the **Hypothalamus** to stimulate the Pituitary.", options: ["True", "False"], answer: "True", sourcePage: "Negative Feedback Loop", summary: "TRH from the hypothalamus is the first step in the feedback loop controlling thyroid hormones." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which hormone produced by the Adrenal Cortex helps regulate blood glucose levels during stress?", options: ["Adrenaline", "Aldosterone", "Cortisol", "Thyroxine"], answer: "Cortisol", sourcePage: "Adrenal Gland", summary: "**Cortisol** is the primary glucocorticoid, raising blood glucose and modifying metabolism in response to stress." },
+            { topic: "Endocrine Glands & Anatomy", question: "The two main hormones secreted by the Pancreas that regulate blood glucose are:", options: ["TSH and TRH", "Insulin and Glucagon", "Cortisol and Aldosterone", "Oestrogen and Progesterone"], answer: "Insulin and Glucagon", sourcePage: "Pancreas", summary: "**Insulin** lowers glucose; **Glucagon** raises glucose." },
+            { topic: "Endocrine Glands & Anatomy", question: "What is the primary function of the **Thyroid Gland** in relation to body functions?", options: ["Controlling heart rhythm", "Regulating the speed of cellular work", "Filtering blood waste", "Storing growth hormone"], answer: "Regulating the speed of cellular work", sourcePage: "Thyroid Gland", summary: "The thyroid controls the speed cells work, affecting heart rate, body temperature, and digestion." },
+            { topic: "Endocrine Glands & Anatomy", question: "The female hormones $\text{Oestrogen}$ and $\text{Progesterone}$ are vital for the reproductive system, pregnancy, and also help protect the:", options: ["Lungs and liver", "Heart and bones", "Kidneys and pancreas", "Spinal cord"], answer: "Heart and bones", sourcePage: "Ovaries", summary: "Oestrogens provide protection to the **heart and bones**, and influence brain and immune health." },
+            { topic: "Endocrine Glands & Anatomy", question: "Testosterone is primarily responsible for the $\text{1st}$ stages of development and secondary characteristics such as:", options: ["Increased calcium in bones", "Deepening voice and growing body hair", "Slowing heart rate", "Decreased metabolism"], answer: "Deepening voice and growing body hair", sourcePage: "Testes", summary: "Testosterone drives male secondary characteristics, including the **deepening of the voice** and the development of body hair." },
+            { topic: "Endocrine Glands & Anatomy", question: "The hypothalamus maintains homeostasis, including controlling sleep-wake cycles, heart rate, hunger, and:", options: ["Emotions and thirst", "Visual processing", "Skeletal muscle movement", "Language comprehension"], answer: "Emotions and thirst", sourcePage: "Hypothalamus", summary: "The hypothalamus is central to homeostasis, controlling **thirst** and **emotional responses**." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which gland primarily secretes hormones that control calcium and phosphate levels?", options: ["Thyroid Gland", "Adrenal Gland", "Parathyroid Glands", "Pituitary Gland"], answer: "Parathyroid Glands", sourcePage: "Parathyroid Gland", summary: "The **Parathyroid Glands** are dedicated to calcium homeostasis via PTH." },
+            { topic: "Endocrine Glands & Anatomy", question: "The pituitary hormone that stimulates the production of eggs in females and sperm in males is:", options: ["Growth hormone", "Oxytocin", "Follicle stimulating hormone (FSH)", "Prolactin"], answer: "Follicle stimulating hormone (FSH)", sourcePage: "Specific Hormones", summary: "**FSH** is crucial for gamete (egg and sperm) production." },
+            { topic: "Endocrine Glands & Anatomy", question: "The term used for an underactive thyroid gland, resulting in slower metabolism, is:", options: ["Hyperthyroidism", "Hypoglycemia", "Hypothyroidism", "Hyperglycemia"], answer: "Hypothyroidism", sourcePage: "Thyroid Gland", summary: "**Hypothyroidism** means the thyroid is underactive, leading to symptoms like fatigue and weight gain." },
+            { topic: "Endocrine Glands & Anatomy", question: "The term used for an overactive thyroid gland, resulting in faster metabolism, is:", options: ["Hypothyroidism", "Hyperglycemia", "Hyperthyroidism", "Hypocalcemia"], answer: "Hyperthyroidism", sourcePage: "Thyroid Gland", summary: "**Hyperthyroidism** means the thyroid is overactive, leading to symptoms like weight loss and increased heart rate." },
+            { topic: "Endocrine Glands & Anatomy", question: "The adrenal medulla hormones (adrenaline/noradrenaline) provide a burst of energy by stimulating the liver and skeletal muscles to break down:", options: ["Fats", "Glycogen", "Proteins", "Calcium"], answer: "Glycogen", sourcePage: "Stress Response Short-term", summary: "The liver and skeletal muscles convert stored **glycogen** into immediate glucose." },
+            { topic: "Endocrine Glands & Anatomy", question: "The adrenal cortex hormone **Cortisol** is essential for the body's **long-term** management of:", options: ["Calcium levels", "Stress", "Sleep cycles", "Heart rhythm"], answer: "Stress", sourcePage: "Adrenal Gland", summary: "**Cortisol** is the main hormone in the long-term stress axis (HPA axis)." },
+            { topic: "Endocrine Glands & Anatomy", question: "Which pituitary hormone is directly involved in stimulating childbirth contractions?", options: ["Growth hormone", "Prolactin", "Oxytocin", "TSH"], answer: "Oxytocin", sourcePage: "Pituitary Gland Key Functions", summary: "**Oxytocin** is responsible for uterine contractions during labor." },
+            { topic: "Endocrine Glands & Anatomy", question: "The Pancreas secretes **digestive enzymes** as well as insulin and glucagon. What percentage of the pancreas secretes the hormones?", options: ["90-99%", "50%", "1-2%", "10-20%"], answer: "1-2%", sourcePage: "Pancreas Functions", summary: "Only $1-2\%$ of the pancreas, the Isles of Langerhans, is dedicated to hormone secretion." },
+            { topic: "Endocrine Glands & Anatomy", question: "The **Kidneys** are listed as components of the Endocrine System because they produce hormones related to blood cell production and blood pressure regulation.", options: ["True", "False"], answer: "True", sourcePage: "Endocrine System components (image)", summary: "The kidneys produce hormones like erythropoietin (RBC production) and renin (blood pressure control)." },
+            { topic: "Endocrine Glands & Anatomy", question: "The primary function of the **Hypothalamus** is to maintain homeostasis, including controlling heart rate, hunger, thirst, sleep-wake cycles, and:", options: ["Complex decision making", "Emotional responses", "Motor coordination", "Visual interpretation"], answer: "Emotional responses", sourcePage: "Hypothalamus", summary: "The hypothalamus plays a major role in regulating **emotional responses** as part of the limbic system." },
+
+            // --- Topic: Hormone Action & Specificity (33 Questions) ---
+            { topic: "Hormone Action & Specificity", question: "How does a hormone circulating in the blood know which cells to stimulate?", options: ["By its color", "By its electrical charge", "By its concentration", "By the presence of a specific receptor"], answer: "By the presence of a specific receptor", sourcePage: "Specificity of Hormones", summary: "Hormones only stimulate target cells that have a specific **receptor** (membrane protein) for that hormone." },
+            { topic: "Hormone Action & Specificity", question: "The mechanism of hormone action is often compared to a:", options: ["Sieve and water", "Lock and key", "Switch and circuit", "Pulley and rope"], answer: "Lock and key", sourcePage: "Endocrine Gland Regulation", summary: "The hormone acts as the **key** that fits into the target cell's **receptor** (the lock)." },
+            { topic: "Hormone Action & Specificity", question: "The effect of a hormone binding to its receptor can cause an immediate effect, such as:", options: ["Protein production", "Growth over weeks", "Glucose uptake", "Secondary sex characteristic development"], answer: "Glucose uptake", sourcePage: "Endocrine Gland Regulation", summary: "Immediate effects are typically rapid changes in cell function, such as the cellular **uptake of glucose** in response to insulin." },
+            { topic: "Hormone Action & Specificity", question: "The effect of a hormone binding to its receptor can cause a delayed effect, such as:", options: ["Nerve impulse generation", "Muscle contraction", "Protein production", "Pupil constriction"], answer: "Protein production", sourcePage: "Endocrine Gland Regulation", summary: "Delayed effects are slower changes, often involving gene expression and synthesis, such as **protein production**." },
+            { topic: "Hormone Action & Specificity", question: "The cascade of processes set off by a hormone in a cell is initiated by the hormone binding to what feature on the target cell?", options: ["Nucleus", "Cytoplasm", "Membrane protein (receptor)", "Mitochondria"], answer: "Membrane protein (receptor)", sourcePage: "Specificity of Hormones", summary: "The specific **membrane protein (receptor)** is where the hormone binds to begin the cellular process cascade." },
+            { topic: "Hormone Action & Specificity", question: "Why do hormones, despite circulating throughout the entire body, only affect certain organs?", options: ["They are attracted to light.", "They can only pass through certain blood vessels.", "Only target organs possess the correct receptor protein.", "They are chemically broken down everywhere else."], answer: "Only target organs possess the correct receptor protein.", sourcePage: "Specificity of Hormones", summary: "This is the essence of specificity: only cells with the appropriate **receptor** respond." },
+            { topic: "Hormone Action & Specificity", question: "If the hormone concentration is high, feedback mechanisms will typically **inhibit** further secretion to maintain proper hormone balance.", options: ["True", "False"], answer: "True", sourcePage: "Endocrine Gland Regulation", summary: "This action describes a healthy negative feedback mechanism." },
+            { topic: "Hormone Action & Specificity", question: "What is the result of the Hypothalamus secreting **TRH**?", options: ["It stimulates the thyroid to secrete thyroxine.", "It stimulates the pancreas to secrete insulin.", "It stimulates the pituitary to secrete TSH.", "It inhibits the release of cortisol."], answer: "It stimulates the pituitary to secrete TSH.", sourcePage: "Negative Feedback Loop", summary: "TRH (Thyrotrophin Releasing Hormone) acts on the **pituitary** to release $\text{TSH}$ (Thyroid Stimulating Hormone)." },
+            { topic: "Hormone Action & Specificity", question: "What happens when the concentration of thyroid hormones increases in the bloodstream?", options: ["TRH secreting neurons increase TRH production.", "The pituitary releases more TSH.", "TRH secreting neurons stop secreting TRH.", "The thyroid continues to produce more hormone."], answer: "TRH secreting neurons stop secreting TRH.", sourcePage: "Negative Feedback Loop", summary: "The negative feedback loop dictates that high hormone concentration acts as the signal to **switch off** the production cascade." },
+            { topic: "Hormone Action & Specificity", question: "The hormonal signal for the uterus to contract during childbirth is an example where the response leads to **more** of the original signal, known as a positive feedback loop.", options: ["True", "False"], answer: "True", sourcePage: "Positive Feedback Loop", summary: "Contractions signal the body to release more oxytocin, which causes more contractions." },
+            { topic: "Hormone Action & Specificity", question: "Which hormone is secreted by the Pituitary Gland to stimulate the production of thyroid hormones?", options: ["TRH", "TSH", "ADH", "Growth hormone"], answer: "TSH", sourcePage: "Negative Feedback Loop", summary: "**TSH** (Thyroid Stimulating Hormone) is the pituitary hormone that targets the thyroid." },
+            { topic: "Hormone Action & Specificity", question: "When blood glucose levels are too high, the liver is stimulated to convert glucose into:", options: ["Fructose", "Glucagon", "Glycogen", "Insulin"], answer: "Glycogen", sourcePage: "Blood Glucose Regulation", summary: "The liver stores excess glucose by converting it to **glycogen** in response to insulin." },
+            { topic: "Hormone Action & Specificity", question: "When blood glucose levels are too low, the liver releases glucose into the blood after breaking down:", options: ["Fat", "Protein", "Glycogen", "Insulin"], answer: "Glycogen", sourcePage: "Blood Glucose Regulation", summary: "The liver breaks down stored **glycogen** into glucose to raise blood sugar, stimulated by glucagon." },
+            { topic: "Hormone Action & Specificity", question: "The action of $\text{ADH}$ in urine production is to **reduce** urine production to control fluid balance.", options: ["True", "False"], answer: "True", sourcePage: "Action of ADH", summary: "ADH promotes water reabsorption, thereby **preventing urine production** to conserve water." },
+            { topic: "Hormone Action & Specificity", question: "In the short-term stress response, adrenaline stimulates the liver to break down glycogen into glucose. This provides a burst of:", options: ["Water", "Oxygen", "Energy", "Calcium"], answer: "Energy", sourcePage: "Stress Response Short-term", summary: "The rapid glucose release provides immediate **energy** to muscles and the brain." },
+            { topic: "Hormone Action & Specificity", question: "The short-term stress response acts to **dilate** bronchioles to increase the availability of:", options: ["Glucose", "Blood", "Oxygen", "Hormones"], answer: "Oxygen", sourcePage: "Stress Response Short-term", summary: "Dilated bronchioles maximize airflow, increasing **oxygen** availability for high metabolic demand." },
+            { topic: "Hormone Action & Specificity", question: "The stress response is described as a **non-homeostatic** control system because it actively disrupts normal resting state to prioritize survival.", options: ["True", "False"], answer: "True", sourcePage: "Stress Response", summary: "The stress response forces the body *out* of homeostasis (e.g., increasing heart rate, raising blood glucose) to deal with an immediate threat." },
+            { topic: "Hormone Action & Specificity", question: "During the stress response, the control center that integrates the signal is the:", options: ["Pituitary Gland", "Adrenal Gland", "Amygdala", "Hypothalamus"], answer: "Hypothalamus", sourcePage: "Stress Response", summary: "The **Hypothalamus** acts as the central control for the HPA axis (long-term) and the sympathetic nervous system (short-term)." },
+            { topic: "Hormone Action & Specificity", question: "What is the primary receptor for the stress response that **senses** the perceived stressful stimuli?", options: ["Hypothalamus", "Adrenal glands", "Amygdala", "Skeletal muscle"], answer: "Amygdala", sourcePage: "Stress Response", summary: "The **Amygdala** identifies the stimuli as a stressor or threat." },
+            { topic: "Hormone Action & Specificity", question: "The hormone **Gastrin** is secreted by the stomach and stimulates:", options: ["Lipid breakdown", "Protein synthesis", "Digestive juice production", "Stomach emptying"], answer: "Digestive juice production", sourcePage: "Specific Hormones", summary: "**Gastrin** is a hormone that stimulates the secretion of gastric acid and other digestive juices." },
+            { topic: "Hormone Action & Specificity", question: "The function of **Growth Hormone** is to stimulate:", options: ["Sexual function", "Calcium balance", "Growth", "Metabolism only"], answer: "Growth", sourcePage: "Specific Hormones", summary: "**Growth Hormone** (GH) is secreted by the pituitary to stimulate overall body growth and cell reproduction." },
+            { topic: "Hormone Action & Specificity", question: "When $\text{ADH}$ is secreted, the concentration of fluid in the blood is perceived as:", options: ["High (low concentration)", "Low (high concentration)", "Normal", "Irrelevant"], answer: "Low (high concentration)", sourcePage: "Action of ADH", summary: "ADH is secreted in response to **low fluid levels** (meaning the blood is highly concentrated/thick), signaling the need to retain water." },
+            { topic: "Hormone Action & Specificity", question: "Hormones regulate digestion by stimulating **lipid breakdown** in the small intestines.", options: ["True", "False"], answer: "True", sourcePage: "Digestion Functions", summary: "Hormones signal the release of bile and lipase to facilitate lipid breakdown." },
+            { topic: "Hormone Action & Specificity", question: "When blood glucose levels are too low, the alpha cells of the pancreas secrete **Glucagon**.", options: ["True", "False"], answer: "True", sourcePage: "Blood Glucose Regulation", summary: "Alpha cells respond to low glucose by releasing glucagon to raise levels." },
+            { topic: "Hormone Action & Specificity", question: "When blood glucose levels are too high, the beta cells of the pancreas secrete **Insulin**.", options: ["True", "False"], answer: "True", sourcePage: "Blood Glucose Regulation", summary: "Beta cells respond to high glucose by releasing insulin to lower levels." },
+            { topic: "Hormone Action & Specificity", question: "In the negative feedback loop for thyroid hormones, when high thyroid concentrations switch off TRH, this eventually leads to **TSH secretion also being shut off**.", options: ["True", "False"], answer: "True", sourcePage: "Negative Feedback Loop", summary: "The cascade stops: no TRH means no TSH, which means no further thyroid hormone secretion." },
+            { topic: "Hormone Action & Specificity", question: "Which hormone's primary function is to promote the breakdown of glycogen into glucose in the liver?", options: ["Insulin", "Cortisol", "Glucagon", "ADH"], answer: "Glucagon", sourcePage: "Blood Glucose Regulation", summary: "**Glucagon** is the main counter-regulatory hormone to insulin." },
+            { topic: "Hormone Action & Specificity", question: "Which hormone's primary function is to promote the uptake of glucose into the liver, fat, and skeletal muscle?", options: ["Glucagon", "Thyroxine", "Insulin", "Aldosterone"], answer: "Insulin", sourcePage: "Blood Glucose Regulation", summary: "**Insulin** is the key hormone for cellular glucose uptake." },
+            { topic: "Hormone Action & Specificity", question: "The effect of the stress response to restrict blood supply to non-essential organs helps to:", options: ["Conserve water", "Increase blood pressure", "Prioritise short-term functions", "Regulate sleep cycles"], answer: "Prioritise short-term functions", sourcePage: "Stress Response Short-term", summary: "This restriction ensures that organs vital for immediate survival (brain, heart, muscles) are fully supplied." },
+            { topic: "Hormone Action & Specificity", question: "ADH is secreted by the pituitary gland. Which hormone is secreted by the adrenal glands to control blood glucose during stress?", options: ["Oestrogen", "Cortisol", "Growth hormone", "Glucagon"], answer: "Cortisol", sourcePage: "Adrenal Gland", summary: "**Cortisol** is the stress hormone from the adrenal cortex that increases blood glucose." },
+            { topic: "Hormone Action & Specificity", question: "What is the ultimate result of the Oxytocin positive feedback loop during childbirth?", options: ["The fetus's heart rate slows", "The contractions stop", "The child is born", "The mother's blood pressure drops"], answer: "The child is born", sourcePage: "Positive Feedback Loop", summary: "The feedback loop continues until the **child is born**, which ends the stimulus (contractions/pressure)." },
+            { topic: "Hormone Action & Specificity", question: "The rapid effect of adrenaline and noradrenaline stimulating the liver and skeletal muscles to break down glycogen is due to their action on what type of organs?", options: ["Endocrine organs", "Storage organs", "Sensory organs", "Effector organs"], answer: "Effector organs", sourcePage: "Stress Response Short-term", summary: "The liver and skeletal muscles act as **effector organs** in this rapid response." },
+            { topic: "Hormone Action & Specificity", question: "In the regulation of blood glucose, additional regulation (besides insulin and glucagon) is provided by the:", options: ["Adrenal medulla hormones", "Pituitary hormones", "Thyroid hormones", "Parathyroid hormones"], answer: "Thyroid hormones", sourcePage: "Blood Glucose Regulation", summary: "The **Thyroid hormones** also play a role in regulating overall glucose metabolism." },
+
+            // --- Topic: Thermoregulation & Stress Response (25 Questions) ---
+            { topic: "Thermoregulation & Stress Response", question: "What is the target temperature for the human body maintained by the Hypothalamus?", options: ["$35^\circ\text{C}$", "$36^\circ\text{C}$", "$37^\circ\text{C}$", "$38^\circ\text{C}$"], answer: "$37^\circ\text{C}$", sourcePage: "Thermoregulation", summary: "Body temperature is maintained at **$37^\circ\text{C}$** to keep enzyme activity optimal." },
+            { topic: "Thermoregulation & Stress Response", question: "When the body temperature drops below normal, the hypothalamus responds by sending nerve impulses to arterioles in the dermis, causing them to:", options: ["Dilate", "Constrict", "Rupture", "Swollen"], answer: "Constrict", sourcePage: "Thermoregulation: Heat Loss", summary: "**Constricting** blood flow to the skin reduces heat loss to the environment (conserving core heat)." },
+            { topic: "Thermoregulation & Stress Response", question: "In response to heat loss, the hypothalamus stimulates skeletal muscles to initiate what process to generate heat?", options: ["Shivering", "Sweating", "Vasodilation", "Goosebumps"], answer: "Shivering", sourcePage: "Thermoregulation: Heat Loss", summary: "**Shivering** is rapid muscle contraction that generates heat as a byproduct of muscle activity." },
+            { topic: "Thermoregulation & Stress Response", question: "When the body temperature rises, heat loss is increased by **dilation** of arterioles in the dermis and stimulation of which glands?", options: ["Thyroid", "Salivary", "Sweat", "Adrenal"], answer: "Sweat", sourcePage: "Thermoregulation: Heat Gain", summary: "Dilation increases blood flow to the skin, and **sweating** provides evaporative cooling." },
+            { topic: "Thermoregulation & Stress Response", question: "What is the primary purpose of goosebumps (piloerection) in the human response to cold?", options: ["To release heat", "To trap air to keep us warm", "To scare predators", "To stimulate shivering"], answer: "To trap air to keep us warm", sourcePage: "Thermoregulation: Heat Loss", summary: "Goosebumps raise body hair, which historically helped **trap air** for insulation." },
+            { topic: "Thermoregulation & Stress Response", question: "The Hypothalamus' temperature regulating centre is sensitive to the temperature of the:", options: ["Skin surface", "Ambient air", "Circulating blood", "Muscle tissue"], answer: "Circulating blood", sourcePage: "Thermoregulation: Heat Loss", summary: "The nerve impulses are generated based on the temperature of the **circulating blood** that passes through the hypothalamus." },
+            { topic: "Thermoregulation & Stress Response", question: "The Sympathetic stress response causes the liver to release glucose. It also **dilates** bronchioles to ensure maximum intake of:", options: ["Glucose", "Water", "Oxygen", "Adrenaline"], answer: "Oxygen", sourcePage: "Stress Response Short-term", summary: "Bronchiole dilation is essential for rapid **oxygen** intake to fuel the fight or flight response." },
+            { topic: "Thermoregulation & Stress Response", question: "The Sympathetic stress response prioritizes blood supply to the heart, brain, and skeletal muscles. This is achieved by **restricting** blood flow to:", options: ["The lungs", "The adrenal glands", "The digestive system and kidneys", "The liver"], answer: "The digestive system and kidneys", sourcePage: "Stress Response Short-term", summary: "Blood flow is diverted away from non-essential systems like the **digestive system and kidneys**." },
+            { topic: "Thermoregulation & Stress Response", question: "The receptor that senses perceived stressful stimuli in the stress response is identified as the:", options: ["Thalamus", "Cerebellum", "Amygdala", "Pituitary"], answer: "Amygdala", sourcePage: "Stress Response", summary: "The **Amygdala** is the brain structure involved in identifying threats and initiating the fear/stress response." },
+            { topic: "Thermoregulation & Stress Response", question: "The hormones that provide a **burst of energy** in the short-term stress response are:", options: ["Cortisol and Aldosterone", "Adrenaline and Noradrenaline", "TSH and Thyroxine", "Insulin and Glucagon"], answer: "Adrenaline and Noradrenaline", sourcePage: "Stress Response Short-term", summary: "The Adrenal Medulla hormones (catecholamines) provide immediate energy." },
+            { topic: "Thermoregulation & Stress Response", question: "Which hormone is associated with the **long-term** management of stress?", options: ["Adrenaline", "Noradrenaline", "Cortisol", "Oestrogen"], answer: "Cortisol", sourcePage: "Adrenal Gland", summary: "**Cortisol** (from the adrenal cortex) manages the chronic stress response and its metabolic effects." },
+            { topic: "Thermoregulation & Stress Response", question: "When body temperature falls back into the normal range, the negative feedback mechanism for thermoregulation:", options: ["Increases shivering", "Sends more nerve impulses", "Switches off", "Increases vasodilation"], answer: "Switches off", sourcePage: "Thermoregulation: Heat Gain", summary: "Like a thermostat, the negative feedback loop **switches off** when the set point ($37^\circ\text{C}$) is reached." },
+            { topic: "Thermoregulation & Stress Response", question: "The increased heart rate during the stress response targets the $\text{Sinoatrial Node}$ of the heart.", options: ["True", "False"], answer: "True", sourcePage: "Stress Response Short-term", summary: "Adrenaline and noradrenaline act on the $\text{Sinoatrial Node}$ (the pacemaker) to increase the heart rate." },
+            { topic: "Thermoregulation & Stress Response", question: "The Sympathetic stress response is a **non-homeostatic** control system.", options: ["True", "False"], answer: "True", sourcePage: "Stress Response", summary: "It is designed to disrupt the normal stable state to cope with immediate danger." },
+            { topic: "Thermoregulation & Stress Response", question: "Which hormone stimulates the liver and skeletal muscles to break down glycogen into glucose?", options: ["Insulin", "Glucagon", "Adrenaline", "Thyroxine"], answer: "Adrenaline", sourcePage: "Stress Response Short-term", summary: "**Adrenaline** stimulates the rapid release of glucose from storage." },
+            { topic: "Thermoregulation & Stress Response", question: "When the body is too hot, the vasodilation of arterioles in the dermis results in:", options: ["Decreased blood flow to the skin", "Increased blood flow to the skin", "Shivering", "Goosebumps"], answer: "Increased blood flow to the skin", sourcePage: "Thermoregulation: Heat Gain", summary: "**Increased blood flow** transfers heat from the core to the surface for dissipation." },
+            { topic: "Thermoregulation & Stress Response", question: "The control centre for the stress response that acts as the effector (releasing hormones) is the:", options: ["Hypothalamus", "Pituitary", "Adrenal glands", "Amygdala"], answer: "Adrenal glands", sourcePage: "Stress Response", summary: "The **Adrenal Glands** are the effectors, releasing adrenaline/noradrenaline (medulla) and cortisol (cortex)." },
+            { topic: "Thermoregulation & Stress Response", question: "Vasoconstriction and vasodilation are both examples of functions that are **slower** in elderly patients due to slower nerve impulses, increasing their falls risk.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Ageing", summary: "Slower nerve impulses reduce the speed of motor control and autonomic responses like **vasoconstriction/dilation**." },
+            { topic: "Thermoregulation & Stress Response", question: "The hypothalamus is sensitive to the temperature of circulating blood. When this temperature rises, the hypothalamus initiates responses to increase heat loss.", options: ["True", "False"], answer: "True", sourcePage: "Thermoregulation: Heat Gain", summary: "This initiates vasodilation and sweating to cool the body down." },
+            { topic: "Thermoregulation & Stress Response", question: "The sympathetic stress response involves both the endocrine system (adrenaline) and the nervous system.", options: ["True", "False"], answer: "True", sourcePage: "Stress Response", summary: "It is a neuro-endocrine response involving the sympathetic nervous system and the adrenal medulla." },
+            { topic: "Thermoregulation & Stress Response", question: "Which hormone, produced by the adrenal cortex, helps balance salt and water by stimulating the kidney to reabsorb salt?", options: ["Cortisol", "Aldosterone", "Adrenaline", "Thyroxine"], answer: "Aldosterone", sourcePage: "Adrenal Gland", summary: "**Aldosterone** regulates electrolytes and fluid volume." },
+            { topic: "Thermoregulation & Stress Response", question: "In the short-term stress response, the increased heart rate and dilated bronchioles primarily serve to:", options: ["Reduce pain perception", "Increase blood glucose levels", "Boost oxygen availability", "Conserve core temperature"], answer: "Boost oxygen availability", sourcePage: "Stress Response Short-term", summary: "Faster heart rate and wider airways maximize $\text{O}_2$ delivery for action." },
+            { topic: "Thermoregulation & Stress Response", question: "When the body shivers, heat is produced by the stimulation of:", options: ["Smooth muscle", "Skeletal muscles", "Glands", "Adipose tissue"], answer: "Skeletal muscles", sourcePage: "Thermoregulation: Heat Loss", summary: "**Skeletal muscles** are involuntarily stimulated to contract rapidly." },
+            { topic: "Thermoregulation & Stress Response", question: "A negative feedback system is designed to maintain a **balance** between heat produced in the body and heat loss to the environment.", options: ["True", "False"], answer: "True", sourcePage: "Thermoregulation", summary: "Thermoregulation is a classic example of balancing opposing factors." },
+            { topic: "Thermoregulation & Stress Response", question: "The Sympathetic stress response restricts blood supply to the skin, which is why a person under high stress may appear:", options: ["Flushed (red)", "Pale (white)", "Sweaty", "Shivering"], answer: "Pale (white)", sourcePage: "Stress Response Short-term", summary: "Restricting blood flow via vasoconstriction to the skin results in a **pale** appearance." },
+
+            // --- Topic: Lifespan and Development (25 Questions) ---
+            { topic: "Lifespan & Development", question: "What is the first of the 5 senses to develop in a foetus, starting at 12 weeks gestation?", options: ["Hearing", "Sight", "Taste", "Touch"], answer: "Touch", sourcePage: "Lifespan: Pre-Natal", summary: "The sense of **touch** develops first, starting on the hands and feet around 12 weeks gestation." },
+            { topic: "Lifespan & Development", question: "By early childhood, the human brain reaches its:", options: ["Full size", "Full synaptic maturity", "Peak function", "Full myelin thickness"], answer: "Full size", sourcePage: "Lifespan: Infancy-Adolescence", summary: "The brain achieves its full physical **size** relatively early in childhood." },
+            { topic: "Lifespan & Development", question: "Synaptic development in the brain does not fully mature until what age?", options: ["Age 5", "Late teens (18-19)", "The late twenties", "Age 40"], answer: "The late twenties", sourcePage: "Lifespan: Infancy-Adolescence", summary: "The complex synaptic connections and maturation processes continue until the **late twenties**." },
+            { topic: "Lifespan & Development", question: "In terms of development, what is stated to take longer to develop: male brains or female brains?", options: ["Female brains", "Male brains", "They take the same time", "It varies too much to state"], answer: "Male brains", sourcePage: "Lifespan: Infancy-Adolescence", summary: "**Male brains** are explicitly stated to take longer to develop than female brains." },
+            { topic: "Lifespan & Development", question: "In ageing, **cognitive function** generally:", options: ["Increases", "Remains stable", "Decreases", "Is only affected by disease"], answer: "Decreases", sourcePage: "Lifespan: Ageing", summary: "Ageing is associated with a general **decrease** in cognitive function." },
+            { topic: "Lifespan & Development", question: "In elderly patients, memory of which period becomes more difficult to recall?", options: ["Long-term childhood memories", "The recent past", "Skills and procedures", "Emotional memories"], answer: "The recent past", sourcePage: "Lifespan: Ageing", summary: "Memory loss, especially of **the recent past**, is a common feature of the ageing process." },
+            { topic: "Lifespan & Development", question: "Slower nerve impulses and diminished motor control in elderly patients are directly relevant to which clinical risk?", options: ["Increased heart rate risk", "Increased risk of diabetes", "Increased patient falls risk", "Increased memory loss"], answer: "Increased patient falls risk", sourcePage: "Lifespan: Ageing", summary: "Slowed movement and autonomic response (vasoconstriction/dilation) are key contributors to **falls risk**." },
+            { topic: "Lifespan & Development", question: "At what gestational age does the sense of touch development begin on the foetus' face?", options: ["12 weeks", "20 weeks", "30 weeks", "At birth"], answer: "12 weeks", sourcePage: "Lifespan: Pre-Natal", summary: "Touch starts on the hands and feet, then progresses to the **face** around the $\text{12-week}$ mark." },
+            { topic: "Lifespan & Development", question: "Which developmental stage is characterized by children beginning to master three skills: language, movement, and imagination?", options: ["Infancy", "Toddlers", "Pre-School", "Primary School"], answer: "Pre-School", sourcePage: "Stages of Development", summary: "**Pre-School** ($\text{2-4}$ years) is when children begin to master language, movement, and imagination." },
+            { topic: "Lifespan & Development", question: "Between what ages are children typically in the **Infancy** stage, where emotions are fully developed?", options: ["$\text{0-6}$ months", "$\text{0-18}$ months", "$\text{18}$ months - $\text{2}$ years", "$\text{4-11}$ years"], answer: "$\text{0-18}$ months", sourcePage: "Stages of Development", summary: "The Infancy stage is defined as **$\text{0-18}$ months**, where emotions are fully developed between $\text{10-18}$ months." },
+            { topic: "Lifespan & Development", question: "What is a characteristic of the **Adolescence** stage ($\text{12-18}$ years)?", options: ["Learning through exploration", "Learning to think", "Developing independence separate from parents", "Mastering three skills"], answer: "Developing independence separate from parents", sourcePage: "Stages of Development", summary: "**Adolescence** is primarily about establishing identity and developing independence." },
+            { topic: "Lifespan & Development", question: "In the **Toddlers** stage ($\text{18}$ months - $\text{2}$ years), a common struggle is the lack of skills to do everything they want, which can lead to:", options: ["Peer approval seeking", "Complex reasoning", "Frustration", "Full brain development"], answer: "Frustration", sourcePage: "Stages of Development", summary: "The inability to perform desired actions often leads to **frustration** in the Toddler stage." },
+            { topic: "Lifespan & Development", question: "Decreased blood flow to the brain is a physiological change that occurs during:", options: ["Infancy", "Adolescence", "Ageing", "Primary School stage"], answer: "Ageing", sourcePage: "Lifespan: Ageing", summary: "**Decreased blood flow** to the brain is a common feature of the ageing process, contributing to cognitive decline." },
+            { topic: "Lifespan & Development", question: "What is one of the main things children learn in the **Primary School** stage ($\text{4-11}$ years)?", options: ["To walk", "To develop abstract thought", "More responsibility and social skills", "Full synaptic maturity"], answer: "More responsibility and social skills", sourcePage: "Stages of Development", summary: "This stage involves building confidence and learning important **social skills and responsibility**." },
+            { topic: "Lifespan & Development", question: "The foetus starts to develop the sense of touch on their hands and feet first.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Pre-Natal", summary: "Touch starts distally on the extremities before moving to the face." },
+            { topic: "Lifespan & Development", question: "Memory of skills and procedures (procedural memory) is generally well-preserved during the ageing process, unlike memory of the recent past.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Ageing", summary: "While the text doesn't explicitly state this, the general principle is that recent memory is affected, suggesting other memory types are more preserved." },
+            { topic: "Lifespan & Development", question: "During the **Pre-School** stage, children are often described as being in the 'No!/I want!'/Gimme' stage due to high energy and developing language.", options: ["True", "False"], answer: "True", sourcePage: "Stages of Development", summary: "This reflects their high energy and emerging sense of self/will." },
+            { topic: "Lifespan & Development", question: "The statement 'The brain is not fully developed until mid 20's' is specifically mentioned in the context of:", options: ["Infancy", "Toddlers", "Primary School", "Adolescence"], answer: "Adolescence", sourcePage: "Stages of Development", summary: "This note highlights that brain maturation continues long after the physical growth stops." },
+            { topic: "Lifespan & Development", question: "Which lobe is responsible for reasoning (judgement) and speaking, functions which are still developing through adolescence?", options: ["Occipital Lobe", "Parietal Lobe", "Frontal Lobe", "Temporal Lobe"], answer: "Frontal Lobe", sourcePage: "Lobes of the Brain", summary: "The **Frontal Lobe** is the last part of the brain to reach full maturity." },
+            { topic: "Lifespan & Development", question: "The diminished motor control seen in older patients is a major contributing factor to the slower functions like vasoconstriction and vasodilation.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Ageing", summary: "Slower nerve impulses affect both conscious (motor) and unconscious (autonomic) functions." },
+            { topic: "Lifespan & Development", question: "In the **Infancy** stage ($\text{0-18}$ months), a child should primarily be learning about:", options: ["Social responsibility", "Trust, bonding, and attachment", "Sexual development", "Complex abstract thought"], answer: "Trust, bonding, and attachment", sourcePage: "Stages of Development", summary: "This stage is foundational, focusing on emotional and social security." },
+            { topic: "Lifespan & Development", question: "Which stage involves frequently falling in and out of friendships and making mistakes by design?", options: ["Toddlers", "Pre-School", "Primary School", "Adolescence"], answer: "Primary School", sourcePage: "Stages of Development", summary: "This describes the social experimentation typical of the **Primary School** stage." },
+            { topic: "Lifespan & Development", question: "In the context of hormone secretion, puberty and the reproductive cycle are primarily regulated during which two developmental stages?", options: ["Infancy and Toddlers", "Toddlers and Pre-School", "Adolescence and Adulthood", "Pre-Natal and Infancy"], answer: "Adolescence and Adulthood", sourcePage: "Functions of the Endocrine System", summary: "Reproductive functions are regulated throughout life but are activated during **Adolescence**." },
+            { topic: "Lifespan & Development", question: "One common symptom of ageing is **decreased blood flow** to the:", options: ["Kidneys", "Skeletal muscle", "Brain", "Thyroid"], answer: "Brain", sourcePage: "Lifespan: Ageing", summary: "Reduced cerebral blood flow contributes to age-related cognitive changes." },
+            { topic: "Lifespan & Development", question: "A child in the **Toddler** stage ($\text{18}$ months - $\text{2}$ years) is typically **not** yet able to handle:", options: ["Simple sentences", "Simple emotions", "Complex emotions or tantrums", "Basic motor skills"], answer: "Complex emotions or tantrums", sourcePage: "Stages of Development", summary: "They lack the skills to handle complex emotions, which often leads to tantrums." },
+
+            // --- Topic: Endocrine Pathology & Diseases (30 Questions) ---
+            { topic: "Endocrine Pathology & Diseases", question: "**Type 1 Diabetes** occurs when the body lacks cells that produce which hormone in the pancreas?", options: ["Glucagon", "Cortisol", "Insulin", "Thyroxine"], answer: "Insulin", sourcePage: "Diabetes", summary: "**Type 1 Diabetes** is caused by the autoimmune destruction of insulin-producing beta cells." },
+            { topic: "Endocrine Pathology & Diseases", question: "**Type 2 Diabetes** is a condition where the body fails to effectively respond to insulin, a problem known as:", options: ["Hypoglycemia", "Insulin sensitivity", "Insulin resistance", "Hyperthyroidism"], answer: "Insulin resistance", sourcePage: "Diabetes", summary: "**Insulin resistance** is the hallmark of Type 2 Diabetes, where target cells do not respond adequately to the hormone." },
+            { topic: "Endocrine Pathology & Diseases", question: "Untreated diabetes disrupts the glucose-glucagon feedback system, causing glucose to build up in the blood, leading to:", options: ["Hypoglycemia", "Hypocalcemia", "Hyperglycemia", "Hyperthyroidism"], answer: "Hyperglycemia", sourcePage: "Diabetes", summary: "The buildup of glucose in the blood is called **hyperglycemia** (high blood sugar)." },
+            { topic: "Endocrine Pathology & Diseases", question: "Which condition is characterized by an underactive thyroid gland, leading to slower cell metabolism?", options: ["Hyperthyroidism", "Hyperglycemia", "Hypothyroidism", "Hypoglycemia"], answer: "Hypothyroidism", sourcePage: "Thyroid Gland", summary: "**Hypothyroidism** means the thyroid gland produces insufficient thyroxine, slowing down the body's processes." },
+            { topic: "Endocrine Pathology & Diseases", question: "Which condition is characterized by an overactive thyroid gland, leading to increased cell metabolism, heart rate, and body temperature?", options: ["Hypothyroidism", "Hypoglycemia", "Hyperthyroidism", "Hyperglycemia"], answer: "Hyperthyroidism", sourcePage: "Thyroid Gland", summary: "**Hyperthyroidism** results in an excess of thyroxine, speeding up metabolism." },
+            { topic: "Endocrine Pathology & Diseases", question: "A symptom often associated with Multiple Sclerosis (MS) but also an early sign of Type 1 Diabetes is:", options: ["Muscle weakness", "Loss of coordination", "Visual disturbances", "Incontinence"], answer: "Visual disturbances", sourcePage: "Multiple Sclerosis / Diabetes", summary: "**Visual disturbances** (e.g., blurred vision) can be an early symptom of both MS (optic neuritis) and poorly controlled Type 1 Diabetes." },
+            { topic: "Endocrine Pathology & Diseases", question: "What is the primary treatment goal for Multiple Sclerosis (MS)?", options: ["Surgical removal of plaques", "Cure through hormone therapy", "Symptom management and avoiding progression", "Insulin injections"], answer: "Symptom management and avoiding progression", sourcePage: "Multiple Sclerosis Treatments", summary: "There is currently no cure for MS; treatment focuses on managing symptoms (analgesia, CBT) and slowing disease **progression**." },
+            { topic: "Endocrine Pathology & Diseases", question: "Which of the following is a symptom of Multiple Sclerosis (MS)?", options: ["Increased coordination", "Muscle weakness, leading to possible paralysis", "Increased blood glucose", "Constricted pupils"], answer: "Muscle weakness, leading to possible paralysis", sourcePage: "Multiple Sclerosis Symptoms", summary: "The demyelination in MS disrupts nerve signals, causing symptoms like **muscle weakness, loss of coordination, and altered sensations**." },
+            { topic: "Endocrine Pathology & Diseases", question: "The demyelinated white matter that replaces the myelin in MS is called:", options: ["Plaques", "Tangles", "Amyloid", "Glucagon"], answer: "Plaques", sourcePage: "Multiple Sclerosis Physiology", summary: "The characteristic lesions in MS are known as **plaques**." },
+            { topic: "Endocrine Pathology & Diseases", question: "Type 2 Diabetes can often be managed initially through lifestyle changes, including diet and exercise, due to the preserved function of insulin-producing cells.", options: ["True", "False"], answer: "True", sourcePage: "Diabetes", summary: "Since Type 2 involves resistance rather than destruction of $\beta$-cells, management can focus on improving insulin sensitivity." },
+            { topic: "Endocrine Pathology & Diseases", question: "Type 1 Diabetes disrupts the glucose-glucagon feedback system because of the body's lack of cells producing:", options: ["Glucagon", "Insulin", "Digestive enzymes", "Thyroxine"], answer: "Insulin", sourcePage: "Diabetes", summary: "Without $\beta$-cells, the body cannot secrete **insulin** to lower high blood glucose levels." },
+            { topic: "Endocrine Pathology & Diseases", question: "Multiple Sclerosis is generally considered to be an **autoimmune disease** related to a trigger such as a viral infection.", options: ["True", "False"], answer: "True", sourcePage: "Multiple Sclerosis Causes", summary: "The immune system mistakenly attacks the body's own myelin sheath." },
+            { topic: "Endocrine Pathology & Diseases", question: "A patient with symptoms of rapid heart rate, weight loss, and increased body temperature may be suffering from:", options: ["Hypothyroidism", "Hypoglycemia", "Hyperthyroidism", "Diabetes Type 1"], answer: "Hyperthyroidism", sourcePage: "Thyroid Gland", summary: "These are classic signs of an overactive metabolism caused by **Hyperthyroidism**." },
+            { topic: "Endocrine Pathology & Diseases", question: "Which hormone disorder is most likely to cause a patient's fall risk to increase due to impaired autonomic function (vasoconstriction/dilation)?", options: ["Hypothyroidism", "Hyperthyroidism", "Diabetes Type 2", "MS"], answer: "Hypothyroidism", sourcePage: "Lifespan: Ageing / Thyroid", summary: "While not explicitly stated, **Hypothyroidism** slows down all bodily functions, including autonomic responses like vascular control, which is linked to falls risk in the ageing context." },
+            { topic: "Endocrine Pathology & Diseases", question: "The multisystem problems caused by uncontrolled diabetes are due to the long-term buildup of **glucose** in the:", options: ["Lymphatic system", "Synaptic clefts", "Blood", "Liver"], answer: "Blood", sourcePage: "Diabetes", summary: "High blood glucose (hyperglycemia) causes widespread damage to blood vessels and organs." },
+            { topic: "Endocrine Pathology & Diseases", question: "If the hormone $\text{TSH}$ is high but the $\text{Thyroxine}$ level is low, the problem is most likely at the:", options: ["Hypothalamus", "Pituitary Gland", "Thyroid Gland", "Adrenal Gland"], answer: "Thyroid Gland", sourcePage: "Negative Feedback Loop", summary: "High TSH means the pituitary is working. Low Thyroxine means the thyroid is not responding, indicating a primary problem at the **Thyroid Gland**." },
+            { topic: "Endocrine Pathology & Diseases", question: "If the hormone $\text{TSH}$ is low and the $\text{Thyroxine}$ level is low, the problem is most likely at the:", options: ["Hypothalamus or Pituitary Gland", "Thyroid Gland", "Pancreas", "Adrenal Gland"], answer: "Hypothalamus or Pituitary Gland", sourcePage: "Negative Feedback Loop", summary: "Low TSH means the pituitary is not sending the signal, pointing to a central problem at the **Hypothalamus or Pituitary Gland**." },
+            { topic: "Endocrine Pathology & Diseases", question: "One common symptom management treatment for Multiple Sclerosis mentioned is:", options: ["Insulin therapy", "Physiotherapy", "Hormone replacement", "Radiation therapy"], answer: "Physiotherapy", sourcePage: "Multiple Sclerosis Treatments", summary: "**Physiotherapy** is used to manage muscle weakness and coordination issues." },
+            { topic: "Endocrine Pathology & Diseases", question: "In the early stages of Multiple Sclerosis, the plaques primarily damage the $\text{Myelin}$ but often **do not** yet damage the:", options: ["Cell body", "Dendrites", "Axon", "Schwann cells"], answer: "Axon", sourcePage: "Multiple Sclerosis Physiology", summary: "The plaques replace the myelin sheath; axon damage occurs later as the disease progresses." },
+            { topic: "Endocrine Pathology & Diseases", question: "Why is uncontrolled diabetes a serious condition?", options: ["It decreases blood flow.", "It causes hormone receptors to multiply.", "It causes multisystem problems.", "It stops the heart from beating."], answer: "It causes multisystem problems.", sourcePage: "Diabetes Mellitus", summary: "Uncontrolled hyperglycemia leads to long-term damage, affecting the eyes, kidneys, nerves, and heart." },
+            { topic: "Endocrine Pathology & Diseases", question: "CBT (Cognitive Behavioral Therapy) and antidepressants are listed as potential treatments for MS to manage:", options: ["Muscle weakness", "Coordination", "Mood/stress symptoms", "Incontinence"], answer: "Mood/stress symptoms", sourcePage: "Multiple Sclerosis Treatments", summary: "These target the psychological and emotional impacts of the disease." },
+            { topic: "Endocrine Pathology & Diseases", question: "A patient with symptoms of fatigue, weight gain, and feeling cold may be suffering from:", options: ["Hyperthyroidism", "Diabetes Type 2", "Hypothyroidism", "Hypoglycemia"], answer: "Hypothyroidism", sourcePage: "Thyroid Gland", summary: "These signs indicate a general slowdown of metabolic rate." },
+            { topic: "Endocrine Pathology & Diseases", question: "Which hormone is deficient in a patient with Type 1 Diabetes, preventing the uptake of glucose into cells?", options: ["Glucagon", "Insulin", "Cortisol", "Adrenaline"], answer: "Insulin", sourcePage: "Diabetes", summary: "The inability to produce **Insulin** is the defining feature of Type 1 Diabetes." },
+            { topic: "Endocrine Pathology & Diseases", question: "What is the physiological cause of the altered sensations (e.g., pins and needles) seen in MS patients?", options: ["Hormone imbalance", "Disruption of nerve impulses by plaques", "Low blood flow", "Excess neurotransmitters"], answer: "Disruption of nerve impulses by plaques", sourcePage: "Multiple Sclerosis Symptoms", summary: "The damaged myelin sheath disrupts the speed and integrity of sensory signals." },
+            { topic: "Endocrine Pathology & Diseases", question: "Analgesia is listed as a treatment for MS primarily to manage:", options: ["Muscle weakness", "Pain", "Visual disturbances", "Incontinence"], answer: "Pain", sourcePage: "Multiple Sclerosis Treatments", summary: "Analgesics are used for **pain** management, often related to muscle spasms or nerve pain." },
+            { topic: "Endocrine Pathology & Diseases", question: "The progressive nature of Multiple Sclerosis means treatments focus on avoiding **further progression** of the disease.", options: ["True", "False"], answer: "True", sourcePage: "Multiple Sclerosis Treatments", summary: "Treatments aim to minimize the frequency and severity of relapses and slow long-term disability." },
+            { topic: "Endocrine Pathology & Diseases", question: "A patient's blood test shows very high levels of $\text{TSH}$ but normal levels of $\text{Thyroxine}$. This unusual result could suggest:", options: ["Pituitary cancer", "Primary thyroid failure/disease", "Hypothalamic failure", "Type 2 Diabetes"], answer: "Primary thyroid failure/disease", sourcePage: "Negative Feedback Loop", summary: "The pituitary is shouting (high TSH), but the thyroid isn't answering (normal/low Thyroxine), implying **thyroid failure**." },
+            { topic: "Endocrine Pathology & Diseases", question: "The lack of effective insulin in Type 2 Diabetes means that glucose is **not properly taken up** by which tissues?", options: ["Thyroid, Heart, and Lungs", "Brain, Spinal cord, and Nerves", "Liver, Fat, and Skeletal muscle", "Adrenal glands"], answer: "Liver, Fat, and Skeletal muscle", sourcePage: "Blood Glucose Regulation", summary: "These are the main target tissues for insulin-mediated glucose uptake." },
+            { topic: "Endocrine Pathology & Diseases", question: "The loss of coordination and movement difficulties in MS patients are directly related to the loss of myelin in the CNS, which causes nerve impulses to:", options: ["Speed up", "Slow down", "Increase in volume", "Change chemical type"], answer: "Slow down", sourcePage: "Multiple Sclerosis Physiology", summary: "Demyelination severely **slows down** the speed of nerve impulse transmission." },
+            { topic: "Endocrine Pathology & Diseases", question: "In a patient with uncontrolled Type 2 Diabetes, the multisystem problems are specifically caused by the buildup of glucose in the blood, which eventually damages the small and large:", options: ["Muscles", "Bones", "Blood vessels", "Nerves"], answer: "Blood vessels", sourcePage: "Diabetes Mellitus", summary: "Chronic hyperglycemia damages the **blood vessels** (microvascular and macrovascular disease), leading to kidney failure, retinopathy, and cardiovascular issues." },
+
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [...new Set(allQuizData.map(q => q.topic))].sort();
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatText(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatText(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Check for exact string match
+            const isCorrect = selectedOption === correctAnswer;
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.textContent.trim() === correctAnswer.replace(/\*\*/g, '')) { 
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                const formattedCorrectAnswer = formatText(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatText(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

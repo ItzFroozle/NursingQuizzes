@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genetics & Genomics Revision Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e0fbfc; /* Light professional teal fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Teal Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Teal Gradient */
+            background: linear-gradient(334deg, #e0fbfc, #ccfbf1, #e0fbfc);
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with green for correctness */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Teal
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#14b8a6',   /* Cyan-600 */
+                        'secondary': '#0d9488', /* Cyan-700 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- DNA Double Helix Emoji for Genetics -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="DNA Double Helix">🧬</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Genetics & Genomics Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to handle basic formatting and bolding for quiz text
+        function formatText(text) {
+            // Convert bold markdown (**) to HTML strong tags
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        // --- QUIZ DATA (150 questions across 5 sections) ---
+        const allQuizData = [
+            // --- Topic: DNA Structure & Function (40 Questions) ---
+            { topic: "DNA Structure & Function", question: "DNA is described as a **double stranded molecule** with a shape known as the:", options: ["Single helix", "Woven ladder", "Double helix", "Quadruple coil"], answer: "Double helix", sourcePage: "Page 3", summary: "DNA (Deoxyribonucleic acid) has a characteristic twisted ladder structure called the **double helix**." },
+            { topic: "DNA Structure & Function", question: "Where in a cell are DNA and chromosomes found?", options: ["Cytoplasm", "Mitochondria", "Nucleus", "Ribosomes"], answer: "Nucleus", sourcePage: "Page 3", summary: "In eukaryotic cells, DNA is tightly packed into **chromosomes** which reside within the **nucleus**." },
+            { topic: "DNA Structure & Function", question: "What are the small units of information that make up our DNA and 'code' for specific traits?", options: ["Chromosomes", "Nucleotides", "Genes", "Alleles"], answer: "Genes", sourcePage: "Page 6", summary: "**Genes** are segments of DNA that contain the instructions for making a functional product, typically a protein." },
+            { topic: "DNA Structure & Function", question: "The genetic code consists of combinations of four chemical units called **nucleotides**. Which base pairs with Adenine (A)?", options: ["Guanine (G)", "Cytosine (C)", "Thymine (T)", "Uracil (U)"], answer: "Thymine (T)", sourcePage: "Page 7", summary: "In DNA, Adenine (A) always pairs with **Thymine (T)**, and Cytosine (C) always pairs with Guanine (G)." },
+            { topic: "DNA Structure & Function", question: "The nitrogenous bases (A, T, C, G) are bound together by what type of chemical bond to form the rungs of the DNA ladder?", options: ["Ionic bonds", "Covalent bonds", "Peptide bonds", "Hydrogen bonds"], answer: "Hydrogen bonds", sourcePage: "Page 7", summary: "The base pairs (A-T and C-G) are held together by relatively weak **hydrogen bonds**, allowing the strands to separate for replication." },
+            { topic: "DNA Structure & Function", question: "In a human cell, how many pairs of chromosomes are there?", options: ["22", "23", "46", "48"], answer: "23", sourcePage: "Page 5", summary: "Humans have **23 pairs** of chromosomes, totaling 46 chromosomes." },
+            { topic: "DNA Structure & Function", question: "What is different about the **last** pair of chromosomes (the 23rd pair)?", options: ["They are much longer.", "They determine biological sex.", "They contain no genes.", "They are only found in males."], answer: "They determine biological sex.", sourcePage: "Page 5", summary: "The 23rd pair are the sex chromosomes (**X and Y**), which determine biological sex." },
+            { topic: "DNA Structure & Function", question: "What does the letter 'C' stand for in the DNA base pairing?", options: ["Cysteine", "Chromium", "Cytosine", "Carbon"], answer: "Cytosine", sourcePage: "Page 7", summary: "The four bases are Adenine (A), Thymine (T), **Cytosine (C)**, and Guanine (G)." },
+            { topic: "DNA Structure & Function", question: "The primary function of genes is to 'code' for traits like eye color, hair color, and:", options: ["Body temperature", "Heart rate", "Height", "Blood pressure"], answer: "Height", sourcePage: "Page 6", summary: "Genes are responsible for inherited physical characteristics like hair color, eye color, and **height**." },
+            { topic: "DNA Structure & Function", question: "What is the full name of DNA?", options: ["Deoxyribonucleic Acid", "Double Nucleus Allele", "Double Nitrogenous Acid", "Deoxy Nucleic Atom"], answer: "Deoxyribonucleic Acid", sourcePage: "Page 3", summary: "DNA stands for **D**eoxy**r**ibo**n**ucleic **A**cid." },
+            { topic: "DNA Structure & Function", question: "Which base pairs with Guanine (G)?", options: ["Adenine (A)", "Thymine (T)", "Uracil (U)", "Cytosine (C)"], answer: "Cytosine (C)", sourcePage: "Page 7", summary: "Guanine (G) always pairs with **Cytosine (C)** in DNA." },
+            { topic: "DNA Structure & Function", question: "A **Chromosome** is essentially a package of DNA found inside the nucleus.", options: ["True", "False"], answer: "True", sourcePage: "Page 3", summary: "Chromosomes are the structures that hold the DNA in a compact form." },
+            { topic: "DNA Structure & Function", question: "The backbone of the DNA double helix is made up of alternating sugar and phosphate groups.", options: ["True", "False"], answer: "True", sourcePage: "Page 3", summary: "This foundational structure supports the paired nitrogenous bases." },
+            { topic: "DNA Structure & Function", question: "A change in the gene sequence is called a:", options: ["Phenotype", "Genotype", "Mutation", "Allele"], answer: "Mutation", sourcePage: "Page 22", summary: "A **mutation** is a permanent change in the DNA sequence of a gene." },
+            { topic: "DNA Structure & Function", question: "The 4 bases of the genetic code are arranged in pairs: $\text{A & T}$ and $\text{C & G}$ and are bound with:", options: ["Phosphate", "Sugar", "Hydrogen", "Carbon"], answer: "Hydrogen", sourcePage: "Page 7", summary: "The bases are held together by **hydrogen** bonds." },
+            { topic: "DNA Structure & Function", question: "If one strand of DNA has the sequence $\text{ATTCG}$, what is the sequence of the complementary strand?", options: ["CGGAT", "TAAGC", "ATTCG", "GCTTA"], answer: "TAAGC", sourcePage: "Page 7", summary: "A pairs with T, and T pairs with A. C pairs with G, and G pairs with C. Thus, $\text{A}\to\text{T}$, $\text{T}\to\text{A}$, $\text{T}\to\text{A}$, $\text{C}\to\text{G}$, $\text{G}\to\text{C}$." },
+            { topic: "DNA Structure & Function", question: "Genes are considered **small units of information** within our DNA.", options: ["True", "False"], answer: "True", sourcePage: "Page 6", summary: "Genes are functional segments of DNA." },
+            { topic: "DNA Structure & Function", question: "The total collection of all of a person's genes is called their:", options: ["Genome", "Allele pool", "Phenotype", "Genotype"], answer: "Genome", sourcePage: "Page 4", summary: "The **Genome** is the complete set of genetic information in an organism." },
+            { topic: "DNA Structure & Function", question: "The number of chromosomes in a typical non-sex cell (somatic cell) is:", options: ["12", "23", "46", "92"], answer: "46", sourcePage: "Page 5", summary: "Humans have 23 pairs, totaling **46** individual chromosomes in every non-sex cell." },
+            { topic: "DNA Structure & Function", question: "The genetic code ultimately decides all:", options: ["Physical appearance", "Environmental factors", "Biological activity", "Social behavior"], answer: "Biological activity", sourcePage: "Page 7", summary: "The instructions in the genetic code govern all cellular and **biological activity**." },
+            { topic: "DNA Structure & Function", question: "The structure of DNA is often compared to a twisted ladder. What forms the **sides** (backbone) of this ladder?", options: ["Nitrogenous bases", "Hydrogen bonds", "Sugar and phosphate groups", "Alleles"], answer: "Sugar and phosphate groups", sourcePage: "Page 3", summary: "The sides of the double helix are formed by alternating **sugar and phosphate groups**." },
+            { topic: "DNA Structure & Function", question: "What forms the **rungs** (steps) of the DNA twisted ladder?", options: ["Sugar molecules", "Phosphate bonds", "Base pairs ($\text{A-T}$ and $\text{C-G}$)", "Ribosomes"], answer: "Base pairs ($\text{A-T}$ and $\text{C-G}$)", sourcePage: "Page 7", summary: "The rungs are formed by the two complementary **nitrogenous bases** held together by hydrogen bonds." },
+            { topic: "DNA Structure & Function", question: "How many distinct types of nucleotides are used to create the genetic code in DNA?", options: ["Two", "Three", "Four", "Five"], answer: "Four", sourcePage: "Page 7", summary: "The four nucleotides are Adenine ($\text{A}$), Thymine ($\text{T}$), Cytosine ($\text{C}$), and Guanine ($\text{G}$)." },
+            { topic: "DNA Structure & Function", question: "If the total number of chromosomes in a human gamete (sex cell) is $\text{23}$, what is the total number of chromosomes in a human somatic (body) cell?", options: ["23", "46", "69", "92"], answer: "46", sourcePage: "Page 5", summary: "Somatic cells contain the full diploid number of **46** chromosomes (23 pairs)." },
+            { topic: "DNA Structure & Function", question: "The information stored in genes is used to create **proteins**, which carry out most of the body's functions.", options: ["True", "False"], answer: "True", sourcePage: "Page 6", summary: "Genes are the instruction manuals for building proteins." },
+            { topic: "DNA Structure & Function", question: "A $\text{GMC}$ guideline states that disclosure of information may be justified if failure to do so may expose others to a risk of **death or serious harm**.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "This is the core public interest criterion for overriding patient confidentiality." },
+            { topic: "DNA Structure & Function", question: "Which of the four bases is represented by the letter 'T' in the genetic code?", options: ["Tryptophan", "Thymine", "Tyrosine", "Threonine"], answer: "Thymine", sourcePage: "Page 7", summary: "The letter 'T' stands for **Thymine**." },
+            { topic: "DNA Structure & Function", question: "Which of the four bases is represented by the letter 'G' in the genetic code?", options: ["Glutamine", "Glycine", "Guanine", "Glucose"], answer: "Guanine", sourcePage: "Page 7", summary: "The letter 'G' stands for **Guanine**." },
+            { topic: "DNA Structure & Function", question: "If a segment of DNA contains $\text{30\%}$ Adenine ($\text{A}$), what percentage of the segment must be Cytosine ($\text{C}$)?", options: ["$20\%$", "$30\%$", "$40\%$", "$70\%$"], answer: "$20\%$", sourcePage: "Page 7", summary: "If $\text{A}$ is $\text{30\%}$, then $\text{T}$ is $\text{30\%}$ (total $\text{60\%}$). The remaining $\text{40\%}$ is split between $\text{C}$ and $\text{G}$, making $\text{C}$ **$20\%$**." },
+            { topic: "DNA Structure & Function", question: "The $\text{X}$ and $\text{Y}$ chromosomes, which determine sex, are the two parts of which chromosome pair?", options: ["21st pair", "22nd pair", "23rd pair", "1st pair"], answer: "23rd pair", sourcePage: "Page 5", summary: "The sex chromosomes make up the **23rd pair**." },
+            { topic: "DNA Structure & Function", question: "A **gene** is a specific sequence of nucleotides that codes for a functional product.", options: ["True", "False"], answer: "True", sourcePage: "Page 6", summary: "Genes are defined by their nucleotide sequence and functional output." },
+            { topic: "DNA Structure & Function", question: "The term $\text{Deoxyribonucleic}$ refers to the type of **sugar** found in the DNA backbone.", options: ["True", "False"], answer: "True", sourcePage: "Page 3", summary: "The 'deoxyribo' part refers to the deoxyribose sugar molecule." },
+            { topic: "DNA Structure & Function", question: "A single chromosome is essentially composed of one long, continuous molecule of DNA coiled around proteins.", options: ["True", "False"], answer: "True", sourcePage: "Page 3", summary: "DNA is highly condensed and coiled to form a chromosome." },
+            { topic: "DNA Structure & Function", question: "A **mutation** is the underlying cause of many genetic diseases, including Sickle Cell Anemia.", options: ["True", "False"], answer: "True", sourcePage: "Page 22", summary: "Genetic diseases result from errors (mutations) in the DNA sequence." },
+            { topic: "DNA Structure & Function", question: "The $\text{A}$ and $\text{T}$ bases are held together by **two** hydrogen bonds, while the $\text{C}$ and $\text{G}$ bases are held together by **three** hydrogen bonds.", options: ["True", "False"], answer: "True", sourcePage: "Page 7", summary: "$\text{A-T}$ pairs are slightly weaker than $\text{C-G}$ pairs." },
+            { topic: "DNA Structure & Function", question: "Which term refers to the structure that bundles DNA inside the nucleus of a cell?", options: ["Allele", "Gene", "Chromosome", "Mitochondrion"], answer: "Chromosome", sourcePage: "Page 3", summary: "DNA is organized into **chromosomes**." },
+            { topic: "DNA Structure & Function", question: "In the context of the genetic code, $\text{A}$ and $\text{T}$ are $\text{3}$-ring structures, and $\text{C}$ and $\text{G}$ are $\text{2}$-ring structures.", options: ["True", "False"], answer: "False", sourcePage: "Page 7", summary: "This is incorrect. $\text{A}$ and $\text{G}$ are $\text{2}$-ring Purines; $\text{C}$ and $\text{T}$ are $\text{1}$-ring Pyrimidines." },
+            { topic: "DNA Structure & Function", question: "The genetic code decides all **biological activity**, including controlling the synthesis of functional products.", options: ["True", "False"], answer: "True", sourcePage: "Page 7", summary: "The gene dictates the function." },
+            { topic: "DNA Structure & Function", question: "A **Genotype** is the observable physical appearance of a trait.", options: ["True", "False"], answer: "False", sourcePage: "Page 12", summary: "The observable appearance is the **Phenotype**." },
+            { topic: "DNA Structure & Function", question: "The process of genetic information being used to create a protein is often called gene expression.", options: ["True", "False"], answer: "True", sourcePage: "Page 6", summary: "Genes code for the proteins that produce the trait." },
+            { topic: "DNA Structure & Function", question: "A $\text{46, XX}$ karyotype indicates a typically developing female.", options: ["True", "False"], answer: "True", sourcePage: "Page 5", summary: "The $\text{46}$ is the total chromosome count, and $\text{XX}$ denotes female sex chromosomes." },
+
+            // --- Topic: Inheritance & Mendelian Genetics (40 Questions) ---
+            { topic: "Inheritance & Mendelian Genetics", question: "What term describes the two alleles an organism has inherited for a particular gene?", options: ["Phenotype", "Allele", "Genotype", "Chromosomes"], answer: "Genotype", sourcePage: "Page 9", summary: "The **Genotype** is the unique sequence of DNA that defines the specific pair of alleles an individual possesses (e.g., BB, Bb, bb)." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If both alleles for a gene are **identical** (e.g., $\text{BB}$ or $\text{bb}$), the individual is classified as:", options: ["Heterozygous", "Polygenic", "Homozygous", "Dominant"], answer: "Homozygous", sourcePage: "Page 8", summary: "**Homozygous** means having two identical alleles for a particular gene." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If both alleles for a gene are **different** (e.g., $\text{Bb}$), the individual is classified as:", options: ["Homozygous", "Heterozygous", "Recessive", "Phenotypic"], answer: "Heterozygous", sourcePage: "Page 8", summary: "**Heterozygous** means having two different alleles for a particular gene." },
+            { topic: "Inheritance & Mendelian Genetics", question: "How many alleles are needed for a **Dominant** trait to be expressed?", options: ["Zero", "One", "Two", "Three"], answer: "One", sourcePage: "Page 10", summary: "Only **ONE** allele (either heterozygous or homozygous dominant) is needed for a dominant trait to be expressed." },
+            { topic: "Inheritance & Mendelian Genetics", question: "How many alleles are needed for a **Recessive** trait to be expressed?", options: ["Zero", "One", "Two", "Three"], answer: "Two", sourcePage: "Page 10", summary: "**TWO** recessive alleles (homozygous recessive) are required for the recessive trait to be observable." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The observable characteristics in an organism (e.g., blue eyes, dark hair) are referred to as the:", options: ["Genotype", "Allele", "Phenotype", "Genome"], answer: "Phenotype", sourcePage: "Page 12", summary: "The **Phenotype** is the result of gene expression—what is physically observable." },
+            { topic: "Inheritance & Mendelian Genetics", question: "Alleles are described as **different versions of genes** that lead to different traits (e.g., brown vs. blue eyes).", options: ["True", "False"], answer: "True", sourcePage: "Page 8", summary: "Alleles are variations in the gene's sequence, leading to different traits." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If Brown eyes ($\text{B}$) are dominant and Blue eyes ($\text{b}$) are recessive, what phenotype results from the genotype $\text{Bb}$?", options: ["Blue eyes", "Brown eyes", "Green eyes", "No eyes"], answer: "Brown eyes", sourcePage: "Page 11", summary: "Since Brown ($\text{B}$) is dominant, having one dominant allele means the person will have **Brown eyes**." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If a widow's peak is dominant, and an individual carries the alleles for both widow's peak and straight hairline, the resulting phenotype is a widow's peak. This confirms the widow's peak allele is:", options: ["Recessive", "Inert", "Co-dominant", "Dominant"], answer: "Dominant", sourcePage: "Page 15, 16", summary: "The ability to mask the straight hairline allele confirms it is **dominant**." },
+            { topic: "Inheritance & Mendelian Genetics", question: "In Punnett Squares, what probability percentage is represented by each of the four squares?", options: ["$10\%$", "$25\%$", "$50\%$", "$100\%$"], answer: "$25\%$", sourcePage: "Page 13", summary: "Each square represents a **$25\%$** chance of that genotype occurring in the offspring." },
+            { topic: "Inheritance & Mendelian Genetics", question: "For the alleles $\text{E}$ (free earlobes - dominant) and $\text{e}$ (attached earlobes - recessive), what is the appropriate letter representation for the recessive allele?", options: ["$\text{E}$ (Capital)", "$\text{e}$ (Lowercase)", "$\text{A}$ (Capital)", "$\text{a}$ (Lowercase)"], answer: "$\text{e}$ (Lowercase)", sourcePage: "Page 17, 18", summary: "The recessive form is always represented by the **lowercase** version of the same letter." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If both parents have curly hair ($\text{Hh}$), what is the chance their child will have straight hair ($\text{hh}$)?", options: ["$0\%$", "$25\%$", "$50\%$", "$75\%$"], answer: "$25\%$", sourcePage: "Page 19, 20", summary: "In an $\text{Hh} \times \text{Hh}$ cross, there is a $\text{1}$ in $\text{4}$ ($\mathbf{25\%}$) chance of producing the homozygous recessive genotype ($\text{hh}$)." },
+            { topic: "Inheritance & Mendelian Genetics", question: "Which term refers to the unique sequence of DNA of an individual?", options: ["Phenotype", "Genotype", "Allele", "Trait"], answer: "Genotype", sourcePage: "Page 9", summary: "The **Genotype** is the specific genetic makeup (DNA sequence)." },
+            { topic: "Inheritance & Mendelian Genetics", question: "A genotype of $\text{BB}$ (Brown eyes) is an example of:", options: ["Heterozygous dominant", "Homozygous recessive", "Homozygous dominant", "Pure recessive"], answer: "Homozygous dominant", sourcePage: "Page 11", summary: "Two identical dominant alleles." },
+            { topic: "Inheritance & Mendelian Genetics", question: "A trait that is only expressed when an individual has two copies of the allele is termed:", options: ["Dominant", "Recessive", "Co-dominant", "Masked"], answer: "Recessive", sourcePage: "Page 10", summary: "This is the definition of a **Recessive** trait." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The study of **individual genes** and their role in inheritance is known as:", options: ["Genomics", "Proteomics", "Genetics", "Cytology"], answer: "Genetics", sourcePage: "Page 4", summary: "**Genetics** is the study of single genes and their effects." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If the mother is $\text{BB}$ and the father is $\text{bb}$, what percentage of offspring will be heterozygous ($\text{Bb}$)?", options: ["$0\%$", "$25\%$", "$50\%$", "$100\%$"], answer: "$100\%$", sourcePage: "Page 13", summary: "All offspring will inherit $\text{B}$ from the mother and $\text{b}$ from the father, resulting in $\mathbf{100\%}$ $\text{Bb}$." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The trait for free earlobes ($\text{E}$) is dominant over attached earlobes ($\text{e}$). Which genotype would result in attached earlobes?", options: ["$\text{EE}$", "$\text{Ee}$", "$\text{eE}$", "$\text{ee}$"], answer: "$\text{ee}$", sourcePage: "Page 17", summary: "Attached earlobes are recessive, requiring the **homozygous recessive** genotype ($\text{ee}$)." },
+            { topic: "Inheritance & Mendelian Genetics", question: "In the 'Rock, Paper, Scissors, Traits' game, the open hand gesture represents which type of allele?", options: ["Recessive", "Dominant", "Sex-linked", "Mutated"], answer: "Dominant", sourcePage: "Page 21", summary: "The instructions state: 'open hand = **dominant**'." },
+            { topic: "Inheritance & Mendelian Genetics", question: "A Punnett Square is a tool used in Mendelian Genetics to predict the possible **genotypes** of offspring.", options: ["True", "False"], answer: "True", sourcePage: "Page 13", summary: "Punnett Squares visually represent and predict the genetic outcomes of a cross." },
+            { topic: "Inheritance & Mendelian Genetics", question: "What is the genotype of an individual who is a carrier for a recessive trait (like Cystic Fibrosis - $\text{Cc}$)?", options: ["Homozygous dominant", "Homozygous recessive", "Heterozygous", "Polygenic"], answer: "Heterozygous", sourcePage: "Page 8", summary: "A **Heterozygous** individual possesses one normal and one recessive allele, making them a carrier." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If curly hair ($\text{H}$) is dominant to straight hair ($\text{h}$), a person with the $\text{Hh}$ genotype would have which phenotype?", options: ["Straight hair", "Curly hair", "Wavy hair", "Baldness"], answer: "Curly hair", sourcePage: "Page 19", summary: "The presence of the dominant $\text{H}$ allele results in **Curly hair**." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If a mother is heterozygous ($\text{Bb}$) and the father is homozygous recessive ($\text{bb}$), what is the chance of having a $\text{bb}$ offspring?", options: ["$0\%$", "$25\%$", "$50\%$", "$100\%$"], answer: "$50\%$", sourcePage: "Page 13", summary: "A $\text{Bb} \times \text{bb}$ cross yields $\text{2}$ $\text{Bb}$ ($\text{50\%}$) and $\text{2}$ $\text{bb}$ ($\mathbf{50\%}$)." },
+            { topic: "Inheritance & Mendelian Genetics", question: "In the Punnett Square for $\text{Bb} \times \text{Bb}$, what is the phenotypic ratio of Brown eyes to Blue eyes?", options: ["$\text{1:3}$", "$\text{3:1}$", "$\text{2:2}$", "$\text{4:0}$"], answer: "$\text{3:1}$", sourcePage: "Page 14", summary: "Genotypes $\text{BB}$, $\text{Bb}$, $\text{Bb}$ all show the dominant Brown phenotype, and $\text{bb}$ shows the recessive Blue phenotype, resulting in a **$\text{3:1}$** ratio." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If a trait is **Recessive**, the phenotype is observable only when the organism is:", options: ["Homozygous dominant", "Heterozygous", "Homozygous recessive", "A carrier"], answer: "Homozygous recessive", sourcePage: "Page 10", summary: "Two copies of the recessive allele are needed for expression." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The appropriate letter representation for a **dominant** free earlobe allele is the:", options: ["Lowercase 'e'", "Capital 'E'", "Capital 'A'", "Lowercase 'a'"], answer: "Capital 'E'", sourcePage: "Page 17, 18", summary: "Dominant alleles are always represented by a **capital letter**." },
+            { topic: "Inheritance & Mendelian Genetics", question: "A Punnett Square for a monohybrid cross involves two genes.", options: ["True", "False"], answer: "False", sourcePage: "Page 13", summary: "A monohybrid cross involves tracking the inheritance of only **one gene**." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If straight hairline ($\text{s}$) is recessive and widow's peak ($\text{W}$) is dominant, what phenotype results from the $\text{WW}$ genotype?", options: ["Straight hairline", "Widow's peak", "Baldness", "Receding hairline"], answer: "Widow's peak", sourcePage: "Page 15", summary: "Homozygous dominant ($\text{WW}$) always expresses the **dominant** phenotype." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If both parents are homozygous dominant ($\text{BB}$ and $\text{BB}$), what is the probability of having a recessive offspring ($\text{bb}$)?", options: ["$0\%$", "$25\%$", "$50\%$", "$100\%$"], answer: "$0\%$", sourcePage: "Page 13", summary: "Neither parent carries the recessive allele, so the probability is **$0\%$**." },
+            { topic: "Inheritance & Mendelian Genetics", question: "Which term is used for the specific versions of genes (e.g., $\text{B}$ or $\text{b}$)?", options: ["Genotype", "Phenotype", "Alleles", "Chromosomes"], answer: "Alleles", sourcePage: "Page 8", summary: "Alleles are the variant forms of a gene." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The fact that traits are passed down from parents to offspring is a core concept of Mendelian **Inheritance**.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "Mendelian genetics established the basic laws of inheritance." },
+            { topic: "Inheritance & Mendelian Genetics", question: "In the example provided, if both parents have brown eyes ($\text{Bb}$), what is the chance their child will have brown eyes?", options: ["$25\%$", "$50\%$", "$75\%$", "$100\%$"], answer: "$75\%$", sourcePage: "Page 14", summary: "The $\text{Bb} \times \text{Bb}$ cross yields a $\text{3:1}$ phenotypic ratio, meaning **$75\%$** brown eyes." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The $\text{Aa}$ genotype is described as **heterozygous** because the two alleles are different.", options: ["True", "False"], answer: "True", sourcePage: "Page 8", summary: "Heterozygous means having one dominant ($\text{A}$) and one recessive ($\text{a}$) allele." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The visible expression of the genetic makeup is the **Phenotype**.", options: ["True", "False"], answer: "True", sourcePage: "Page 12", summary: "Phenotype is what is observable in an organism (e.g., hair colour)." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If the mother has the genotype $\text{AA}$ and the father has $\text{Aa}$, the chance of having a homozygous recessive ($\text{aa}$) child is:", options: ["$0\%$", "$25\%$", "$50\%$", "$100\%$"], answer: "$0\%$", sourcePage: "Page 13", summary: "Since the mother does not carry the $\text{a}$ allele, it is impossible to have an $\text{aa}$ child." },
+            { topic: "Inheritance & Mendelian Genetics", question: "Which genotype represents a person who is **homozygous recessive** for straight hair ($\text{h}$)?", options: ["$\text{HH}$", "$\text{Hh}$", "$\text{hh}$", "$\text{HS}$"], answer: "$\text{hh}$", sourcePage: "Page 19", summary: "Homozygous recessive requires two identical lowercase alleles." },
+            { topic: "Inheritance & Mendelian Genetics", question: "For a dominant trait, a $\text{100\%}$ probability of expression requires that at least one parent is:", options: ["Homozygous recessive", "Heterozygous", "Homozygous dominant", "A carrier"], answer: "Homozygous dominant", sourcePage: "Page 10", summary: "If at least one parent is **Homozygous dominant** ($\text{AA}$), all offspring will inherit at least one $\text{A}$ and express the trait." },
+            { topic: "Inheritance & Mendelian Genetics", question: "The term **Phenotype** refers to the result of the expression of one or more genes.", options: ["True", "False"], answer: "True", sourcePage: "Page 12", summary: "Phenotype is the observable result of genetic expression." },
+            { topic: "Inheritance & Mendelian Genetics", question: "If a $\text{Bb} \times \text{bb}$ cross results in an offspring with the $\text{Bb}$ genotype, the phenotype will be the **dominant** trait.", options: ["True", "False"], answer: "True", sourcePage: "Page 10", summary: "The presence of the capital letter $\text{B}$ ensures the dominant trait is expressed." },
+            { topic: "Inheritance & Mendelian Genetics", question: "Which term is used for two identical alleles?", options: ["Heteroallelic", "Allelic", "Homozygous", "Heterozygous"], answer: "Homozygous", sourcePage: "Page 8", summary: "**Homozygous** means the alleles are identical." },
+            { topic: "Inheritance & Mendelian Genetics", question: "Which example from the quiz is a dominant trait?", options: ["Blue eyes", "Attached earlobes", "Straight hairline", "Widow's peak"], answer: "Widow's peak", sourcePage: "Page 15", summary: "**Widow's peak** is explicitly stated as dominant." },
+
+            // --- Topic: Genetics vs. Genomics (20 Questions) ---
+            { topic: "Genetics vs. Genomics", question: "**Genetics** is the study of individual genes and their role in inheritance.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "**Genetics** traditionally focuses on single genes." },
+            { topic: "Genetics vs. Genomics", question: "**Genomics** is the study of **all** of a person's genes and how they interact with each other.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "**Genomics** takes a holistic view, studying the entire genome." },
+            { topic: "Genetics vs. Genomics", question: "Which field studies how genes interact with a person's **environment**?", options: ["Genetics", "Proteomics", "Cytology", "Genomics"], answer: "Genomics", sourcePage: "Page 4", summary: "**Genomics** considers the complex interactions between the genes and the environment (e.g., diet, lifestyle)." },
+            { topic: "Genetics vs. Genomics", question: "Studying the cause of a complex disease like **asthma** is typically achieved through:", options: ["Genetics", "Allele study", "Genomics", "Mendelian rules"], answer: "Genomics", sourcePage: "Page 4", summary: "Complex diseases involve multiple genes and environmental factors, requiring the broader study of **genomics**." },
+            { topic: "Genetics vs. Genomics", question: "The study focusing on the effects of a single gene on a disease like Huntington's is an example of:", options: ["Genomics", "Genetics", "Cytology", "Phenotype study"], answer: "Genetics", sourcePage: "Page 4", summary: "Single-gene disorders fall under the umbrella of **Genetics**." },
+            { topic: "Genetics vs. Genomics", question: "Which field studies the entire set of genetic instructions (the **genome**)?", options: ["Allele study", "Genetics", "Chromosomal analysis", "Genomics"], answer: "Genomics", sourcePage: "Page 4", summary: "**Genomics** is defined as the study of the entire genome." },
+            { topic: "Genetics vs. Genomics", question: "Genetics primarily focuses on the **role of genes in inheritance**.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "This is a core concept of genetics." },
+            { topic: "Genetics vs. Genomics", question: "Genomics typically focuses on how multiple genes contribute to **complex diseases**.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "Genomics is essential for understanding multifactorial disorders." },
+            { topic: "Genetics vs. Genomics", question: "A patient's family history of a single, highly heritable trait (like having a cleft chin) would be studied under the principles of:", options: ["Genomics", "Molecular Biology", "Genetics", "Environmental Science"], answer: "Genetics", sourcePage: "Page 4", summary: "Single-gene traits are explained by classical **Genetics**." },
+            { topic: "Genetics vs. Genomics", question: "The study of the relationship between an individual's genetic variation and their drug response is a key application of:", options: ["Genetics", "Pharmacogenomics", "Cytology", "Phenotype analysis"], answer: "Pharmacogenomics", sourcePage: "Page 2", summary: "Pharmacogenomics (a subset of genomics) is a key application in understanding drug response." },
+            { topic: "Genetics vs. Genomics", question: "Which term refers to the field that studies the entirety of the DNA in a cell, including all genes and non-coding regions?", options: ["Genetics", "Genomics", "Allele study", "Cytology"], answer: "Genomics", sourcePage: "Page 4", summary: "**Genomics** encompasses the entire genome." },
+            { topic: "Genetics vs. Genomics", question: "Which field would be used to study the genetic predisposition to a common condition like **Type 2 Diabetes** (a complex, multi-gene disorder)?", options: ["Genetics", "Mendelian analysis", "Genomics", "Single gene study"], answer: "Genomics", sourcePage: "Page 4", summary: "Complex diseases require the holistic approach of **Genomics**." },
+            { topic: "Genetics vs. Genomics", question: "If a scientist is studying the inheritance pattern of a single-gene disorder like Cystic Fibrosis, they are primarily engaging in:", options: ["Genomics", "Pharmacogenomics", "Genetics", "Population genetics"], answer: "Genetics", sourcePage: "Page 4", summary: "The study of single genes and their effects is **Genetics**." },
+            { topic: "Genetics vs. Genomics", question: "Genomics research looks at the interaction between genes and the environment, which can explain variations in health outcomes.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "The gene-environment interaction is a core concept in genomics." },
+            { topic: "Genetics vs. Genomics", question: "The difference between genetics and genomics lies in the scope: one focuses on individual genes, the other on the whole **genome**.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "This summarizes the key distinction provided in the source material." },
+            { topic: "Genetics vs. Genomics", question: "Which field's learning objective includes explaining how **genetic and genomic factors** influence the development of common health conditions?", options: ["Genetics", "Genomics", "Molecular biology", "Both"], answer: "Both", sourcePage: "Page 2", summary: "The learning outcomes specifically refer to both **genetic and genomic factors**." },
+            { topic: "Genetics vs. Genomics", question: "The study of the effect of a single gene ($\text{CFTR}$) on Cystic Fibrosis is an example of **Genetics**.", options: ["True", "False"], answer: "True", sourcePage: "Page 4", summary: "It focuses on the effect of one particular gene." },
+            { topic: "Genetics vs. Genomics", question: "Pharmacogenomics is a specialized area that falls under the umbrella of:", options: ["Genetics", "Mendelian inheritance", "Genomics", "Cytology"], answer: "Genomics", sourcePage: "Page 4", summary: "Pharmacogenomics uses whole-genome data to predict drug response." },
+            { topic: "Genetics vs. Genomics", question: "The study of a single trait like eye color is considered a task for:", options: ["Genomics", "Genetics", "Population biology", "Environmental science"], answer: "Genetics", sourcePage: "Page 4", summary: "Single, Mendelian traits are core **Genetics** topics." },
+            { topic: "Genetics vs. Genomics", question: "Genomics often studies diseases that are caused by the effects of multiple genes, which are known as:", options: ["Monogenic disorders", "Polygenic disorders", "Recessive disorders", "Sex-linked disorders"], answer: "Polygenic disorders", sourcePage: "Page 4", summary: "**Polygenic disorders** (like asthma) involve multiple genes, making them a focus for genomics." },
+
+            // --- Topic: Genetic Mutations & Sickle Cell (25 Questions) ---
+            { topic: "Genetic Mutations & Sickle Cell", question: "A **Genetic Mutation** is defined as a permanent change in the DNA sequence of a gene.", options: ["True", "False"], answer: "True", sourcePage: "Page 22", summary: "This is the precise definition of a genetic mutation." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "Sickle Cell Anemia is caused by a mutation in the gene that helps make:", options: ["Insulin", "Collagen", "Hemoglobin", "Keratin"], answer: "Hemoglobin", sourcePage: "Page 22", summary: "The mutation affects the protein **hemoglobin**, which carries oxygen in red blood cells." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The mutation that causes Sickle Cell Anemia results in red blood cells becoming:", options: ["Too large", "Rigid and misshapen", "Too numerous", "Transparent"], answer: "Rigid and misshapen", sourcePage: "Page 22", summary: "The altered hemoglobin causes the red blood cells to stiffen and assume a **sickle or crescent shape**." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "In the context of Sickle Cell, what does the genotype $\text{Ss}$ represent?", options: ["Has sickle cell disease", "Carrier of the sickle cell trait", "Does not have the disease", "Only found in females"], answer: "Carrier of the sickle cell trait", sourcePage: "Page 23", summary: "**$\text{Ss}$** indicates a heterozygous state, meaning the individual is a **carrier** but generally asymptomatic." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "In the context of Sickle Cell, what does the genotype $\text{SS}$ represent?", options: ["Carrier of the trait", "Does not have the disease", "Has sickle cell disease", "Is immune to the disease"], answer: "Has sickle cell disease", sourcePage: "Page 23", summary: "**$\text{SS}$** (homozygous dominant in the notation provided) represents having the full **sickle cell disease**." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "In the context of Sickle Cell, what does the genotype $\text{ss}$ represent?", options: ["Has the disease", "Carrier of the trait", "Does not have the disease and is not a carrier", "Is only found in males"], answer: "Does not have the disease and is not a carrier", sourcePage: "Page 23", summary: "**$\text{ss}$** (homozygous recessive) represents a normal, unaffected individual." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The sickled, misshapen red blood cells can block blood vessels, leading to periods of severe pain known as a:", options: ["Hypoxic episode", "Vaso-occlusive crisis", "Anemia attack", "Genetic breakdown"], answer: "Vaso-occlusive crisis", sourcePage: "Page 22", summary: "The rigidity of the cells leads to blockages (occlusion) in small vessels." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "Sickle cell is an example of a single-gene disorder that follows which inheritance pattern?", options: ["Polygenic", "Dominant", "Recessive", "Sex-linked"], answer: "Recessive", sourcePage: "Page 23", summary: "The full disease requires two copies of the affected allele, fitting the pattern of a **recessive** disorder." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The mutated hemoglobin gene affects the shape and function of:", options: ["White blood cells", "Platelets", "Red blood cells", "Nerve cells"], answer: "Red blood cells", sourcePage: "Page 22", summary: "The disease primarily affects the function of **Red Blood Cells (RBCs)**." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "Sickle Cell Anemia is a disease caused by a mutation in a:", options: ["Chromosome", "Gene", "Allele", "Protein"], answer: "Gene", sourcePage: "Page 22", summary: "The disease is caused by a mutation in the **gene** that codes for the hemoglobin protein." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "If two parents are carriers for the sickle cell trait ($\text{Ss} \times \text{Ss}$), what is the percentage chance of having a child with the full disease ($\text{SS}$)?", options: ["$0\%$", "$25\%$", "$50\%$", "$75\%$"], answer: "$25\%$", sourcePage: "Page 23", summary: "The $\text{Ss} \times \text{Ss}$ cross yields $\text{1}$ $\text{SS}$ out of $\text{4}$ possibilities, which is **$25\%$**." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "If a carrier ($\text{Ss}$) mates with an unaffected person ($\text{ss}$), what percentage of their children will be carriers?", options: ["$0\%$", "$25\%$", "$50\%$", "$100\%$"], answer: "$50\%$", sourcePage: "Page 23", summary: "The cross $\text{Ss} \times \text{ss}$ yields $\text{50\%}$ $\text{Ss}$ (carriers) and $\text{50\%}$ $\text{ss}$ (unaffected)." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The red blood cells of a person with sickle cell disease are rigid, leading to problems with oxygen transport.", options: ["True", "False"], answer: "True", sourcePage: "Page 22", summary: "The rigid, sticky cells struggle to move through small capillaries." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "What is the primary problem caused by the misshapen red blood cells in Sickle Cell Anemia?", options: ["Excessive white blood cell production", "Blocking of blood flow in small vessels", "Overproduction of hemoglobin", "Immune system failure"], answer: "Blocking of blood flow in small vessels", sourcePage: "Page 22", summary: "The main clinical problem is the **blockage of blood vessels** ($\text{vaso-occlusion}$)." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "A person with the $\text{Ss}$ genotype has the sickle cell trait and is generally asymptomatic, but may show symptoms under extreme stress.", options: ["True", "False"], answer: "True", sourcePage: "Page 23", summary: "Carriers are typically healthy but may have issues under severe $\text{O}_2$ deprivation." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "Sickle cell anemia is typically diagnosed through a blood test that examines the shape of the red blood cells and the hemoglobin.", options: ["True", "False"], answer: "True", sourcePage: "Page 22", summary: "Diagnosis relies on observing the abnormal cell shape and identifying the mutated hemoglobin." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The primary function of the hemoglobin protein is to transport:", options: ["Carbon Dioxide", "Nutrients", "Oxygen", "Water"], answer: "Oxygen", sourcePage: "Page 22", summary: "Hemoglobin in red blood cells is responsible for transporting **oxygen**." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "If an affected individual ($\text{SS}$) mates with an unaffected non-carrier ($\text{ss}$), all offspring will be:", options: ["Affected ($\text{SS}$)", "Carriers ($\text{Ss}$)", "Unaffected ($\text{ss}$)", "A mix of all three"], answer: "Carriers ($\text{Ss}$)", sourcePage: "Page 23", summary: "The cross $\text{SS} \times \text{ss}$ yields $\text{100\%}$ **$\text{Ss}$** (carriers)." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "A genetic mutation that changes only a single base in the DNA sequence is called a:", options: ["Chromosomal mutation", "Point mutation", "Frameshift mutation", "Deletion"], answer: "Point mutation", sourcePage: "Page 22", summary: "The Sickle Cell mutation is a classic example of a **point mutation** (single base change)." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "Sickle Cell Anemia is caused by the inheritance of two copies of the mutated gene (genotype $\text{SS}$ in the provided notation).", options: ["True", "False"], answer: "True", sourcePage: "Page 23", summary: "The disease state requires the inheritance of the affected allele from both parents." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The $\text{S}$ allele in the Sickle Cell notation ($\text{Ss}, \text{SS}, \text{ss}$) represents the presence of the:", options: ["Unaffected gene", "Mutated gene", "Dominant gene", "Recessive gene"], answer: "Mutated gene", sourcePage: "Page 23", summary: "The presence of $\text{S}$ is associated with the **Sickle Cell trait/disease**." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The mutation causes red blood cells to become rigid and **misshapen**.", options: ["True", "False"], answer: "True", sourcePage: "Page 22", summary: "The characteristic sickle shape is a hallmark of the disease." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "If the genotype is $\text{Ss}$ (carrier), the patient will still have some normal hemoglobin.", options: ["True", "False"], answer: "True", sourcePage: "Page 23", summary: "The carrier state involves producing both normal and abnormal hemoglobin." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "The primary clinical presentation of Sickle Cell Anemia involves chronic pain and tissue damage due to poor circulation.", options: ["True", "False"], answer: "True", sourcePage: "Page 22", summary: "The blocked blood flow leads to chronic organ damage and painful crises." },
+            { topic: "Genetic Mutations & Sickle Cell", question: "What percentage of offspring will be carriers ($\text{Ss}$) if one parent has the disease ($\text{SS}$) and the other is a carrier ($\text{Ss}$)?", options: ["$25\%$", "$50\%$", "$75\%$", "$100\%$"], answer: "$50\%$", sourcePage: "Page 23", summary: "The cross $\text{SS} \times \text{Ss}$ yields $\text{50\%}$ $\text{SS}$ and **$50\%$ $\text{Ss}$ (carriers)**." },
+
+            // --- Topic: Nursing & Ethical Responsibilities (25 Questions) ---
+            { topic: "Nursing & Ethical Responsibilities", question: "According to $\text{GMC}$ guidance, disclosing a patient's personal information without consent may be justified in exceptional cases if failure to do so could expose others to a risk of:", options: ["Financial loss", "Minor illness", "Death or serious harm", "Emotional distress"], answer: "Death or serious harm", sourcePage: "Page 27", summary: "The public interest must outweigh confidentiality only if there is a risk of **death or serious harm**." },
+            { topic: "Nursing & Ethical Responsibilities", question: "When applying family history information, the primary goal for nurses is to identify potential **health risks** in patient scenarios.", options: ["True", "False"], answer: "True", sourcePage: "Page 2", summary: "Identifying **potential health risks** is a core learning outcome for nurses using genetic information." },
+            { topic: "Nursing & Ethical Responsibilities", question: "When deciding whether to disclose confidential information, nurses must consider the potential harm to **trust** in doctors generally.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "This is a key consideration: disclosure should not undermine public trust in the healthcare profession." },
+            { topic: "Nursing & Ethical Responsibilities", question: "Nurses are professionally responsible for supporting patients undergoing genetic testing or:", options: ["Surgery", "Vaccination", "Counseling", "Radiography"], answer: "Counseling", sourcePage: "Page 2", summary: "Supporting patients through genetic testing and **counseling** is a specific ethical responsibility." },
+            { topic: "Nursing & Ethical Responsibilities", question: "What should a nurse consider when deciding if disclosure is justified, even if the patient has refused consent?", options: ["The nurse's personal opinion", "The cost of treatment", "The potential benefit to society from the release of information", "The patient's current insurance status"], answer: "The potential benefit to society from the release of information", sourcePage: "Page 27", summary: "The benefit to an individual or society is a factor weighed against the patient's confidentiality rights." },
+            { topic: "Nursing & Ethical Responsibilities", question: "Which case is cited in the presentation regarding the legal and ethical conflict of disclosing genetic information to relatives?", options: ["Roe v. Wade", "ABC case", "Miranda v. Arizona", "Donoghue v. Stevenson"], answer: "ABC case", sourcePage: "Page 27", summary: "The **ABC case** is a reference point for the legal complexities of disclosing genetic risks to family members." },
+            { topic: "Nursing & Ethical Responsibilities", question: "A primary ethical responsibility for nurses is to ensure they use the minimum necessary **intrusion** when confidentiality must be breached.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "If privacy must be breached, it should be done with the minimum possible intrusion to achieve the benefit." },
+            { topic: "Nursing & Ethical Responsibilities", question: "Understanding genetics is important for nurses because it influences the development and **management** of common health conditions.", options: ["True", "False"], answer: "True", sourcePage: "Page 2", summary: "Genetic factors affect how conditions develop and how treatments (management) should be tailored." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The $\text{GMC}$ guidelines allow disclosure without consent ONLY if it is not practicable or appropriate to seek consent, and in **exceptional cases** where the patient has refused consent.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "Disclosure against patient wishes is only permissible in **exceptional cases** and must involve a public interest test." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The potential harm or distress to the patient arising from the disclosure must be considered when evaluating the need to break confidentiality.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "The potential negative impact on the patient's trust and engagement with treatment is a critical consideration." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The nurse's role in genetic counselling includes providing emotional and practical support to the patient.", options: ["True", "False"], answer: "True", sourcePage: "Page 2", summary: "Supporting patients emotionally is a key part of the nurse's role." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The concept of **Confidentiality** is generally upheld in patient care, but genetic information presents unique ethical challenges due to risks to relatives.", options: ["True", "False"], answer: "True", sourcePage: "Page 25", summary: "Genetic risk information often involves third parties (family members), creating an ethical conflict." },
+            { topic: "Nursing & Ethical Responsibilities", question: "A nurse is legally required to disclose genetic information to a patient's relative if the patient has refused consent.", options: ["True", "False"], answer: "False", sourcePage: "Page 27", summary: "A legal requirement only exists in **exceptional cases** involving risk of death or serious harm, and requires weighing the benefit against the breach of confidence." },
+            { topic: "Nursing & Ethical Responsibilities", question: "If disclosure is considered justified, the nurse must ensure it aligns with $\text{GMC}$ principles, such as considering the **nature of the information** to be disclosed.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "The specific content and sensitivity of the information is a factor." },
+            { topic: "Nursing & Ethical Responsibilities", question: "When identifying potential health risks, the nurse should apply genetic and **family history information**.", options: ["True", "False"], answer: "True", sourcePage: "Page 2", summary: "Genetic and family history go hand-in-hand in risk assessment." },
+            { topic: "Nursing & Ethical Responsibilities", question: "Which factor should be considered when weighing the public interest against confidentiality, according to $\text{GMC}$?", options: ["The patient's views on disclosure", "The age of the patient", "The cost of the genetic test", "The duration of the patient's illness"], answer: "The patient's views on disclosure", sourcePage: "Page 27", summary: "The views expressed by the patient must be considered." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The nurse's role involves explaining how genetic factors influence the development of **common health conditions**.", options: ["True", "False"], answer: "True", sourcePage: "Page 2", summary: "This includes conditions like heart disease, cancer, and diabetes, which have genetic components." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The public interest in keeping information confidential refers to maintaining public **trust** in healthcare providers.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "Public trust is essential for effective patient engagement." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The $\text{ABC}$ case highlights the need for clear legal and ethical guidance when genetic information affects a patient's **blood relatives**.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "The case involved balancing the patient's rights against the risk to family members." },
+            { topic: "Nursing & Ethical Responsibilities", question: "When supporting patients, nurses evaluate the ethical, legal, and **professional** responsibilities of their actions.", options: ["True", "False"], answer: "True", sourcePage: "Page 2", summary: "All three categories (Ethical, Legal, and Professional) are listed as learning outcomes." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The potential harm to the patient includes terms of their **future engagement with treatment** and their overall health.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "Breaching confidentiality can severely damage the therapeutic relationship." },
+            { topic: "Nursing & Ethical Responsibilities", question: "According to the $\text{GMC}$ guidance, the benefit of disclosure must **outweigh** both the patient's and the public interest in keeping the information confidential.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "This 'outweigh' test is the defining factor for justified disclosure." },
+            { topic: "Nursing & Ethical Responsibilities", question: "A genetic counsellor is the primary provider of emotional support during the genetic testing process.", options: ["True", "False"], answer: "False", sourcePage: "Page 2", summary: "Nurses also have a professional responsibility to provide support." },
+            { topic: "Nursing & Ethical Responsibilities", question: "The nurse must consider whether the harms of non-disclosure can be avoided without breaching the patient's privacy first.", options: ["True", "False"], answer: "True", sourcePage: "Page 27", summary: "The principle of minimal intrusion dictates exploring all non-confidential options first." },
+            { topic: "Nursing & Ethical Responsibilities", question: "What specific risk must be present to potentially justify overriding patient consent, according to $\text{GMC}$?", options: ["Risk of serious financial debt", "Risk of death or serious harm", "Risk of minor public embarrassment", "Risk of poor diet"], answer: "Risk of death or serious harm", sourcePage: "Page 27", summary: "Only the potential for **death or serious harm** provides grounds for exceptional disclosure." },
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [...new Set(allQuizData.map(q => q.topic))].sort();
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatText(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatText(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Check for exact string match
+            const isCorrect = selectedOption === correctAnswer;
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.textContent.trim() === correctAnswer.replace(/\*\*/g, '')) { 
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                const formattedCorrectAnswer = formatText(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatText(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>

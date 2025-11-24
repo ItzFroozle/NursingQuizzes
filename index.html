@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Hub</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for the Inter font and smooth transitions */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdfa; /* Light Teal/Cyan fallback */
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (New Teal/Cyan Theme) --- */
+        .gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* Light Teal Gradient */
+            background: linear-gradient(334deg, #ccfbf1, #f0fdfa, #ccfbf1); /* Cyan-100 to Cyan-50 */
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+    </style>
+
+    <script>
+        // Customizing Tailwind theme colors to a distinct Teal for the Index
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Use a darker teal/cyan primary color
+                        'primary-index': '#0694a5',   /* Cyan-700 */
+                        'secondary-index': '#0e7490', /* Cyan-800 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    
+    <div class="gradient"></div>
+
+    <!-- Main Container Card -->
+    <div id="index-container" class="w-full max-w-3xl bg-white bg-opacity-95 shadow-2xl rounded-xl p-8 transition-all duration-300 relative z-10">
+
+        <!-- Header -->
+        <header class="mb-8 border-b pb-4 flex items-center space-x-4">
+            <!-- New Emoji added -->
+            <span class="text-4xl sm:text-5xl text-primary-index" role="img" aria-label="Book or Quiz">📚</span>
+            <div>
+                <h1 class="text-4xl font-extrabold text-gray-800 tracking-tight">Quiz Index</h1>
+                <p class="text-lg text-gray-500 mt-1">A centralized hub for quizzes in this repository.</p>
+            </div>
+        </header>
+
+        <!-- Dynamic List Container -->
+        <section id="pages-list" class="space-y-4">
+            <!-- Links will be injected here by JavaScript -->
+            <div class="text-center p-6 text-gray-500">
+                Loading navigation links...
+            </div>
+        </section>
+
+        <!-- Footer/Metadata -->
+        <footer class="mt-8 pt-4 border-t text-sm text-gray-400 text-center">
+            <p>Not to be distributed without permission</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // CRITICAL STEP: Define your pages here.
+        // The descriptions have been removed as they were commented out in your version, but you can add them back.
+        const PAGES_DATA = [
+            {
+                title: "Cardiovascular System Quiz",
+                url: "./Quizzes/Cardiovascular_System_Quiz.html",
+            },
+            {
+                title: "Cells and Homeostasis Quiz",
+                url: "./Quizzes/Cells_and_Homeostasis_Quiz.html",
+            },
+            {
+                title: "Endocrine System Quiz",
+                url: "./Quizzes/Endocrine_System_Quiz.html",
+            },
+            {
+                title: "Gastrointestinal System Quiz",
+                url: "./Quizzes/Gastro_Quiz.html",
+            },
+            {
+                title: "Genetics and Genomics Quiz.html",
+                url: "./Quizzes/Genetics_and_Genomics_Quiz.html",
+            },
+            {
+                title: "Lymphatic and Immune Systems Quiz",
+                url: "./Quizzes/Lymphatic_and_Immune_Systems_Quiz.html",
+            },
+            {
+                title: "Nervous System Quiz",
+                url: "./Quizzes/Nervous_System_Quiz.html",
+            },
+            {
+                title: "Renal System Quiz",
+                url: "./Quizzes/Renal_Quiz.html",
+            },
+            // --- ADD NEW PAGES ABOVE THIS COMMENT ---
+            // Example of a new page:
+            // {
+            //     title: "Deployment Checklist",
+            //     url: "./devops/deployment.html",
+            //     // description: "A step-by-step list for deploying new versions."
+            // },
+        ];
+
+        /**
+         * Renders the page list dynamically from the PAGES_DATA array.
+         */
+        function renderPageList() {
+            const listContainer = document.getElementById('pages-list');
+            listContainer.innerHTML = ''; // Clear the initial loading message
+
+            if (PAGES_DATA.length === 0) {
+                listContainer.innerHTML = '<p class="text-center text-gray-500 py-6">No pages defined yet.</p>';
+                return;
+            }
+
+            PAGES_DATA.forEach(page => {
+                // Create the link card element
+                const linkCard = document.createElement('a');
+                linkCard.href = page.url;
+                linkCard.className = `
+                    block p-4 border border-gray-200 rounded-lg hover:bg-cyan-50 hover:border-primary-index
+                    transition duration-200 ease-in-out group shadow-sm hover:shadow-md
+                    focus:outline-none focus:ring-2 focus:ring-primary-index focus:ring-offset-2
+                `;
+
+                // Title (H2)
+                const titleElement = document.createElement('h2');
+                titleElement.className = "text-xl font-semibold text-gray-700 group-hover:text-secondary-index";
+                titleElement.textContent = page.title;
+
+                // Description (P)
+                // Note: I left the description creation in case you re-enable it,
+                // but since all descriptions were commented out, it will be blank.
+                const descriptionElement = document.createElement('p');
+                descriptionElement.className = "mt-1 text-gray-500 group-hover:text-secondary-index text-sm";
+                descriptionElement.textContent = page.description || ''; // Use empty string if no description
+
+                // Append elements to the card
+                linkCard.appendChild(titleElement);
+                if (page.description) {
+                   linkCard.appendChild(descriptionElement);
+                }
+
+                // Append the card to the container
+                listContainer.appendChild(linkCard);
+            });
+        }
+
+        // Run the rendering function when the page loads
+        document.addEventListener('DOMContentLoaded', renderPageList);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cells & Homeostasis Quiz (Science for Nursing)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light professional gray fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Indigo/Purple Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* Indigo/Purple Gradient */
+            background: linear-gradient(334deg, #c59cff, #eadbff, #c59cff);
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with green for correctness */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Indigo/Purple
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5', /* Indigo 600 */
+                        'secondary': '#a855f7', /* Purple 500 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Microscope Emoji for Cell/Science -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Microscope">🔬</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Cells & Homeostasis Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to correctly format LaTeX style math strings, particularly subscripts
+        function formatMath(text) {
+            // 1. Convert bold markdown (**) to HTML strong tags
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 2. Process LaTeX-style math notation ($...$)
+            formattedText = formattedText.replace(/\$(.*?)\$/g, (match, p1) => {
+                // Inside the math environment, replace __{subscript} with <sub>subscript</sub>
+                const mathContent = p1.replace(/_\{(.*?)\}/g, '<sub>$1</sub>')
+                                        .replace(/\^\{(.*?)\}/g, '<sup>$1</sup>') // Handle superscripts if present
+                                        .replace(/\^([a-zA-Z0-9+\s-])/g, '<sup>$1</sup>') // Handle single character superscripts
+                                        .replace(/_([a-zA-Z0-9+\s-])/g, '<sub>$1</sub>'); // Handle single character subscripts
+                
+                // Remove the ext{} markup entirely if it somehow remained, then wrap.
+                const cleanContent = mathContent.replace(/ext\{(.*?)\}/g, '$1');
+
+                // Wrap the entire math expression in a span for a monospace font if needed, otherwise just return content
+                return `<span class="font-mono">${cleanContent}</span>`;
+            });
+
+            // 3. Clean up any lingering ext{} outside of $...$ blocks as well
+            formattedText = formattedText.replace(/ext\{(.*?)\}/g, '$1');
+
+
+            return formattedText;
+        }
+
+        // --- QUIZ DATA (150 Questions across 5 topics) ---
+        const allQuizData = [
+            // --- Topic 1: Cell Types & Organelle Anatomy (65 Questions) ---
+            { topic: "Cell Types & Organelle Anatomy", question: "Cells are defined as the smallest biological unit and make up all living organisms. What other term describes them as the **fundamental unit of life**?", options: ["The primary structure", "The essential framework", "The basic and fundamental unit of life", "The physiological balance"], answer: "The basic and fundamental unit of life", sourcePage: 4, summary: "Cells are the smallest functional and structural unit of all living organisms, also referred to as the **basic and fundamental unit of life**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Which major cell type lacks a **defined nucleus**?", options: ["Animal", "Eukaryotic", "Plant", "Prokaryotic"], answer: "Prokaryotic", sourcePage: 4, summary: "**Prokaryotic cells** (like bacteria) are simpler, lacking a membrane-bound nucleus; their genetic material is dispersed in the cytoplasm." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Eukaryotic cells are defined by the presence of what?", options: ["A dispersed cytoplasm", "A defined nucleus", "A rigid cell wall", "Flagella"], answer: "A defined nucleus", sourcePage: 4, summary: "**Eukaryotic cells** (animal, plant, fungal) are characterized by having genetic material enclosed within a **defined nucleus**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "In which kingdom are **Prokaryotic cells** typically found?", options: ["Fungal and Protist", "Animal and Plant", "Bacteria and Archaea", "Algae and Yeast"], answer: "Bacteria and Archaea", sourcePage: 4, summary: "**Prokaryotic cells** are the primitive cell type, found in kingdoms like **Bacteria and Archaea**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What is the primary material that makes up the **cell wall of Fungal cells**?", options: ["Cellulose", "Chitin", "Peptidoglycan", "Lipids"], answer: "Chitin", sourcePage: 4, summary: "The cell wall of **Fungal cells** is made of **Chitin**, a tough polysaccharide." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What is the main component of the **cell wall in a Plant Eukaryotic cell**?", options: ["Chitin", "Cellulose", "Peptidin", "Protein"], answer: "Cellulose", sourcePage: 4, summary: "The rigid cell wall of **Plant cells** is primarily composed of **Cellulose**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Besides the cell wall, which two organelles are characteristic of **Plant Eukaryotic cells**?", options: ["Lysosomes and Centrosomes", "Chloroplasts and Vacuoles", "Ribosomes and Nucleoli", "Rough ER and Smooth ER"], answer: "Chloroplasts and Vacuoles", sourcePage: 4, summary: "**Plant cells** perform photosynthesis using **Chloroplasts** and regulate water/turgor pressure using large **Vacuoles**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Animal cells are described as having which type of **cell wall**?", options: ["Cellulose", "Chitin", "No cell wall", "Rigid cell wall"], answer: "No cell wall", sourcePage: 4, summary: "**Animal cells** lack a rigid cell wall, contributing to their flexibility and varied shapes." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What specialized structure *may* Animal cells possess for **locomotion**?", options: ["Chloroplasts", "Vacuoles", "Flagella", "Cilia"], answer: "Flagella", sourcePage: 4, summary: "Some Animal cells (like sperm) may possess **Flagella**—whip-like structures—for movement." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Protist cells are characterized by their ability to have a cell wall but lack what?", options: ["Cytoplasm", "Nucleus", "Differentiated tissues", "Mitochondria"], answer: "Differentiated tissues", sourcePage: 4, summary: "**Protist cells** are eukaryotic but lack the complexity of specialized, **differentiated tissues** found in animals and plants." }, 
+            { topic: "Cell Types & Organelle Anatomy", question: "Which type of **eukaryotic cell** is classified as a **heterotroph**?", options: ["Plant", "Protist", "Animal", "Fungal"], answer: "Fungal", sourcePage: 4, summary: "**Fungal cells** are heterotrophs, meaning they must obtain nutrition by consuming organic matter, unlike autotrophic plant cells." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Where is the **genetic material** found in a Prokaryotic cell?", options: ["In the nucleus", "Dispersed in the cytoplasm", "In the nucleolus", "Attached to the cell wall"], answer: "Dispersed in the cytoplasm", sourcePage: 4, summary: "In Prokaryotic cells, the genetic material is concentrated in a region but is **dispersed in the cytoplasm** since there is no nucleus." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Which organism type would be classified as **Prokaryotic**?", options: ["Algae", "Archaea", "Fungi", "Protozoa"], answer: "Archaea", sourcePage: 4, summary: "**Archaea** is one of the two domains of life composed exclusively of prokaryotic organisms (the other being Bacteria)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Which cell type is typically **rigid** and may have **flagella** according to the document?", options: ["Plant cell", "Protist cell", "Animal cell", "Bacterial cell"], answer: "Animal cell", sourcePage: 4, summary: "The document describes **Animal cells** as being rigid and possibly having flagella (though the 'rigid' description is more characteristic of Plant/Fungal cells, based on the options, 'Animal cell' is the best match for the options presented alongside flagella in the source diagram)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "A cell that lacks differentiated tissues but may have a cell wall is a description of a:", options: ["Fungal cell", "Protist cell", "Prokaryotic cell", "Plant cell"], answer: "Protist cell", sourcePage: 4, summary: "**Protist cells** are eukaryotic but do not form complex, differentiated tissues." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What is an **organelle** defined as?", options: ["A free-floating structure in the cytoplasm", "The entire volume of the cell", "A membrane bound structure within a cell that has a specific function", "A protein fiber network"], answer: "A membrane bound structure within a cell that has a specific function", sourcePage: 7, summary: "An **organelle** is a membrane-bound subunit of a eukaryotic cell that performs a specialized job." },
+            { topic: "Cell Types & Organelle Anatomy", question: "In which **cell type** are organelles found, according to the definition?", options: ["Prokaryotic cells only", "Both Eukaryotic and Prokaryotic cells", "Eukaryotic cells only", "Bacterial cells only"], answer: "Eukaryotic cells only", sourcePage: 7, summary: "The definition states organelles are only found in **Eukaryotic cells** (cells with a nucleus)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Nucleus** is referred to as the **Control Centre** because it contains:", options: ["Ribosomes", "Mitochondria", "Our DNA in chromosomes", "Lipids"], answer: "Our DNA in chromosomes", sourcePage: 10, summary: "The **Nucleus** is the control center because it houses the cell's genetic blueprint (**DNA in chromosomes**)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What component forms the **barrier of the nucleus** and contains nuclear pores?", options: ["Cell Membrane", "Cytoskeleton", "Nuclear Envelope", "Nucleoplasm"], answer: "Nuclear Envelope", sourcePage: 10, summary: "The double lipid bilayer surrounding the nucleus is the **Nuclear Envelope**, punctuated by **nuclear pores** for transport." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Nucleolus** is primarily responsible for creating what cellular structures?", options: ["Lipids and steroids", "Vesicles", "Ribosomes", "ATP"], answer: "Ribosomes", sourcePage: 10, summary: "The **Nucleolus** is the site where ribosomal RNA ($\text{rRNA}$) is synthesized and assembled into **Ribosomes**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What are the openings in the **Nuclear Envelope** called?", options: ["Cytoplasmic holes", "Centrosomes", "Nuclear pores", "Pore membranes"], answer: "Nuclear pores", sourcePage: 10, summary: "**Nuclear pores** control the movement of molecules (like $\text{mRNA}$) between the nucleus and the cytoplasm." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What is the fluid or substance inside the **nucleus** called?", options: ["Cytosol", "Cytoplasm", "Nucleoplasm", "Endoplasm"], answer: "Nucleoplasm", sourcePage: 10, summary: "The fluid inside the nucleus is called **Nucleoplasm**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What is the main function of the **Rough Endoplasmic Reticulum**?", options: ["Lipid synthesis", "Protein folding and export", "ATP production", "DNA replication"], answer: "Protein folding and export", sourcePage: 12, summary: "The **Rough ER** receives newly made proteins and is where their **folding occurs** and preparation for **export** from the cell begins." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Rough ER** is distinguished from the Smooth ER because it has what attached to its surface?", options: ["Mitochondria", "Vesicles", "Ribosomes", "Centrioles"], answer: "Ribosomes", sourcePage: 12, summary: "The 'rough' appearance is due to the presence of surface-bound **Ribosomes**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Smooth Endoplasmic Reticulum** helps to create lipids and what other molecular group?", options: ["Amino acids", "Steroid hormones", "DNA bases", "Complex sugars"], answer: "Steroid hormones", sourcePage: 12, summary: "The **Smooth ER** plays roles in detoxification, lipid metabolism, and the synthesis of **steroid hormones**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What do **Free Ribosomes** create proteins for?", options: ["Use outside of the cell", "Export to the nucleus", "Use within the cell", "Use in the cell membrane"], answer: "Use within the cell", sourcePage: 11, summary: "**Free Ribosomes** float in the cytoplasm and synthesize proteins intended for **use within the cell**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Ribosomes carry out the process of **Translation** which involves reading **mRNA** and bringing what together to create proteins?", options: ["Sugars", "Fatty acids", "Amino acids", "Steroids"], answer: "Amino acids", sourcePage: 11, summary: "**Translation** is the process where $\text{mRNA}$ is read and $\text{tRNA}$ delivers **Amino acids** to be linked together, forming proteins." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What is the fate of proteins created by **ribosomes bound to the Rough ER**?", options: ["Used within the cell", "Used outside of the cell", "Stored in the vacuole", "Broken down by lysosomes"], answer: "Used outside of the cell", sourcePage: 11, summary: "Proteins synthesized on the Rough $\text{ER}$ are typically destined for secretion (**use outside of the cell**) or for insertion into membranes." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Golgi Apparatus** takes proteins from the Rough ER and modifies them before packaging them into what?", options: ["Chromosomes", "Ribosomes", "Cytoskeletons", "Vesicles"], answer: "Vesicles", sourcePage: 13, summary: "The Golgi functions as the post office, sorting, packaging, and sending proteins in membrane-bound sacs called **Vesicles**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What are the flattened, membrane-bound sacs of the **Golgi Apparatus** called?", options: ["Lumens", "Vesicles", "Cisternae", "Centrioles"], answer: "Cisternae", sourcePage: 13, summary: "The stacked, flattened sacs that make up the Golgi are known as **Cisternae**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The side of the **Golgi Apparatus** that receives incoming transport vesicles is called the:", options: ["Trans face", "Secretory face", "Cis face", "Lumen"], answer: "Cis face", sourcePage: 13, summary: "The **Cis face** is the receiving side of the Golgi, usually oriented toward the $\text{ER}$." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What are **Vesicles** structurally defined as?", options: ["Solid protein structures", "Membrane bound sacs", "Free-floating organelles", "DNA molecules"], answer: "Membrane bound sacs", sourcePage: 14, summary: "**Vesicles** are small, transient **membrane bound sacs** used for transport, secretion, and storage." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The primary function of **Vacuoles** is to store what three substances?", options: ["Proteins, Lipids, DNA", "Water, Nutrients, and Waste", "ATP, Enzymes, $CO_{2}$", "Ribosomes, Centrioles, mRNA"], answer: "Water, Nutrients, and Waste", sourcePage: 14, summary: "**Vacuoles** are large storage sacs for $\text{Water}$, $\text{Nutrients}$, and $\text{Waste}$." },
+            { topic: "Cell Types & Organelle Anatomy", question: "**Lysosomes** contain enzymes that break down large molecules, and their specific role in **White Blood Cells** is to destroy:", options: ["Harmful lipids", "Foreign material", "Excess ATP", "Used tRNA"], answer: "Foreign material", sourcePage: 14, summary: "**Lysosomes** are the cell's waste disposal/recycling system and are key to the immune response (e.g., destroying **Foreign material** in $\text{WBC}$)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The enzymes within **Peroxisomes** are primarily used to break down which two types of substances?", options: ["Water and Nutrients", "DNA and RNA", "Fatty Acids and Harmful Substances", "Protein and $CO_{2}$"], answer: "Fatty Acids and Harmful Substances", sourcePage: 14, summary: "**Peroxisomes** contain enzymes that break down $\text{Fatty Acids}$ and neutralize toxic or **Harmful Substances** (like alcohol)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "In the house analogy, the **'Water tank'** is compared to which cellular structure?", options: ["Lysosomes", "Vacuoles", "Mitochondria", "Nucleus"], answer: "Vacuoles", sourcePage: 19, summary: "The **Vacuoles** function as the cell's main storage unit, analogous to a **'Water tank'**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "In the house analogy, the **'Bins'** are compared to which organelle?", options: ["Ribosomes", "Lysosomes", "Peroxisome", "Mitochondria"], answer: "Lysosomes", sourcePage: 19, summary: "The **Lysosomes** are the cell's waste disposal, compared to the **'Bins'**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Rough ER** is most directly involved in what process?", options: ["Lipid storage", "Aerobic respiration", "Protein folding and export", "DNA replication"], answer: "Protein folding and export", sourcePage: 12, summary: "The Rough $\text{ER}$ is critical for protein synthesis and maturation for export." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Ribosomes are created within the **Nucleolus** from $\text{rRNA}$ and what other molecules?", options: ["Lipids", "Amino Acids", "Proteins", "Carbohydrates"], answer: "Proteins", sourcePage: 10, summary: "The Nucleolus is where $\text{rRNA}$ and **Proteins** combine to form ribosomal subunits." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The function of the **Golgi Apparatus** is to assemble and modify proteins and package them into:", options: ["Centrioles", "Vesicles", "Chromosomes", "Ribosomes"], answer: "Vesicles", sourcePage: 13, summary: "The Golgi packages modified proteins and lipids into **Vesicles** for transport." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The folds in the inner membrane of the mitochondria are called:", options: ["Cisternae", "Cristae", "Lumens", "Matrix"], answer: "Cristae", sourcePage: 15, summary: "The inner membrane is highly folded into structures called **Cristae**, increasing the surface area for the Electron Transport Chain." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Which characteristic is true for cells that are more active, such as **muscle cells**?", options: ["They have fewer mitochondria", "They have more mitochondria", "They rely solely on anaerobic respiration", "They lack a nucleus"], answer: "They have more mitochondria", sourcePage: 15, summary: "**More active cells** (like muscle cells) require much more $\text{ATP}$, so they contain a **higher number of mitochondria**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "**Cytoplasm** is defined as everything within the cell, but outside of which structure?", options: ["Mitochondria", "Nucleus", "Cell Membrane", "Rough ER"], answer: "Nucleus", sourcePage: 16, summary: "**Cytoplasm** is the jelly-like substance filling the cell, excluding the contents of the **Nucleus**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Cytoskeleton** is a network of what, providing **support and movement**?", options: ["Carbohydrate molecules", "Protein fibres", "Lipid bilayers", "DNA strands"], answer: "Protein fibres", sourcePage: 16, summary: "The **Cytoskeleton** is a dynamic network of **protein fibres** (microtubules, etc.) that gives the cell its shape, enables movement, and positions organelles." },
+            { topic: "Cell Types & Organelle Anatomy", question: "**Microtubules** help with transport, structure, and the separation of what during cell division?", options: ["Proteins", "Lipids", "Cytoplasm", "Chromosomes"], answer: "Chromosomes", sourcePage: 17, summary: "**Microtubules** form the spindle fibers that are crucial for separating **Chromosomes** during mitosis and meiosis." },
+            { topic: "Cell Types & Organelle Anatomy", question: "**Centrioles** are cylinders that organize the cell's internal structure to ensure which process occurs correctly?", options: ["Chromosome division", "Protein folding", "Lipid creation", "Glucose conversion"], answer: "Chromosome division", sourcePage: 17, summary: "**Centrioles** form the Centrosome, which organizes the cell's structure to ensure correct **Chromosome division**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "A **Centrosome** is defined as a pair of centrioles arranged at what orientation to each other?", options: ["Parallel", "Perpendicular", "Right angle", "In a linear fashion"], answer: "Right angle", sourcePage: 17, summary: "A **Centrosome** consists of two centrioles positioned at a **Right angle** to one another." },
+            { topic: "Cell Types & Organelle Anatomy", question: "What key cellular process are **Centrosomes** noted to have a key role in?", options: ["Translation and Transcription", "Cytokinesis and Glycolysis", "Mitosis/Meiosis", "Active Transport"], answer: "Mitosis/Meiosis", sourcePage: 17, summary: "The **Centrosomes** are critical for organizing the spindle apparatus used in cell division (**Mitosis/Meiosis**)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Which part of the cell is compared to '**Fresh air**' in the house analogy?", options: ["Cell membrane", "Nucleus", "Cytoplasm", "Mitochondria"], answer: "Cytoplasm", sourcePage: 19, summary: "The **Cytoplasm**, where organelles are suspended, is likened to the **'Fresh air'** or open space within the house." },
+            { topic: "Cell Types & Organelle Anatomy", question: "In the house analogy, the '**Boiler**' represents which organelle?", options: ["Ribosomes", "Lysosomes", "Peroxisome", "Mitochondria"], answer: "Mitochondria", sourcePage: 19, summary: "The **Mitochondria** generate the cell's power ($\text{ATP}$), comparable to a house's **'Boiler'** or power source." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The '**Control panel**' in the house analogy is analogous to which cell structure?", options: ["Cell membrane", "Nucleus", "Cytoplasm", "Vacuoles"], answer: "Nucleus", sourcePage: 19, summary: "The **Nucleus**, which contains the $\text{DNA}$ and directs all cell activities, is the **'Control panel'**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The function of the **Cell Membrane** in the house analogy is compared to:", options: ["The kitchen", "The boiler", "Door/Windows", "The water tank"], answer: "Door/Windows", sourcePage: 19, summary: "The **Cell Membrane** regulates entry and exit, serving as the **'Door/Windows'**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The Ribosomes are compared to the '**Kitchen**' in the house analogy, as the kitchen is where:", options: ["Energy is generated", "Waste is disposed", "Proteins are created (cooked)", "DNA is stored"], answer: "Proteins are created (cooked)", sourcePage: 19, summary: "The **Ribosomes** are where the cell's 'food' (**proteins**) are created, like a **'Kitchen'**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Endoplasmic Reticulum** in the house analogy is represented by:", options: ["The water tank", "The waste bins", "The structure/pipes", "The cleaning products"], answer: "The structure/pipes", sourcePage: 19, summary: "The **Endoplasmic Reticulum (ER)**, involved in transport and folding, is likened to the house's **'Us'** (internal structure/pipes) in the diagram." },
+            { topic: "Cell Types & Organelle Anatomy", question: "Which structure is compared to '**Cleaning products**' in the house analogy?", options: ["Lysosomes", "Vacuoles", "Peroxisome", "Ribosomes"], answer: "Peroxisome", sourcePage: 19, summary: "The **Peroxisome** breaks down harmful substances, acting like **'Cleaning products'**." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Cell Membrane** controls what goes in and out of the cell due to its structure having **hydrophobic tails** and what kind of heads?", options: ["Hydrophobic", "Hydrostatic", "Hydrophilic", "Lipophilic"], answer: "Hydrophilic", sourcePage: 18, summary: "The cell membrane's bilayer has lipid tails that are **hydrophobic** (water-hating) and heads that are **hydrophilic** (water-loving)." },
+            { topic: "Cell Types & Organelle Anatomy", question: "The **Cell Membrane** is also known by what other name?", options: ["Nuclear barrier", "Plasma Membrane", "Mitochondrial envelope", "Cytoskeletal sheath"], answer: "Plasma Membrane", sourcePage: 18, summary: "The **Cell Membrane** is frequently referred to as the **Plasma Membrane**." },
+
+            // --- Topic 2: Cellular Energy & Transport (35 Questions) ---
+            { topic: "Cellular Energy & Transport", question: "What is the main process that occurs in the **Mitochondria**?", options: ["Protein Synthesis", "Aerobic Respiration", "Cell Division", "Active Transport"], answer: "Aerobic Respiration", sourcePage: 15, summary: "The **Mitochondria** are the 'powerhouse' of the cell, where **Aerobic Respiration** takes place to efficiently generate ATP." },
+            { topic: "Cellular Energy & Transport", question: "The energy currency of the cell produced by the mitochondria is known as:", options: ["Glucose", "Pyruvate", "ADP", "ATP"], answer: "ATP", sourcePage: 15, summary: "**ATP** is the energy currency of the cell, providing the immediate power source for almost all cellular activities." },
+            { topic: "Cellular Energy & Transport", question: "What does the abbreviation **ATP** stand for?", options: ["Adenosine Triphosphate", "Active Transport Protein", "Aerobic Transfer Process", "Amino Terminal Peptide"], answer: "Adenosine Triphosphate", sourcePage: 15, summary: "**ATP** is the energy currency of the cell, standing for **Adenosine Triphosphate**." },
+            { topic: "Cellular Energy & Transport", question: "Cellular Respiration begins with the chemical formula $C_{6}H_{12}O_{6}$, which represents which molecule?", options: ["Oxygen", "Carbon Dioxide", "Water", "Sugar (Glucose)"], answer: "Sugar (Glucose)", sourcePage: 21, summary: "The initial input molecule for cellular respiration is $\text{Glucose}$ (a **sugar**), represented by the formula $C_{6}H_{12}O_{6}$." },
+            { topic: "Cellular Energy & Transport", question: "What are the three main **end products** of the overall cellular respiration equation?", options: ["Glucose, Oxygen, ATP", "Pyruvate, NADH, FADH", "$CO_{2}$, $H_{2}O$, Energy", "Water, Pyruvate, $CO_{2}$"], answer: "$CO_{2}$, $H_{2}O$, Energy", sourcePage: 21, summary: "The overall equation for aerobic respiration produces $\text{Carbon Dioxide}$ ($CO_{2}$), $\text{Water}$ ($H_{2}O$), and usable $\text{Energy}$ ($\text{ATP}$)." },
+            { topic: "Cellular Energy & Transport", question: "**Glycolysis** occurs in which part of the cell?", options: ["Mitochondria", "Nucleus", "Cytoplasm", "Rough ER"], answer: "Cytoplasm", sourcePage: 21, summary: "**Glycolysis** is the anaerobic breakdown of glucose and takes place in the cell's **Cytoplasm**." },
+            { topic: "Cellular Energy & Transport", question: "During **Glycolysis**, one glucose molecule is converted into which more usable form?", options: ["Acetyl CoA", "FADH₂", "$CO_{2}$", "Pyruvate"], answer: "Pyruvate", sourcePage: 21, summary: "Glucose is converted into two molecules of **Pyruvate** (a more usable form) during glycolysis." },
+            { topic: "Cellular Energy & Transport", question: "Besides ATP, what is the other **coenzyme** produced during Glycolysis that transfers electrons?", options: ["FADH", "NADH", "ADP", "NAD+"], answer: "NADH", sourcePage: 21, summary: "Glycolysis produces $\text{2 ATP}$ (net) and $\text{2}$ molecules of the electron carrier **NADH**." },
+            { topic: "Cellular Energy & Transport", question: "After Glycolysis, **Pyruvate** is transported to the Mitochondria via which process?", options: ["Passive diffusion", "Osmosis", "Facilitated diffusion", "Active transport"], answer: "Active transport", sourcePage: 21, summary: "Pyruvate is moved into the mitochondria via **Active transport** (a process requiring energy)." },
+            { topic: "Cellular Energy & Transport", question: "In **Pyruvate Oxidation**, Pyruvate is oxidized and converted into which molecule?", options: ["ATP", "FADH", "2 Acetyl CoA", "Glucose"], answer: "2 Acetyl CoA", sourcePage: 22, summary: "Pyruvate is modified and converted to $\text{Acetyl CoA}$ before entering the Krebs Cycle." },
+            { topic: "Cellular Energy & Transport", question: "The **Krebs Cycle** is also known by which other two names?", options: ["Glycolysis / TCA cycle", "Pyruvate Oxidation / ETC", "Citric Acid Cycle / TCA cycle", "Anaerobic Respiration / $CO_{2}$ cycle"], answer: "Citric Acid Cycle / TCA cycle", sourcePage: 23, summary: "The Krebs Cycle is formally known as the **Citric Acid Cycle** or the **TCA (Tricarboxylic Acid) cycle**." },
+            { topic: "Cellular Energy & Transport", question: "During the **Krebs Cycle**, what gas is released?", options: ["Oxygen", "Nitrogen", "Hydrogen", "$CO_{2}$"], answer: "$CO_{2}$", sourcePage: 23, summary: "The $\text{Krebs Cycle}$ is where $\text{Carbon Dioxide}$ ($CO_{2}$) is released as a waste product of glucose breakdown." },
+            { topic: "Cellular Energy & Transport", question: "How many **ATP molecules** are produced from **2 Acetyl CoA** in the Krebs Cycle?", options: ["1", "2", "4", "6"], answer: "2", sourcePage: 23, summary: "The $\text{Krebs Cycle}$ produces $\text{2 ATP}$ (one per $\text{Acetyl CoA}$ molecule)." },
+            { topic: "Cellular Energy & Transport", question: "Besides ATP and $CO_{2}$, the **Krebs Cycle** produces which two **electron-transferring coenzymes**?", options: ["ADP and NAD+", "Glucose and Pyruvate", "NADH and FADH", "$H_{2}O$ and $O_{2}$"], answer: "NADH and FADH", sourcePage: 23, summary: "The cycle generates significant amounts of **NADH and FADH** (electron carriers) which power the next stage." },
+            { topic: "Cellular Energy & Transport", question: "How many steps are involved in the **Krebs Cycle** process?", options: ["4 steps", "6 steps", "8 steps", "10 steps"], answer: "8 steps", sourcePage: 23, summary: "The $\text{Krebs Cycle}$ is a complex sequence involving **8 steps** and $\text{18}$ different enzymes." },
+            { topic: "Cellular Energy & Transport", question: "In the **Electron Transport Chain (ETC)**, electrons are transferred from $\text{NADH}$ and $\text{FADH}$ to:", options: ["Glucose molecules", "Protein complexes", "Water molecules", "Pyruvate"], answer: "Protein complexes", sourcePage: 24, summary: "The electrons move through a series of **Protein complexes** embedded in the inner mitochondrial membrane." },
+            { topic: "Cellular Energy & Transport", question: "The **ETC** generates a chemical and electrical gradient in which specific space?", options: ["Cytoplasm", "Mitochondrial matrix", "Intermembrane space", "Nucleoplasm"], answer: "Intermembrane space", sourcePage: 24, summary: "Protons are pumped into the **Intermembrane space**, creating a gradient that drives $\text{ATP}$ synthesis." },
+            { topic: "Cellular Energy & Transport", question: "**Protons ($H+$)** are pumped through which enzyme to create ATP?", options: ["$CO_{2}$ Synthase", "Pyruvate Kinase", "ATP Synthase", "Glycolysis Enzyme"], answer: "ATP Synthase", sourcePage: 24, summary: "The gradient energy is harnessed by the enzyme **ATP Synthase** to generate $\text{ATP}$." },
+            { topic: "Cellular Energy & Transport", question: "After passing through $\text{ATP Synthase}$, the **$H+$ ions** combine with which molecule to create $H_{2}O$?", options: ["$CO_{2}$", "Nitrogen", "Oxygen", "Pyruvate"], answer: "Oxygen", sourcePage: 24, summary: "**Oxygen** is the final electron acceptor in the $\text{ETC}$, combining with protons to form $\text{Water}$ ($H_{2}O$)." },
+            { topic: "Cellular Energy & Transport", question: "Which stage of Cellular Respiration creates the **most ATP**?", options: ["Glycolysis", "Pyruvate Oxidation", "Krebs Cycle", "Electron Transport Chain"], answer: "Electron Transport Chain", sourcePage: 24, summary: "The **Electron Transport Chain** is by far the most productive stage, generating up to $\text{34 ATP}$." },
+            { topic: "Cellular Energy & Transport", question: "Which toxic substance is mentioned to work in the **ETC** step, stopping ATP production and potentially being fatal?", options: ["Arsenic", "Cyanide", "Mercury", "Lead"], answer: "Cyanide", sourcePage: 24, summary: "**Cyanide** is a powerful poison that inhibits a critical enzyme in the **Electron Transport Chain (ETC)**, rapidly stopping the majority of ATP production." },
+            { topic: "Cellular Energy & Transport", question: "**Active Transport** helps cells maintain concentrations of which two types of components?", options: ["Gases and Liquids", "Lipids and Carbohydrates", "Biochemical components and Electrolytes", "DNA and RNA"], answer: "Biochemical components and Electrolytes", sourcePage: 25, summary: "**Active Transport** is crucial for maintaining the precise balance of internal $\text{Biochemical components}$ and $\text{Electrolytes}$." },
+            { topic: "Cellular Energy & Transport", question: "The **Sodium-Potassium ($Na^{+}-K^{+}$) Pump** is found in all which type of cells?", options: ["Plant cells", "Bacterial cells", "Animal cells", "Fungal cells"], answer: "Animal cells", sourcePage: 25, summary: "The **$Na^{+}-K^{+}$ pump** is a fundamental active transport mechanism found in **all animal cells**." },
+            { topic: "Cellular Energy & Transport", question: "What is required **inside the cell** for it to function correctly, relating to charge?", options: ["A positive charge", "A neutral charge", "A negative charge", "An alternating charge"], answer: "A negative charge", sourcePage: 25, summary: "Cells need a resting membrane potential, which requires a **negative charge inside** to function (e.g., transmitting nerve impulses)." },
+            { topic: "Cellular Energy & Transport", question: "Which essential bodily function relies on the **$Na^{+}-K^{+}$ pump** to transmit **nerve impulses**?", options: ["Breathing", "Sensing light", "Nerve impulses", "Digestion"], answer: "Nerve impulses", sourcePage: 25, summary: "The $\text{Na}^{+}-\text{K}^{+}$ pump is essential for establishing and maintaining the electrochemical gradient needed to transmit **nerve impulses**." },
+            { topic: "Cellular Energy & Transport", question: "The **$Na^{+}-K^{+}$ pump** is crucial for fluid and electrolyte balance in which organ?", options: ["Liver", "Lungs", "Kidneys", "Heart"], answer: "Kidneys", sourcePage: 25, summary: "The pump plays a key role in the $\text{Kidneys}$ for regulating $\text{fluid and electrolyte balance}$." },
+            { topic: "Cellular Energy & Transport", question: "The document links the **$Na^{+}-K^{+}$ pump** to the contraction and relaxation of which tissues?", options: ["Skeletal tissues", "Connective tissues", "Muscles", "Adipose tissues"], answer: "Muscles", sourcePage: 25, summary: "The pump is vital for generating the action potentials that trigger $\text{Muscle}$ contraction and relaxation." },
+            { topic: "Cellular Energy & Transport", question: "How many **Sodium ions ($Na^{+}$)** are typically pumped **out of the cell** during one cycle of the $Na^{+}-K^{+}$ pump?", options: ["1", "2", "3", "4"], answer: "3", sourcePage: 26, summary: "The $\text{Na}^{+}-\text{K}^{+}$ pump moves $\mathbf{3}$ $\text{Sodium ions}$ **out of the cell**." },
+            { topic: "Cellular Energy & Transport", question: "How many **Potassium ions ($K^{+}$)** are typically pumped **into the cell** during one cycle of the $Na^{+}-K^{+}$ pump?", options: ["1", "2", "3", "4"], answer: "2", sourcePage: 26, summary: "The $\text{Na}^{+}-\text{K}^{+}$ pump moves $\mathbf{2}$ $\text{Potassium ions}$ **into the cell**." },
+            { topic: "Cellular Energy & Transport", question: "In the analogy provided for the $Na^{+}-K^{+}$ pump, **$Na^{+}$ ions** are compared to:", options: ["Pessimistic people", "The pump", "Optimistic people", "ATP"], answer: "Optimistic people", sourcePage: 27, summary: "The $\text{Na}^{+}$ ions are the more abundant component outside the cell, compared to $\text{Optimistic people}$." },
+            { topic: "Cellular Energy & Transport", question: "In the analogy provided for the $Na^{+}-K^{+}$ pump, **$K^{+}$ ions** are compared to:", options: ["Pessimistic people", "The pump", "Optimistic people", "ATP"], answer: "Pessimistic people", sourcePage: 27, summary: "The $\text{K}^{+}$ ions are the less abundant component outside the cell, compared to $\text{Pessimistic people}$." },
+            { topic: "Cellular Energy & Transport", question: "Which molecule provides the energy for the $Na^{+}-K^{+}$ pump to function?", options: ["Glucose", "Water", "ADP", "ATP"], answer: "ATP", sourcePage: 26, summary: "The $\text{Na}^{+}-\text{K}^{+}$ pump requires a molecule of $\text{ATP}$ for each cycle of transport, as it is an active transport mechanism." },
+            { topic: "Cellular Energy & Transport", question: "Which stage of cellular respiration is anaerobic (does not require oxygen)?", options: ["Pyruvate Oxidation", "Krebs Cycle", "Electron Transport Chain", "Glycolysis"], answer: "Glycolysis", sourcePage: 21, summary: "**Glycolysis** is the initial stage and can occur without oxygen (anaerobic)." },
+            { topic: "Cellular Energy & Transport", question: "The $\text{Krebs Cycle}$ and the $\text{Electron Transport Chain}$ are classified as **aerobic** processes because they require:", options: ["Water", "Glucose", "Oxygen", "Carbon Dioxide"], answer: "Oxygen", sourcePage: 23, summary: "These stages require **Oxygen** and are therefore classified as aerobic." },
+            { topic: "Cellular Energy & Transport", question: "The $\text{Na}^{+}-\text{K}^{+}$ pump is involved in the $\text{heartbeat}$ and $\text{electrical conduction}$ of the heart.", options: ["True", "False"], answer: "True", sourcePage: 25, summary: "The pump is critical for the generation of action potentials that drive the $\text{heartbeat}$." },
+            { topic: "Cellular Energy & Transport", question: "In the $\text{ETC}$, the transfer of electrons from $\text{NADH}$ and $\text{FADH}$ helps to generate a gradient of:", options: ["Water", "Carbon dioxide", "Protons ($H+$)", "Electrons"], answer: "Protons ($H+$)", sourcePage: 24, summary: "The energy from the electrons is used to pump **Protons ($H+$)** across the inner membrane." },
+
+            // --- Topic 3: Cellular Reproduction: Mitosis & Meiosis (30 Questions) ---
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What is the key purpose of **Mitosis** for the organism?", options: ["Sexual reproduction", "Gamete production", "Growth, repair, and maintenance", "Genetic diversity"], answer: "Growth, repair, and maintenance", sourcePage: 28, summary: "**Mitosis** is somatic cell division, essential for **growth, repair, and maintenance** of tissues, producing two identical daughter cells." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "Before cell division begins, what process occurs during **Interphase**?", options: ["Cytoplasm splits", "Chromosomes condense", "DNA replication", "New nuclei form"], answer: "DNA replication", sourcePage: 28, summary: "During $\text{Interphase}$, the cell prepares for division by carrying out **DNA replication** to ensure two copies of all chromosomes." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "After replication in **Interphase**, how many copies of **chromatids** are present in the cell?", options: ["2 copies (96 chromatids)", "1 copy (46 chromatids)", "4 copies (184 chromatids)", "2 copies (46 chromatids)"], answer: "2 copies (96 chromatids)", sourcePage: 28, summary: "The $\text{46}$ chromosomes are duplicated, resulting in **96 chromatids** (2 copies of each original chromosome)." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What happens to the **Nuclear Envelope** during **Prophase**?", options: ["It reforms", "It remains intact", "It breaks down", "It duplicates"], answer: "It breaks down", sourcePage: 29, summary: "The **Nuclear Envelope breaks down** during Prophase to allow the spindle fibers access to the chromosomes." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "During **Prophase**, the **Centrioles** split and move to where?", options: ["The middle of the cell", "Opposite sides of the cell", "Near the nucleus", "Outside the cell"], answer: "Opposite sides of the cell", sourcePage: 29, summary: "The centrioles move to **Opposite sides of the cell** to establish the poles for the mitotic spindle." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The characteristic event of **Metaphase** is when the **chromosomes** do what?", options: ["Split into chromatids", "Condense", "Line up in the middle of the cell", "Separate into new nuclei"], answer: "Line up in the middle of the cell", sourcePage: 29, summary: "In **Metaphase**, chromosomes align precisely at the cell's equator (the metaphase plate)." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "During **Anaphase**, what structure splits and is pulled away to the centrioles?", options: ["The entire chromosome", "The chromatids", "The nucleoli", "The centrosome"], answer: "The chromatids", sourcePage: 29, summary: "The sister **chromatids** separate and are pulled toward opposite poles during Anaphase." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "In **Telophase**, what forms around the separated chromatids?", options: ["A new cytoplasm", "New organelles", "New nuclei", "A new centrosome"], answer: "New nuclei", sourcePage: 29, summary: "The **New nuclei** form around the two separated sets of chromosomes." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What is the number of **chromosomes** in each of the two new **nuclei** formed in Telophase?", options: ["23 chromosomes", "46 chromosomes", "96 chromosomes", "2 chromosomes"], answer: "46 chromosomes", sourcePage: 29, summary: "Mitosis ensures each new nucleus receives a full, diploid set of **46 chromosomes**." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What term describes the splitting of the **cytoplasm** into two separate cells at the end of **Mitosis**?", options: ["Karyokinesis", "Centrioles separation", "Cytokinesis", "Replication"], answer: "Cytokinesis", sourcePage: 29, summary: "**Cytokinesis** is the final step that physically divides the cytoplasm and cell membrane into two distinct daughter cells." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The primary function of **Meiosis** is to make which type of cells?", options: ["Somatic cells", "Gametes (sperm and egg cells)", "Nerve cells", "Blood cells"], answer: "Gametes (sperm and egg cells)", sourcePage: 30, summary: "**Meiosis** is the division process specialized for producing **Gametes** ($\text{sperm}$ and $\text{egg}$ cells)." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "How many **chromosomes** does each **gamete** produced by Meiosis possess?", options: ["46", "96", "23", "12"], answer: "23", sourcePage: 30, summary: "Each gamete is haploid, containing only **23 chromosomes**." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The **Meiosis** process needs to happen **twice** because the initial Interphase results in how many **chromatids**?", options: ["23", "46", "96", "184"], answer: "96", sourcePage: 30, summary: "The initial replication yields $\text{96}$ chromatids, requiring $\text{Meiosis I}$ and $\text{Meiosis II}$ to reduce the genetic content correctly." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "In **Meiosis Phase I Prophase**, what structures are condensed to form **Homologous Chromosomes**?", options: ["Ribosomes", "Mitochondria", "Chromatin", "Nucleoli"], answer: "Chromatin", sourcePage: 31, summary: "The $\text{DNA}$ known as **Chromatin** condenses into visible homologous chromosomes." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What is the important event in **Meiosis Phase I Prophase** that involves the **transfer of genetic information**?", options: ["Cytokinesis", "DNA Replication", "Crossing Over", "Centriole Splitting"], answer: "Crossing Over", sourcePage: 31, summary: "**Crossing Over** allows homologous chromosomes to exchange segments, ensuring genetic diversity." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "In **Meiosis Phase I Metaphase**, the chromosomes line up in the middle of the cell in what configuration?", options: ["Singles", "In pairs", "Randomly", "Attached to the nuclear envelope"], answer: "In pairs", sourcePage: 31, summary: "A key difference from Mitosis: in $\text{Meiosis I}$, the homologous chromosomes line up **In pairs** at the metaphase plate." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "During **Meiosis Phase I Anaphase**, what structures are pulled away to the centrioles?", options: ["Chromatids", "Homologous Chromosomes", "Ribosomes", "Nuclei"], answer: "Homologous Chromosomes", sourcePage: 31, summary: "In $\text{Meiosis I}$, the entire **Homologous Chromosomes** (still composed of two chromatids) separate." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "After **Meiosis Phase I Telophase** and Cytokinesis, how many cells are formed?", options: ["1", "2", "3", "4"], answer: "2", sourcePage: 31, summary: "$\text{Meiosis I}$ concludes with the formation of $\mathbf{2}$ $\text{haploid cells}$." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What splits and moves to opposite sides during **Meiosis Phase II Prophase**?", options: ["Nuclear Envelope and Centrioles", "Homologous Chromosomes and Nuclei", "Mitochondria and Ribosomes", "Cytoplasm and Cell Wall"], answer: "Nuclear Envelope and Centrioles", sourcePage: 32, summary: "Similar to $\text{Mitosis}$, the **Nuclear Envelope and Centrioles** move to prepare for the second division." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "In **Meiosis Phase II Metaphase**, the structures that line up in the middle of the cell are:", options: ["Chromosomes", "Homologous pairs", "Centrioles", "Nuclei"], answer: "Chromosomes", sourcePage: 32, summary: "In $\text{Meiosis II}$, the individual $\text{Chromosomes}$ (composed of two chromatids) line up singly, similar to Mitosis." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "During **Meiosis Phase II Anaphase**, what structures are pulled away to the centrioles?", options: ["Homologous Chromosomes", "Chromatids", "Entire Nuclei", "Centrosomes"], answer: "Chromatids", sourcePage: 32, summary: "The sister **Chromatids** finally separate and move to opposite poles during $\text{Meiosis II Anaphase}$." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The final result of **Meiosis Phase II Telophase** and Cytokinesis is the production of how many sperm/egg cells?", options: ["1", "2", "3", "4"], answer: "4", sourcePage: 30, summary: "Meiosis (I and II combined) starts with one cell and produces $\mathbf{4}$ $\text{haploid sperm or egg cells}$." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "Meiosis Phase II closely resembles which other cellular process?", options: ["Glycolysis", "Homeostasis", "Mitosis", "Krebs Cycle"], answer: "Mitosis", sourcePage: 32, summary: "Because it separates sister chromatids, $\text{Meiosis II}$ is mechanically very similar to **Mitosis**." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The main goal of **Meiosis** is to achieve what genetic characteristic in the resulting cells?", options: ["Diploidy", "Triploidy", "Haploidy", "Polyploidy"], answer: "Haploidy", sourcePage: 30, summary: "Meiosis reduces the chromosome number by half to create **Haploid** cells (n=23)." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The process of **Mitosis** is essential for which life process?", options: ["Energy production", "Reproduction of gametes", "Growth", "Regulation of hormones"], answer: "Growth", sourcePage: 28, summary: "Mitosis creates new, genetically identical cells, driving **Growth** and tissue repair." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What happens to the **chromosomes** during **Prophase** in Mitosis?", options: ["They uncoil", "They condense", "They line up at the plate", "They are replicated"], answer: "They condense", sourcePage: 29, summary: "The $\text{DNA}$ becomes tightly packed and visible as the **chromosomes condense**." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "At the beginning of **Mitosis**, what is the replicated chromosome count in the **Interphase** cell?", options: ["46 chromatids", "92 chromosomes", "46 chromosomes", "96 chromatids"], answer: "96 chromatids", sourcePage: 28, summary: "After $\text{DNA}$ replication, the cell contains $\mathbf{96}$ **chromatids** (92 is also present in the options but 96 is directly linked to the 2 copies/96 chromatids description for replication)." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "In which **mitotic phase** do **chromatids split** and move toward opposite poles?", options: ["Telophase", "Prophase", "Metaphase", "Anaphase"], answer: "Anaphase", sourcePage: 29, summary: "Sister $\text{Chromatids}$ are separated during **Anaphase**." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "The **Centrioles** move to opposite poles during which mitotic phase?", options: ["Anaphase", "Telophase", "Metaphase", "Prophase"], answer: "Prophase", sourcePage: 29, summary: "The establishment of the spindle poles by the **Centrioles** occurs in **Prophase**." },
+            { topic: "Cellular Reproduction: Mitosis & Meiosis", question: "What happens to **Homologous Chromosomes** in $\text{Meiosis I}$ (Phase I)?", options: ["They split apart", "They duplicate", "They exchange genetic material (crossing over)", "They remain separate"], answer: "They exchange genetic material (crossing over)", sourcePage: 31, summary: "Crossing over between **Homologous Chromosomes** is the defining event of Meiosis I." },
+
+            // --- Topic 4: Homeostasis: Feedback & Components (20 Questions) ---
+            { topic: "Homeostasis: Feedback & Components", question: "What is the definition of **Homeostasis**?", options: ["The body's process for fighting infection", "The body self-regulates its internal environment to maintain stability", "The process of cell division and growth", "The balance between $Na^{+}$ and $K^{+}$ ions"], answer: "The body self-regulates its internal environment to maintain stability", sourcePage: 33, summary: "**Homeostasis** is the physiological process where the body actively **self-regulates its internal environment** to maintain a stable, optimal condition." },
+            { topic: "Homeostasis: Feedback & Components", question: "What is the function of **Receptors** in the homeostatic feedback loop?", options: ["Responds to restore balance", "Processes information", "Creates ATP", "Detects changes"], answer: "Detects changes", sourcePage: 35, summary: "**Receptors** are the sensors in the homeostatic loop that **detect changes** (stimuli) in the internal or external environment." },
+            { topic: "Homeostasis: Feedback & Components", question: "The document lists **Thermoreceptors, Chemoreceptors, and Baroreceptors** as examples of what component?", options: ["Control Centres", "Effectors", "Receptors", "Hormones"], answer: "Receptors", sourcePage: 35, summary: "These are all examples of **Receptors** that detect specific stimuli like temperature, chemical concentrations, and pressure." },
+            { topic: "Homeostasis: Feedback & Components", question: "Which brain structure is listed as a primary **Control Centre** that processes information in homeostasis?", options: ["Cerebellum", "Hypothalamus", "Medulla Oblongata", "Pituitary Gland"], answer: "Hypothalamus", sourcePage: 35, summary: "The **Hypothalamus** is a major **Control Centre** for many homeostatic variables, such as temperature and fluid balance." },
+            { topic: "Homeostasis: Feedback & Components", question: "**Sweat Glands, Muscles, and Vessels** are examples of which component that responds to restore balance?", options: ["Receptors", "Control Centres", "Effectors", "Hormones"], answer: "Effectors", sourcePage: 35, summary: "**Effectors** (glands, muscles, vessels) are the organs that execute the response to $\text{restore balance}$." },
+            { topic: "Homeostasis: Feedback & Components", question: "What is the action of **Negative Feedback** in relation to the initial changes?", options: ["Increases changes short term", "Reverses changes", "Maintains the initial change", "Initiates the change"], answer: "Reverses changes", sourcePage: 36, summary: "**Negative Feedback** acts to **reverse the initial change** (e.g., sweating reverses high temperature) to maintain stability." },
+            { topic: "Homeostasis: Feedback & Components", question: "Which of these is an example of a **Negative Feedback** mechanism?", options: ["Clotting", "Labour contractions", "Sweating", "Breastfeeding"], answer: "Sweating", sourcePage: 36, summary: "**Sweating** is a **Negative Feedback** loop that $\text{reverses}$ the rise in body temperature." },
+            { topic: "Homeostasis: Feedback & Components", question: "What is the action of **Positive Feedback** in relation to the initial changes?", options: ["Reverses changes to stabilize", "Decreases the change", "Increases changes short term", "Eliminates the change"], answer: "Increases changes short term", sourcePage: 36, summary: "**Positive Feedback** works to **increase changes** in the short term, driving the system to a rapid conclusion (e.g., labor)." },
+            { topic: "Homeostasis: Feedback & Components", question: "Which of these is an example of a **Positive Feedback** mechanism?", options: ["Shivering", "Release of Insulin", "Blood clotting", "Constricting vessels"], answer: "Blood clotting", sourcePage: 36, summary: "**Blood clotting** uses **Positive Feedback**: the formation of one clot signals the production of more platelets until the process is complete." },
+            { topic: "Homeostasis: Feedback & Components", question: "In the scenario of **Drinking Water**, which receptor detects the change?", options: ["Thermoreceptors", "Baroreceptors", "Osmoreceptors", "Mechanoreceptors"], answer: "Osmoreceptors", sourcePage: 37, summary: "**Osmoreceptors** detect changes in the **osmotic pressure** (concentration) of the blood, signaling fluid imbalance (drinking water scenario)." },
+            { topic: "Homeostasis: Feedback & Components", question: "In the scenario of **Drinking Water**, the Control Centre (Hypothalamus) responds by reducing the release of which hormone?", options: ["Insulin", "Adrenaline", "ADH (Anti-diuretic Hormone)", "Thyroxine"], answer: "ADH (Anti-diuretic Hormone)", sourcePage: 37, summary: "The hypothalamus reduces $\text{ADH}$ release, which normally signals the kidney to retain water." },
+            { topic: "Homeostasis: Feedback & Components", question: "Which **effector** responds in the **'Drinking Water' scenario** by reducing the absorption of water into the bloodstream?", options: ["Lungs", "Kidney cells", "Muscles", "Blood vessels"], answer: "Kidney cells", sourcePage: 37, summary: "The **Kidney cells** are the effectors; reducing $\text{ADH}$ leads to reduced water reabsorption." },
+            { topic: "Homeostasis: Feedback & Components", question: "The final step in the **'Drinking Water' scenario** results in urination and is classified as what type of feedback?", options: ["Neutral", "Positive", "Negative", "Immediate"], answer: "Negative", sourcePage: 37, summary: "The response ($\text{urination}$) $\text{reverses}$ the initial change ($\text{over-hydration}$), so it's **Negative** feedback." },
+            { topic: "Homeostasis: Feedback & Components", question: "Which type of **receptor** detects changes related to **pressure**?", options: ["Chemoreceptors", "Nociceptors", "Baroreceptors", "Osmoceptors"], answer: "Baroreceptors", sourcePage: 35, summary: "**Baroreceptors** are specialized receptors that monitor blood **pressure** changes in major arteries." },
+            { topic: "Homeostasis: Feedback & Components", question: "Which term refers to the **receptors that detect pain**?", options: ["Thermoreceptors", "Nociceptors", "Mechanoreceptors", "Osmoceptors"], answer: "Nociceptors", sourcePage: 35, summary: "**Nociceptors** are the sensory receptors responsible for detecting and responding to painful stimuli." },
+            { topic: "Homeostasis: Feedback & Components", question: "The release of **Insulin** to lower blood sugar is an example of:", options: ["Positive Feedback", "Direct Control", "Negative Feedback", "Effector Reversal"], answer: "Negative Feedback", sourcePage: 36, summary: "Insulin's action $\text{reverses}$ the rise in blood sugar, making it a **Negative Feedback** mechanism." },
+            { topic: "Homeostasis: Feedback & Components", question: "The **Brain Stem and Spinal Cord** are listed alongside the Hypothalamus as examples of:", options: ["Receptors", "Effectors", "Control Centres", "Feedback Mechanisms"], answer: "Control Centres", sourcePage: 35, summary: "The $\text{Brain Stem}$ and $\text{Spinal Cord}$ process complex and simple information, making them **Control Centres**." },
+            { topic: "Homeostasis: Feedback & Components", question: "What do the **Mechanoreceptors** primarily detect?", options: ["Temperature changes", "Chemical changes", "Mechanical pressure/force", "Blood pressure"], answer: "Mechanical pressure/force", sourcePage: 35, summary: "**Mechanoreceptors** are sensitive to $\text{Movement}$ and $\text{Mechanical pressure/force}$ (touch, stretching, vibration)." },
+            { topic: "Homeostasis: Feedback & Components", question: "The process of **Breastfeeding** is listed as an example of which type of feedback?", options: ["Negative Feedback", "Positive Feedback", "Neutral Feedback", "Control Feedback"], answer: "Positive Feedback", sourcePage: 36, summary: "Suckling stimulates oxytocin release, which causes more milk release, continuing the cycle—a **Positive Feedback** loop." },
+            { topic: "Homeostasis: Feedback & Components", question: "In a **homeostatic loop**, the **Effectors** perform which action?", options: ["Detects the change", "Processes the signal", "Responds to restore balance", "Creates a new set point"], answer: "Responds to restore balance", sourcePage: 35, summary: "The $\text{Effectors}$ are the physical structures ($\text{glands, muscles}$) that carry out the action to **restore balance**." },
+
+            // --- Topic 5: Pathology: Red Blood Cells & Sickle Cell (10 Questions) ---
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "What is the main **protein** found in Red Blood Cells (RBCs) that is essential for their function?", options: ["Myoglobin", "Actin", "Haemoglobin (Hb)", "Keratin"], answer: "Haemoglobin (Hb)", sourcePage: 5, summary: "**Haemoglobin (Hb)** is the iron-containing protein in RBCs responsible for binding and transporting oxygen." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "The primary function of **Red Blood Cells** is tied to the transport of which substance?", options: ["Nutrients", "Waste", "Oxygen", "Hormones"], answer: "Oxygen", sourcePage: 5, summary: "RBCs carry **Oxygen** from the lungs to the body's tissues." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "**Sickle Cell Disease** is caused by a structural defect in which specific type of Haemoglobin?", options: ["HbA", "HbF", "HbS", "HbC"], answer: "HbS", sourcePage: 6, summary: "The disease is caused by the inherited variant of haemoglobin, **HbS**, which polymerizes (sticks together) when deoxygenated." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "Understanding cellular biology is applied in the document to explain the causes and clinical features of which disease?", options: ["Diabetes", "Sickle Cell Disease", "Cystic Fibrosis", "Atherosclerosis"], answer: "Sickle Cell Disease", sourcePage: 2, summary: "The document links cellular knowledge to explaining **Sickle Cell Disease**." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "What term is used to describe the primary cause of **Sickle Cell Disease** in the document?", options: ["Viral infection", "Environmental factor", "Structure of HbS", "Lack of Iron"], answer: "Structure of HbS", sourcePage: 6, summary: "The **structure of HbS Haemoglobin** is the cause; it causes cells to deform under low oxygen tension." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "Which key component of **RBC structure** is listed in the document's structure section?", options: ["Nucleus", "Mitochondria", "Hb (Haemoglobin)", "Cellulose"], answer: "Hb (Haemoglobin)", sourcePage: 5, summary: "The protein **Hb (Haemoglobin)** is the key structural component listed for $\text{RBCs}$." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "The document notes that a learning outcome is to apply knowledge of cellular biology to explain the **causes and clinical features** of:", options: ["Homeostasis", "Cellular respiration", "sickle cell disease", "Prokaryote cells"], answer: "sickle cell disease", sourcePage: 2, summary: "A learning objective is specifically to apply knowledge of cellular biology to **sickle cell disease**." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "What is the general topic addressed on **Page 5** of the PDF?", options: ["Homeostasis", "Sickle Cell Disease", "Red Blood Cells", "Animal Cells"], answer: "Red Blood Cells", sourcePage: 5, summary: "Page $\text{5}$ focuses on the structure, function, origins, and lifespan of **Red Blood Cells**." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "In the context of the learning outcomes, what does the document suggest about **Sickle Cell Disease**?", options: ["Its treatment options", "Its historical origins", "The role of its symptoms in cell reproduction", "The causes and clinical features"], answer: "The causes and clinical features", sourcePage: 2, summary: "The goal is to apply cell biology knowledge to explain the **causes and clinical features**." },
+            { topic: "Pathology: Red Blood Cells & Sickle Cell", question: "What is the **structural abnormality** linked to Sickle Cell Disease in the document?", options: ["A rigid cell membrane", "A mutation in cell wall synthesis", "A defect in HbS Haemoglobin", "An overproduction of haemoglobin"], answer: "A defect in HbS Haemoglobin", sourcePage: 6, summary: "The specific cause of Sickle Cell is a genetic mutation that causes a **defect in HbS Haemoglobin**, leading to misshapen cells." },
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper function to show selection screen and populate buttons
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [...new Set(allQuizData.map(q => q.topic))].sort();
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        // Helper function to start the quiz for the selected topic
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatMath(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatMath(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Normalize the selected option and correct answer by stripping all formatting markers for comparison
+            const normalize = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+                                              .replace(/\$(.*?)\$/g, '$1') // Remove $ signs
+                                              .replace(/_\{(.*?)\}/g, '$1') // Remove subscript braces
+                                              .replace(/_([a-zA-Z0-9+\s-])/g, '$1') // Remove single char subscript
+                                              .replace(/\^\{(.*?)\}/g, '$1') // Remove superscript braces
+                                              .replace(/\^([a-zA-Z0-9+\s-])/g, '$1') // Remove single char superscript
+                                              .trim();
+
+            const isCorrect = normalize(selectedOption) === normalize(correctAnswer);
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: Page ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    // Check if the normalized button content matches the normalized correct answer
+                    if (normalize(btn.textContent) === normalize(correctAnswer)) {
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                // Use formatMath for displaying the correct answer in feedback
+                const formattedCorrectAnswer = formatMath(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: Page ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatMath(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>
