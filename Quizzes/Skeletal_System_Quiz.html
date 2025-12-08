@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skeletal System Revision Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Light professional green fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Teal/Bone Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Teal Gradient */
+            background: linear-gradient(334deg, #f0fdf4, #f7fee7, #f0fdf4); /* Light mint/cream blend */
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding colors for correctness/incorrectness */
+        .correct {
+            background-color: #ecfdf5 !important; /* Green 50 */
+            border-color: #059669 !important; /* Emerald 600 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Teal/Emerald
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#047857',   /* Emerald-700 (Deep Teal) */
+                        'secondary': '#064e3b', /* Emerald-900 (Dark Teal) */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Bone Emoji -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Bone">🦴</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Skeletal System Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-yellow-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="../index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to handle basic formatting and bolding for quiz text
+        function formatText(text) {
+            // Convert bold markdown (**) to HTML strong tags
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        // --- QUIZ DATA (235 questions across 7 sections) ---
+        const allQuizData = [
+            // --- Topic 1: Skeletal System Fundamentals (34 Questions) ---
+            { topic: "Skeletal System Fundamentals", question: "How many bones are typically found in the adult human body?", options: ["270", "206", "300", "150"], answer: "206", sourcePage: "Introduction", summary: "The adult human skeleton has **206 bones**. Infants have more bones (around 270) which fuse during development." },
+            { topic: "Skeletal System Fundamentals", question: "What is the name of the smallest bone in the human body?", options: ["Femur", "Patella", "Hyoid", "Stapes"], answer: "Stapes", sourcePage: "Introduction", summary: "The **Stapes** (stirrup bone) is located in the middle ear and is the smallest bone." },
+            { topic: "Skeletal System Fundamentals", question: "The largest bone in the human body is the:", options: ["Humerus", "Tibia", "Femur", "Pelvis"], answer: "Femur", sourcePage: "Introduction", summary: "The **Femur** (thigh bone) is the longest and strongest bone in the body." },
+            { topic: "Skeletal System Fundamentals", question: "Which type of fibrous connective tissue connects **bone to bone**?", options: ["Tendons", "Ligaments", "Cartilage", "Fascia"], answer: "Ligaments", sourcePage: "Structure: Connective Tissue", summary: "**Ligaments** are fibrous connective tissue that attach bone to bone, providing joint stability." },
+            { topic: "Skeletal System Fundamentals", question: "Which type of fibrous connective tissue connects **muscle to bone**?", options: ["Ligaments", "Tendons", "Aponeuroses", "Cartilage"], answer: "Tendons", sourcePage: "Structure: Connective Tissue", summary: "**Tendons** are tough bands of fibrous connective tissue that attach muscle to bone." },
+            { topic: "Skeletal System Fundamentals", question: "The primary purpose of connective tissues is to maintain the form of the body and its organs by providing cohesion and:", options: ["Nerve signaling", "Movement", "Structural support", "Protection from infection"], answer: "Structural support", sourcePage: "Structure: Connective Tissue", summary: "Connective tissue's fundamental role is to provide **cohesion and structural support**." },
+            { topic: "Skeletal System Fundamentals", question: "Connective tissue consists of three main components: Fibers, Extracellular Matrix, and what else?", options: ["Blood vessels", "Cells", "Nerves", "Minerals"], answer: "Cells", sourcePage: "Structure: Connective Tissue", summary: "Connective tissue is made up of **fibers** (collagen, elastin), **extracellular matrix**, and various **cells** (like fibroblasts)." },
+            { topic: "Skeletal System Fundamentals", question: "What inorganic mineral component primarily forms the hard tissue of bone?", options: ["Sodium Chloride", "Iron Oxide", "Calcium Phosphate", "Potassium Chloride"], answer: "Calcium Phosphate", sourcePage: "Structure: Bone", summary: "**Calcium Phosphate** is the main inorganic mineral component, providing the bone's characteristic hardness and rigidity." },
+            { topic: "Skeletal System Fundamentals", question: "Which structural protein provides tensile strength and is the main component of collagen fibers?", options: ["Elastin", "Keratin", "Actin", "Collagen"], answer: "Collagen", sourcePage: "Structure: Connective Tissue", summary: "**Collagen** is the key structural protein providing strength." },
+            { topic: "Skeletal System Fundamentals", question: "Which protein fiber provides elasticity and stretch to connective tissue?", options: ["Collagen", "Fibrin", "Elastin", "Keratin"], answer: "Elastin", sourcePage: "Structure: Connective Tissue", summary: "**Elastin** is the elastic protein fiber found in connective tissues." },
+            { topic: "Skeletal System Fundamentals", question: "The component of connective tissue that is found *between* the cells and fibers is the:", options: ["Nucleus", "Extracellular Matrix", "Ribosome", "Cytoplasm"], answer: "Extracellular Matrix", sourcePage: "Structure: Connective Tissue", summary: "The **Extracellular Matrix** consists of extensive fibers and ground substance between the cells." },
+            { topic: "Skeletal System Fundamentals", question: "Cartilage is a highly organised connective tissue that forms part of the skeleton, especially protecting joints as a **shock absorber**.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Cartilage", summary: "Cartilage provides a smooth, resilient surface, acting as a crucial shock absorber." },
+            { topic: "Skeletal System Fundamentals", question: "Cartilage functions to protect joints by acting as a shock absorber and a smooth:", options: ["Tendon insertion point", "Sliding surface", "Ligament anchor", "Bone marrow cavity"], answer: "Sliding surface", sourcePage: "Structure: Cartilage", summary: "Cartilage facilitates smooth, low-friction movement by acting as a **sliding surface**." },
+            { topic: "Skeletal System Fundamentals", question: "Which type of cartilage provides a smooth, shock-absorbing surface in many joints (the most abundant type)?", options: ["Elastic cartilage", "Fibrocartilage", "Hyaline cartilage", "Articular cartilage"], answer: "Hyaline cartilage", sourcePage: "Structure: Cartilage", summary: "**Hyaline cartilage** forms part of the skeleton, acting as a smooth sliding surface." },
+            { topic: "Skeletal System Fundamentals", question: "Which type of cartilage is found in the outer ear, providing flexibility?", options: ["Hyaline cartilage", "Elastic cartilage", "Fibrocartilage", "Reticular cartilage"], answer: "Elastic cartilage", sourcePage: "Structure: Cartilage", summary: "**Elastic cartilage** is highly flexible due to its high concentration of elastin fibers." },
+            { topic: "Skeletal System Fundamentals", question: "Which type of cartilage has the greatest tensile strength and is found in structures like the intervertebral discs?", options: ["Hyaline cartilage", "Elastic cartilage", "Fibrocartilage", "Articular cartilage"], answer: "Fibrocartilage", sourcePage: "Structure: Cartilage", summary: "**Fibrocartilage** is tough and acts as a strong shock absorber." },
+            { topic: "Skeletal System Fundamentals", question: "Bone tissue is described as hard tissue formed from depositing **calcium phosphate mineral** in connective tissue.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Bone", summary: "Bone is a specialized, calcified connective tissue." },
+            { topic: "Skeletal System Fundamentals", question: "What is the primary function of fibroblasts, the cells mentioned in the connective tissue slide?", options: ["Produce blood cells", "Secrete collagen and elastin fibers", "Store fat", "Break down old bone"], answer: "Secrete collagen and elastin fibers", sourcePage: "Structure: Connective Tissue", summary: "Fibroblasts are responsible for synthesizing the extracellular matrix, including collagen and elastin fibers." },
+            { topic: "Skeletal System Fundamentals", question: "Which component of the connective tissue cell contains the genetic material?", options: ["Ribosome", "Mitochondrion", "Cytoplasm", "Nucleus"], answer: "Nucleus", sourcePage: "Structure: Connective Tissue", summary: "The **Nucleus** houses the cell's genetic material (DNA)." },
+            { topic: "Skeletal System Fundamentals", question: "The Ribosomes shown in the fibroblast diagram are responsible for:", options: ["Energy production", "Protein synthesis", "Waste disposal", "Lipid storage"], answer: "Protein synthesis", sourcePage: "Structure: Connective Tissue", summary: "Ribosomes are the site of **protein synthesis** (making collagen and elastin)." },
+            { topic: "Skeletal System Fundamentals", question: "Which part of the fibroblast cell is described as the 'powerhouse' responsible for energy (ATP) production?", options: ["Rough Endoplasmic Reticulum", "Golgi apparatus", "Mitochondrion", "Nucleolus"], answer: "Mitochondrion", sourcePage: "Structure: Connective Tissue", summary: "The **Mitochondrion** generates the energy needed for cellular activities." },
+            { topic: "Skeletal System Fundamentals", question: "The **Ligaments** shown in the knee diagram are crucial for attaching:", options: ["Muscle to bone", "Bone to bone", "Muscle to muscle", "Tendon to cartilage"], answer: "Bone to bone", sourcePage: "Structure: Connective Tissue", summary: "Ligaments connect **bone to bone** for joint stability." },
+            { topic: "Skeletal System Fundamentals", question: "The **Tendons** shown in the knee diagram are crucial for attaching:", options: ["Muscle to bone", "Bone to bone", "Muscle to muscle", "Ligament to cartilage"], answer: "Muscle to bone", sourcePage: "Structure: Connective Tissue", summary: "Tendons connect **muscle to bone** to allow movement." },
+            { topic: "Skeletal System Fundamentals", question: "The substance referred to as the Extracellular Matrix consists of:", options: ["Cells and Ribosomes", "Collagen and Elastin fibers", "Calcium Phosphate only", "Nucleus and Cytoplasm"], answer: "Collagen and Elastin fibers", sourcePage: "Structure: Connective Tissue", summary: "The matrix contains the extensive fibers, specifically **collagen and elastin** in this context." },
+            { topic: "Skeletal System Fundamentals", question: "Which type of cartilage is located where the pubic bones meet and in the menisci of the knee?", options: ["Hyaline cartilage", "Fibrocartilage", "Elastic cartilage", "Articular cartilage"], answer: "Fibrocartilage", sourcePage: "Structure: Cartilage", summary: "Fibrocartilage is used where resilience and strength are necessary (e.g., pubic symphysis, menisci)." },
+            { topic: "Skeletal System Fundamentals", question: "The type of cartilage that covers the ends of bones in a synovial joint is generally **Hyaline cartilage**.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Cartilage", summary: "Articular cartilage is hyaline cartilage." },
+            { topic: "Skeletal System Fundamentals", question: "The tissue that provides cohesion and support to the body and its organs is collectively termed:", options: ["Epithelial tissue", "Nervous tissue", "Connective Tissue", "Muscle tissue"], answer: "Connective Tissue", sourcePage: "Structure: Connective Tissue", summary: "**Connective Tissue** is the foundational support tissue." },
+            { topic: "Skeletal System Fundamentals", question: "The component of bone tissue that gives it its rigidity is the:", options: ["Collagen fibers", "Extracellular matrix", "Calcium phosphate mineral", "Bone cells"], answer: "Calcium phosphate mineral", sourcePage: "Structure: Bone", summary: "The inorganic mineral, **Calcium Phosphate**, provides the hardness." },
+            { topic: "Skeletal System Fundamentals", question: "The organic framework of bone tissue (providing flexibility) is primarily composed of:", options: ["Calcium phosphate", "Elastin", "Collagen fibers", "Fibroblasts"], answer: "Collagen fibers", sourcePage: "Structure: Connective Tissue", summary: "**Collagen fibers** provide the structural flexibility and tensile strength to bone." },
+            { topic: "Skeletal System Fundamentals", question: "The **Rough Endoplasmic Reticulum** in the fibroblast is responsible for the transport and modification of synthesized:", options: ["Sugars", "Proteins", "Lipids", "Minerals"], answer: "Proteins", sourcePage: "Structure: Connective Tissue", summary: "The RER handles the folding and modification of newly synthesized **proteins** (like collagen)." },
+            { topic: "Skeletal System Fundamentals", question: "Which cellular organelle in the fibroblast is responsible for modifying, sorting, and packaging proteins for secretion (export)?", options: ["Nucleolus", "Cytoplasm", "Golgi apparatus", "Mitochondrion"], answer: "Golgi apparatus", sourcePage: "Structure: Connective Tissue", summary: "The **Golgi apparatus** processes proteins destined for the extracellular matrix." },
+            { topic: "Skeletal System Fundamentals", question: "The Cytoplasm is the substance inside the cell that surrounds the organelles.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "The **Cytoplasm** is the jelly-like substance filling the cell, outside the nucleus." },
+            { topic: "Skeletal System Fundamentals", question: "Bone tissue is essentially a type of connective tissue that has been mineralized.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Bone", summary: "Bone is mineralized connective tissue." },
+            { topic: "Skeletal System Fundamentals", question: "The fibrous connective tissue that holds the bone structure together in the skeletal system is derived from cells called:", options: ["Osteoclasts", "Chondrocytes", "Fibroblasts", "Adipocytes"], answer: "Fibroblasts", sourcePage: "Structure: Connective Tissue", summary: "Fibrous tissues (ligaments/tendons) are primarily produced by **Fibroblasts**." },
+
+            // --- Topic 2: Bone Classification & Ossification (33 Questions) ---
+            { topic: "Bone Classification & Ossification", question: "The five classifications of bone shape are Long, Short, Flat, Irregular, and:", options: ["Curved", "Sesamoid", "Tubular", "Spongy"], answer: "Sesamoid", sourcePage: "Types of Bones", summary: "The five bone classifications are **Long, Short, Flat, Irregular, and Sesamoid**." },
+            { topic: "Bone Classification & Ossification", question: "Which classification of bone is primarily found in the limbs and functions as levers for movement (e.g., Femur)?", options: ["Short bone", "Flat bone", "Long bone", "Irregular bone"], answer: "Long bone", sourcePage: "Types of Bones", summary: "**Long bones** are longer than they are wide and serve as the main supports and levers for the body." },
+            { topic: "Bone Classification & Ossification", question: "Which type of bone is typically cube-shaped and found in the wrist (Carpals) and ankle (Tarsals)?", options: ["Long bone", "Flat bone", "Short bone", "Irregular bone"], answer: "Short bone", sourcePage: "Types of Bones", summary: "**Short bones** (like Carpals and Tarsals) are roughly cuboidal." },
+            { topic: "Bone Classification & Ossification", question: "The Vertebrae are classified as:", options: ["Long bones", "Flat bones", "Short bones", "Irregular bones"], answer: "Irregular bones", sourcePage: "Types of Bones", summary: "**Irregular bones** have complex shapes and cannot be grouped into the other four categories." },
+            { topic: "Bone Classification & Ossification", question: "The Patella (kneecap) is the most well-known example of which type of bone, embedded within a tendon?", options: ["Flat bone", "Sesamoid bone", "Short bone", "Irregular bone"], answer: "Sesamoid bone", sourcePage: "Types of Bones", summary: "**Sesamoid bones** are small, round bones embedded in tendons." },
+            { topic: "Bone Classification & Ossification", question: "Which type of bone development uses a cartilage model as a template before replacing it with bone tissue (most bones of the body)?", options: ["Intramembranous ossification", "Endochondral ossification", "Dermal ossification", "Appositional growth"], answer: "Endochondral ossification", sourcePage: "Types of Bones: Endochondral", summary: "**Endochondral ossification** is the process where cartilage is replaced by bone, used for most bones." },
+            { topic: "Bone Classification & Ossification", question: "Which type of bone development involves bone forming directly within fibrous connective tissue, without a cartilage template?", options: ["Intramembranous ossification", "Endochondral ossification", "Calcification", "Resorption"], answer: "Intramembranous ossification", sourcePage: "Types of Bones: Intramembranous", summary: "**Intramembranous ossification** forms flat bones directly from fibrous membranes." },
+            { topic: "Bone Classification & Ossification", question: "The fact that children's bones are more 'bendy' is attributed to which developmental process relying on a cartilage template?", options: ["Intramembranous growth", "Endochondral development", "Appositional growth", "Bone remodelling"], answer: "Endochondral development", sourcePage: "Types of Bones: Endochondral", summary: "The use of a flexible **cartilage** template during endochondral development contributes to the pliability of children's bones." },
+            { topic: "Bone Classification & Ossification", question: "Which two specific bones are cited as being developed via **Intramembranous** ossification?", options: ["Femur and Tibia", "Humerus and Radius", "Skull and Clavicle", "Vertebrae and Sacrum"], answer: "Skull and Clavicle", sourcePage: "Types of Bones: Intramembranous", summary: "The **Skull and Clavicle** develop directly within fibrous membranes." },
+            { topic: "Bone Classification & Ossification", question: "Which statement best describes the difference in bone count between children and adults?", options: ["Adults have more bones due to splitting.", "Children have fewer bones due to ongoing fusion.", "Children have more bones because many are not yet fused.", "The number of bones is always the same."], answer: "Children have more bones because many are not yet fused.", sourcePage: "Lifespan: Childhood", summary: "Children have more bones (around 270) because bones in the skull, spine, and pelvis have not yet fully fused." },
+            { topic: "Bone Classification & Ossification", question: "The Sternum (breastbone) is an example of which bone shape classification?", options: ["Long bone", "Short bone", "Irregular bone", "Flat bone"], answer: "Flat bone", sourcePage: "Types of Bones", summary: "The **Sternum** is a thin, flat bone providing organ protection." },
+            { topic: "Bone Classification & Ossification", question: "Which type of bone development involves **no cartilage** template being used?", options: ["Endochondral", "Appositional", "Intramembranous", "Metaphyseal"], answer: "Intramembranous", sourcePage: "Types of Bones: Intramembranous", summary: "**Intramembranous** development bypasses the cartilage model stage." },
+            { topic: "Bone Classification & Ossification", question: "The process of bone formation that begins in the fetus and continues after birth is called:", options: ["Hematopoiesis", "Osteopenia", "Ossification", "Resorption"], answer: "Ossification", sourcePage: "Lifespan: Infancy", summary: "**Ossification** is the process of bone formation." },
+            { topic: "Bone Classification & Ossification", question: "In a long bone, the process of ossification begins at the **Primary Ossification Centers** located in the:", options: ["Ends (Epiphyses)", "Joint capsule", "Shaft (Diaphysis)", "Marrow"], answer: "Shaft (Diaphysis)", sourcePage: "Lifespan: Infancy", summary: "Primary ossification centers are active in the **shafts** of long bones at birth." },
+            { topic: "Bone Classification & Ossification", question: "Growth at the ends of bones (Epiphyses) begins at the **Secondary Ossification Centers**, which develop:", options: ["Only in the fetus", "In the mother's womb", "After birth", "During old age"], answer: "After birth", sourcePage: "Lifespan: Infancy", summary: "Secondary centers, located at the **ends** of bones, develop and become active **after birth**." },
+            { topic: "Bone Classification & Ossification", question: "The process of bones lengthening and thickening during childhood is primarily done at the:", options: ["Periosteum", "Epiphyseal plates", "Articular cartilage", "Dura mater"], answer: "Epiphyseal plates", sourcePage: "Lifespan: Childhood", summary: "Growth occurs at the **epiphyseal plates** (growth plates) through endochondral ossification." },
+            { topic: "Bone Classification & Ossification", question: "By the end of adolescence, what key structures close, causing bones to stop lengthening?", options: ["Sutures", "Fontanelles", "Epiphyseal plates", "Joint capsules"], answer: "Epiphyseal plates", sourcePage: "Lifespan: Adolescence", summary: "The closure of the **epiphyseal plates** marks the end of longitudinal bone growth." },
+            { topic: "Bone Classification & Ossification", question: "The bones of the wrist (Carpals) are classified as **Short Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Carpals are cube-shaped bones." },
+            { topic: "Bone Classification & Ossification", question: "The bones of the ankle (Tarsals) are classified as **Short Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Tarsals are cube-shaped bones." },
+            { topic: "Bone Classification & Ossification", question: "The Humerus is classified as a **Long Bone**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "The Humerus (upper arm bone) is longer than it is wide." },
+            { topic: "Bone Classification & Ossification", question: "Vertebrae are classified as **Irregular Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Vertebrae have complex, irregular shapes." },
+            { topic: "Bone Classification & Ossification", question: "The bones of the skull (Cranium) are primarily classified as **Flat Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "The Cranium bones are thin and flat, formed by intramembranous ossification." },
+            { topic: "Bone Classification & Ossification", question: "The general name for the bones of the fingers and toes (Phalanges) is **Long Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Although small, Phalanges are longer than they are wide, fitting the definition of long bones." },
+            { topic: "Bone Classification & Ossification", question: "Which type of ossification utilizes a cartilage model as a **template**?", options: ["Intramembranous", "Endochondral", "Appositional", "Dermal"], answer: "Endochondral", sourcePage: "Types of Bones: Endochondral", summary: "**Endochondral** ossification replaces the cartilage template with bone." },
+            { topic: "Bone Classification & Ossification", question: "Children have approximately how many bones at birth before fusion occurs?", options: ["150", "206", "270", "350"], answer: "270", sourcePage: "Lifespan: Childhood", summary: "Children have approximately **270 bones**, which fuse to form the 206 adult bones." },
+            { topic: "Bone Classification & Ossification", question: "The development of the **Clavicle** occurs through **Intramembranous** ossification.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones: Intramembranous", summary: "The Clavicle and Skull are the primary examples of this type." },
+            { topic: "Bone Classification & Ossification", question: "The development of the **Femur** occurs through **Endochondral** ossification.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones: Endochondral", summary: "Most bones, including the long bones of the limbs, use endochondral ossification." },
+            { topic: "Bone Classification & Ossification", question: "The formation of new cartilage that is then ossified at the **Epiphyseal Plate** is laid down by which cells?", options: ["Osteoclasts", "Osteoblasts", "Fibroblasts", "Chondrocytes"], answer: "Chondrocytes", sourcePage: "Lifespan: Childhood", summary: "Growth plates are made of cartilage; **Chondrocytes** are the cells that lay down new cartilage." },
+            { topic: "Bone Classification & Ossification", question: "During the growth process, the skeleton gradually becomes more mineralized with which two minerals?", options: ["Sodium and Potassium", "Calcium and Phosphate", "Iron and Magnesium", "Chloride and Sulfate"], answer: "Calcium and Phosphate", sourcePage: "Lifespan: Childhood", summary: "The main mineral components of bone are **calcium and phosphate**." },
+            { topic: "Bone Classification & Ossification", question: "The long bones stop lengthening when the **Epiphyseal Plate** converts entirely to bone, forming the epiphyseal line.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Adolescence", summary: "Closure of the growth plate is the signal that longitudinal growth is complete." },
+            { topic: "Bone Classification & Ossification", question: "What is the primary feature used to classify a bone as a **Long Bone**?", options: ["Its total length (must be over 30cm)", "Its density of compact bone", "It is longer than it is wide", "It contains only yellow marrow"], answer: "It is longer than it is wide", sourcePage: "Types of Bones", summary: "The defining characteristic of a long bone is its shape: it is **longer than it is wide**." },
+            { topic: "Bone Classification & Ossification", question: "The Cuneiforms (in the foot) are classified as **Short Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Cuneiforms are small, block-like bones in the ankle/foot, classified as short bones." },
+            { topic: "Bone Classification & Ossification", question: "The **Vertebrae** are examples of which bone classification?", options: ["Long", "Flat", "Sesamoid", "Irregular"], answer: "Irregular", sourcePage: "Types of Bones", summary: "Vertebrae have complex, irregular shapes." },
+
+
+            // --- Topic 3: Axial Skeleton Anatomy (48 Questions) ---
+            { topic: "Axial Skeleton Anatomy", question: "The **Axial Skeleton** includes which major bone groups?", options: ["Shoulder, arm, and leg bones", "Skull, spine, and ribs", "Pelvis, arms, and legs", "Hands, feet, and clavicles"], answer: "Skull, spine, and ribs", sourcePage: "Skeleton Division: Axial", summary: "The **Axial Skeleton** forms the central axis, including the **skull, vertebral column (spine), and thoracic cage (ribs/sternum)**." },
+            { topic: "Axial Skeleton Anatomy", question: "How many vertebrae constitute the **Cervical** region of the vertebral column?", options: ["5", "7", "12", "4"], answer: "7", sourcePage: "Vertebral Column", summary: "There are **7 Cervical vertebrae** ($C_1 - C_7$), located in the neck." },
+            { topic: "Axial Skeleton Anatomy", question: "The vertebral column consists of how many **Thoracic** vertebrae?", options: ["5", "7", "12", "5"], answer: "12", sourcePage: "Vertebral Column", summary: "There are **12 Thoracic vertebrae** ($T_1 - T_{12}$), which articulate with the ribs." },
+            { topic: "Axial Skeleton Anatomy", question: "The largest and strongest vertebrae, located in the lower back, are the:", options: ["Cervical vertebrae", "Thoracic vertebrae", "Lumbar vertebrae", "Sacral vertebrae"], answer: "Lumbar vertebrae", sourcePage: "Vertebral Column", summary: "There are **5 Lumbar vertebrae** ($L_1 - L_5$), which bear the majority of the body's weight." },
+            { topic: "Axial Skeleton Anatomy", question: "The fused vertebrae inferior to the Lumbar spine, forming a triangular bone, are the:", options: ["Ilium", "Coccyx", "Sacrum", "Pubis"], answer: "Sacrum", sourcePage: "Vertebral Column", summary: "The **Sacrum** is formed by the fusion of five sacral vertebrae." },
+            { topic: "Axial Skeleton Anatomy", question: "The very small, terminal end of the vertebral column, known as the 'tailbone', is the:", options: ["Sacrum", "Ischium", "Coccyx", "Ilium"], answer: "Coccyx", sourcePage: "Vertebral Column", summary: "The **Coccyx** (tailbone) is the lowest part of the spine." },
+            { topic: "Axial Skeleton Anatomy", question: "Which flat bone forms the forehead area of the skull?", options: ["Parietal bone", "Occipital bone", "Frontal bone", "Temporal bone"], answer: "Frontal bone", sourcePage: "Skull Labeling", summary: "The **Frontal bone** forms the anterior portion (forehead) of the cranium." },
+            { topic: "Axial Skeleton Anatomy", question: "Which paired bone forms the upper side and roof of the cranium?", options: ["Frontal bone", "Parietal bone", "Occipital bone", "Sphenoid bone"], answer: "Parietal bone", sourcePage: "Skull Labeling", summary: "The **Parietal bones** form the majority of the superior and lateral walls of the cranium." },
+            { topic: "Axial Skeleton Anatomy", question: "Which unpaired bone forms the back and base of the skull?", options: ["Frontal bone", "Temporal bone", "Sphenoid bone", "Occipital bone"], answer: "Occipital bone", sourcePage: "Skull Labeling", summary: "The **Occipital bone** forms the posterior and inferior part of the cranium." },
+            { topic: "Axial Skeleton Anatomy", question: "Which bone is the movable lower jawbone?", options: ["Maxillary bone", "Zygomatic bone", "Mandible", "Sphenoid bone"], answer: "Mandible", sourcePage: "Skull Labeling", summary: "The **Mandible** is the largest and only movable bone of the skull." },
+            { topic: "Axial Skeleton Anatomy", question: "Which bone contains the internal ear structures and forms part of the side walls of the cranium?", options: ["Frontal bone", "Temporal bone", "Parietal bone", "Occipital bone"], answer: "Temporal bone", sourcePage: "Skull Labeling", summary: "The **Temporal bone** contains the middle and inner ear structures." },
+            { topic: "Axial Skeleton Anatomy", question: "The bone commonly known as the breastbone, where the ribs attach anteriorly, is the:", options: ["Clavicle", "Scapula", "Ribs", "Sternum"], answer: "Sternum", sourcePage: "Skeletal Labeling", summary: "The **Sternum** is the anchor point for the true ribs and is part of the Axial skeleton." },
+            { topic: "Axial Skeleton Anatomy", question: "The 12 pairs of curved bones forming the thoracic cage are the:", options: ["Clavicles", "Sternum", "Ribs", "Scapulae"], answer: "Ribs", sourcePage: "Skeletal Labeling", summary: "The **Ribs** protect the heart and lungs." },
+            { topic: "Axial Skeleton Anatomy", question: "Which bone of the skull forms the prominence of the cheek?", options: ["Maxillary bone", "Mandible", "Zygomatic bone", "Sphenoid bone"], answer: "Zygomatic bone", sourcePage: "Skull Labeling", summary: "The **Zygomatic bone** is the cheekbone." },
+            { topic: "Axial Skeleton Anatomy", question: "The wedge-shaped bone that forms part of the base of the skull and the orbits is the:", options: ["Temporal bone", "Frontal bone", "Sphenoid bone", "Maxillary bone"], answer: "Sphenoid bone", sourcePage: "Skull Labeling", summary: "The **Sphenoid bone** is centrally located and articulates with almost every other skull bone." },
+            { topic: "Axial Skeleton Anatomy", question: "The upper teeth are located in which skull bone?", options: ["Mandible", "Temporal bone", "Zygomatic bone", "Maxillary bone"], answer: "Maxillary bone", sourcePage: "Skull Labeling", summary: "The **Maxillary bone** forms the upper jaw." },
+            { topic: "Axial Skeleton Anatomy", question: "Which of the following bones is part of the cranium, protecting the brain?", options: ["Mandible", "Maxillary bone", "Clavicle", "Cranium"], answer: "Cranium", sourcePage: "Skull Labeling", summary: "The Cranium is the collective term for the bones protecting the brain." },
+            { topic: "Axial Skeleton Anatomy", question: "The main body of the Thoracic cage is formed by the **Ribs** and the **Sternum**.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The ribs articulate with the thoracic vertebrae posteriorly and the sternum anteriorly." },
+            { topic: "Axial Skeleton Anatomy", question: "The total number of vertebrae in the **Cervical**, **Thoracic**, and **Lumbar** regions combined is:", options: ["24", "26", "29", "33"], answer: "24", sourcePage: "Vertebral Column", summary: "$7\\text{ Cervical} + 12\\text{ Thoracic} + 5\\text{ Lumbar} = 24$ total vertebrae." },
+            { topic: "Axial Skeleton Anatomy", question: "Which vertebral region is labeled with '7' vertebrae in the diagram?", options: ["Thoracic", "Lumbar", "Cervical", "Sacrum"], answer: "Cervical", sourcePage: "Vertebral Column", summary: "The **Cervical** spine has 7 vertebrae." },
+            { topic: "Axial Skeleton Anatomy", question: "Which vertebral region is labeled with '12' vertebrae in the diagram?", options: ["Thoracic", "Lumbar", "Cervical", "Coccyx"], answer: "Thoracic", sourcePage: "Vertebral Column", summary: "The **Thoracic** spine has 12 vertebrae." },
+            { topic: "Axial Skeleton Anatomy", question: "Which vertebral region is labeled with '5' vertebrae in the diagram?", options: ["Thoracic", "Lumbar", "Cervical", "Sacrum"], answer: "Lumbar", sourcePage: "Vertebral Column", summary: "The **Lumbar** spine has 5 vertebrae." },
+            { topic: "Axial Skeleton Anatomy", question: "The vertebral column consists of the Cervical, Thoracic, Lumbar, Sacrum, and:", options: ["Ilium", "Pubis", "Coccyx", "Ischium"], answer: "Coccyx", sourcePage: "Vertebral Column", summary: "The spinal column terminates with the **Coccyx**." },
+            { topic: "Axial Skeleton Anatomy", question: "The part of the hip bone labeled Ilium in the skeletal diagram is part of the:", options: ["Axial Skeleton", "Appendicular Skeleton", "Axial and Appendicular", "Appendicular Girdle only"], answer: "Appendicular Skeleton", sourcePage: "Skeleton Division", summary: "The Ilium is part of the Pelvic Girdle, which belongs to the **Appendicular Skeleton**." },
+            { topic: "Axial Skeleton Anatomy", question: "Which cranial bone is located inferior to the Parietal bone and superior to the Mandible?", options: ["Frontal bone", "Occipital bone", "Temporal bone", "Maxillary bone"], answer: "Temporal bone", sourcePage: "Skull Labeling", summary: "The **Temporal bone** is situated between the parietal and occipital bones." },
+            { topic: "Axial Skeleton Anatomy", question: "The **Sphenoid bone** is shown in which view of the skull diagram?", options: ["Anterior (Front) view only", "Lateral (Side) view only", "Both Anterior and Lateral views", "Posterior (Back) view only"], answer: "Lateral (Side) view only", sourcePage: "Skull Labeling", summary: "The Sphenoid bone is clearly labeled in the **Lateral (Side) view** diagram." },
+            { topic: "Axial Skeleton Anatomy", question: "The bone forming the back of the skull (Occipital bone) is generally classified as a **Flat Bone**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "The cranium bones are flat bones that provide protection." },
+            { topic: "Axial Skeleton Anatomy", question: "The Mandible is the **only** bone of the skull that is designed to be highly movable.", options: ["True", "False"], answer: "True", sourcePage: "Skull Labeling", summary: "The Mandible (jaw) is the only movable skull bone, essential for eating and speaking." },
+            { topic: "Axial Skeleton Anatomy", question: "The bone that forms the central upper face and holds the upper teeth is the **Maxillary bone**.", options: ["True", "False"], answer: "True", sourcePage: "Skull Labeling", summary: "The Maxillary bone forms the upper jaw." },
+            { topic: "Axial Skeleton Anatomy", question: "In the skeletal diagram, the **Sacrum** is located superior to the **Coccyx**.", options: ["True", "False"], answer: "True", sourcePage: "Vertebral Column", summary: "The Sacrum sits just above the Coccyx." },
+            { topic: "Axial Skeleton Anatomy", question: "Which bone in the lower axial skeleton articulates directly with the Ilium (hip bone)?", options: ["Ischium", "Coccyx", "Sacrum", "Femur"], answer: "Sacrum", sourcePage: "Skeletal Labeling", summary: "The **Sacrum** forms the sacroiliac joint with the Ilium." },
+            { topic: "Axial Skeleton Anatomy", question: "The largest segment of the vertebral column, responsible for bearing the most weight, is the:", options: ["Cervical", "Thoracic", "Lumbar", "Sacral"], answer: "Lumbar", sourcePage: "Vertebral Column", summary: "The **Lumbar** region handles maximum load." },
+            { topic: "Axial Skeleton Anatomy", question: "The **Sternum** is classified as a **Flat Bone**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "The Sternum is a classic flat bone." },
+            { topic: "Axial Skeleton Anatomy", question: "Which two bones are explicitly labeled in the diagram as part of the cranium's side wall?", options: ["Frontal and Maxillary", "Mandible and Zygomatic", "Parietal and Temporal", "Occipital and Sphenoid"], answer: "Parietal and Temporal", sourcePage: "Skull Labeling", summary: "**Parietal and Temporal bones** form the side and roof of the skull." },
+            { topic: "Axial Skeleton Anatomy", question: "The region labeled **Cranium** in the full skeleton diagram is part of the Axial skeleton.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The skull is a core component of the Axial skeleton." },
+            { topic: "Axial Skeleton Anatomy", question: "The bones labeled **Ribs** in the diagram are part of the Axial skeleton.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Ribs are part of the Thoracic cage (Axial skeleton)." },
+            { topic: "Axial Skeleton Anatomy", question: "The bone labeled **Mandible** is part of the Axial skeleton.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Mandible is part of the skull (Axial skeleton)." },
+            { topic: "Axial Skeleton Anatomy", question: "The bones that protect the heart and lungs are the **Ribs**.", options: ["True", "False"], answer: "True", sourcePage: "Functions: Protection", summary: "The Ribs and Sternum form the protective thoracic cage." },
+            { topic: "Axial Skeleton Anatomy", question: "The bones of the vertebral column are classified as **Irregular Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Vertebrae are complex, irregular bones." },
+            { topic: "Axial Skeleton Anatomy", question: "The **Maxillary bone** is located inferior to the **Frontal bone**.", options: ["True", "False"], answer: "True", sourcePage: "Skull Labeling", summary: "The Maxillary bone forms the upper jaw, below the forehead (Frontal bone)." },
+            { topic: "Axial Skeleton Anatomy", question: "The **Zygomatic bone** is located anterior to the **Temporal bone**.", options: ["True", "False"], answer: "True", sourcePage: "Skull Labeling", summary: "The Zygomatic bone is the cheekbone, forward of the temporal bone." },
+            { topic: "Axial Skeleton Anatomy", question: "Which cranial bone is located most superiorly (at the top) in the skull diagrams?", options: ["Frontal bone", "Occipital bone", "Parietal bone", "Temporal bone"], answer: "Parietal bone", sourcePage: "Skull Labeling", summary: "The **Parietal bones** form the roof and upper sides of the skull." },
+            { topic: "Axial Skeleton Anatomy", question: "Which cranial bone is located most posteriorly (at the back) in the skull diagrams?", options: ["Frontal bone", "Occipital bone", "Parietal bone", "Temporal bone"], answer: "Occipital bone", sourcePage: "Skull Labeling", summary: "The **Occipital bone** forms the back of the head." },
+            { topic: "Axial Skeleton Anatomy", question: "The **Pelvic girdle** contains three fused bones, which are considered part of the **Axial** skeleton.", options: ["True", "False"], answer: "False", sourcePage: "Skeleton Division", summary: "The Pelvic girdle is part of the **Appendicular** skeleton." },
+            { topic: "Axial Skeleton Anatomy", question: "The **Zygomatic bone** is considered a Facial bone.", options: ["True", "False"], answer: "True", sourcePage: "Skull Labeling", summary: "The Zygomatic bone is part of the facial skeleton." },
+            { topic: "Axial Skeleton Anatomy", question: "The bone labeled **Pubis** is part of the **Axial** skeleton.", options: ["True", "False"], answer: "False", sourcePage: "Skeleton Division", summary: "The Pubis is part of the pelvic girdle (**Appendicular** skeleton)." },
+            { topic: "Axial Skeleton Anatomy", question: "The bones of the spinal column collectively protect the **spinal cord**.", options: ["True", "False"], answer: "True", sourcePage: "Functions: Protection", summary: "The vertebral column protects the central nervous system component, the spinal cord." },
+            { topic: "Axial Skeleton Anatomy", question: "The bone that forms the superior aspect of the Pelvic girdle in the diagram is the:", options: ["Sacrum", "Pubis", "Ilium", "Ischium"], answer: "Ilium", sourcePage: "Skeletal Labeling", summary: "The **Ilium** is the large, upper bone of the hip." },
+            { topic: "Axial Skeleton Anatomy", question: "The lower, posterior bone of the Pelvic girdle shown in the diagram is the:", options: ["Sacrum", "Pubis", "Ilium", "Ischium"], answer: "Ischium", sourcePage: "Skeletal Labeling", summary: "The **Ischium** is the lower, posterior bone." },
+            { topic: "Axial Skeleton Anatomy", question: "Which bone forms the anterior lower part of the Pelvic girdle, joining in the center?", options: ["Sacrum", "Pubis", "Ilium", "Ischium"], answer: "Pubis", sourcePage: "Skeletal Labeling", summary: "The **Pubis** forms the anterior portion." },
+
+
+            // --- Topic 4: Appendicular Skeleton Anatomy (47 Questions) ---
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Appendicular Skeleton** includes the bones of the limbs and the:", options: ["Skull and spine", "Ribs and sternum", "Shoulder and pelvic girdles", "Coccyx and Sacrum"], answer: "Shoulder and pelvic girdles", sourcePage: "Skeleton Division: Appendicular", summary: "The **Appendicular Skeleton** is composed of the limbs and the girdles (**shoulder and pelvic girdles**) that attach them to the axial skeleton." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is commonly known as the collarbone?", options: ["Scapula", "Sternum", "Clavicle", "Humerus"], answer: "Clavicle", sourcePage: "Skeletal Labeling", summary: "The **Clavicle** connects the sternum to the scapula and is part of the pectoral (shoulder) girdle." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone of the upper arm is the:", options: ["Radius", "Ulna", "Femur", "Humerus"], answer: "Humerus", sourcePage: "Skeletal Labeling", summary: "The **Humerus** is the long bone of the upper arm." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone on the thumb side of the forearm is the:", options: ["Ulna", "Humerus", "Radius", "Tibia"], answer: "Radius", sourcePage: "Skeletal Labeling", summary: "The **Radius** is lateral when the arm is in anatomical position." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone on the little finger side of the forearm is the:", options: ["Radius", "Tibia", "Fibula", "Ulna"], answer: "Ulna", sourcePage: "Skeletal Labeling", summary: "The **Ulna** is medial when the arm is in anatomical position." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The large bone of the thigh is the:", options: ["Tibia", "Humerus", "Fibula", "Femur"], answer: "Femur", sourcePage: "Skeletal Labeling", summary: "The **Femur** is the largest bone in the body." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The shin bone, which is the main weight-bearing bone of the lower leg, is the:", options: ["Fibula", "Patella", "Tibia", "Femur"], answer: "Tibia", sourcePage: "Skeletal Labeling", summary: "The **Tibia** is the large, medial bone of the lower leg." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The slender bone parallel to the shin bone, which is not primarily weight-bearing, is the:", options: ["Tibia", "Ulna", "Fibula", "Radius"], answer: "Fibula", sourcePage: "Skeletal Labeling", summary: "The **Fibula** is lateral in the lower leg." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The flat, triangular bone commonly known as the shoulder blade is the:", options: ["Clavicle", "Sternum", "Scapula", "Humerus"], answer: "Scapula", sourcePage: "Skeletal Labeling", summary: "The **Scapula** (shoulder blade) forms part of the pectoral girdle." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones of the wrist are collectively called the:", options: ["Metacarpals", "Phalanges", "Tarsals", "Carpals"], answer: "Carpals", sourcePage: "Skeletal Labeling", summary: "The **Carpals** are the eight short bones that make up the wrist (carpus)." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The long bones of the palm (hand) are the:", options: ["Carpals", "Phalanges", "Metacarpals", "Tarsals"], answer: "Metacarpals", sourcePage: "Skeletal Labeling", summary: "The **Metacarpals** connect the carpals to the phalanges." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones of the fingers and toes are called the:", options: ["Metacarpals", "Tarsals", "Phalanges", "Carpals"], answer: "Phalanges", sourcePage: "Skeletal Labeling", summary: "The **Phalanges** are the terminal bones of the digits." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones of the ankle are collectively called the:", options: ["Metatarsals", "Tarsals", "Carpals", "Cuneiforms"], answer: "Tarsals", sourcePage: "Skeletal Labeling", summary: "The **Tarsals** are the seven bones that make up the ankle." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The long bones of the foot (between the ankle and toes) are the:", options: ["Tarsals", "Phalanges", "Metatarsals", "Carpals"], answer: "Metatarsals", sourcePage: "Skeletal Labeling", summary: "The **Metatarsals** connect the tarsals to the phalanges." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Patella** is classified as a sesamoid bone that forms the:", options: ["Elbow joint", "Shoulder socket", "Kneecap", "Ankle bone"], answer: "Kneecap", sourcePage: "Skeletal Labeling", summary: "The **Patella** is the clinical term for the kneecap." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The girdle that attaches the upper limbs to the Axial skeleton is the:", options: ["Pelvic girdle", "Thoracic cage", "Pectoral girdle", "Cervical girdle"], answer: "Pectoral girdle", sourcePage: "Skeletal Labeling", summary: "The **Pectoral girdle** consists of the Clavicle and Scapula." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The girdle that attaches the lower limbs to the Axial skeleton is the:", options: ["Pectoral girdle", "Lumbar girdle", "Pelvic girdle", "Thoracic cage"], answer: "Pelvic girdle", sourcePage: "Skeletal Labeling", summary: "The **Pelvic girdle** consists of the two hip bones (Ilium, Ischium, Pubis)." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is located inferior to the Humerus and superior to the Carpals?", options: ["Clavicle", "Scapula", "Radius", "Femur"], answer: "Radius", sourcePage: "Skeletal Labeling", summary: "The **Radius** is one of the two bones of the forearm." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is located inferior to the Femur and superior to the Tarsals?", options: ["Fibula", "Patella", "Ilium", "Pubis"], answer: "Fibula", sourcePage: "Skeletal Labeling", summary: "The **Fibula** is one of the two bones of the lower leg." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Humerus** articulates with which bone to form the shoulder joint?", options: ["Clavicle", "Sternum", "Scapula", "Ribs"], answer: "Scapula", sourcePage: "Skeletal Labeling", summary: "The head of the Humerus fits into the glenoid cavity of the **Scapula**." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Femur** articulates with which bones to form the knee joint?", options: ["Tarsals and Fibula", "Tibia and Fibula", "Patella and Tibia", "Ilium and Pubis"], answer: "Patella and Tibia", sourcePage: "Synovial Joint: Hinge", summary: "The knee joint involves the **Femur**, **Tibia**, and **Patella**." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which upper limb bone is labeled 'Ulna' in the diagram?", options: ["The outer bone of the forearm", "The inner bone of the forearm", "The upper arm bone", "The collarbone"], answer: "The inner bone of the forearm", sourcePage: "Skeletal Labeling", summary: "The **Ulna** is the medial (inner) bone of the forearm." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which lower limb bone is labeled 'Fibula' in the diagram?", options: ["The shin bone", "The inner bone of the lower leg", "The slender, outer bone of the lower leg", "The thigh bone"], answer: "The slender, outer bone of the lower leg", sourcePage: "Skeletal Labeling", summary: "The **Fibula** is the slender, lateral (outer) bone." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones labeled **Carpals** are part of the **Upper Limb**.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "Carpals are the wrist bones." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones labeled **Tarsals** are part of the **Lower Limb**.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "Tarsals are the ankle bones." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Clavicle** is part of the **Appendicular** skeleton.", options: ["True", "False"], answer: "True", sourcePage: "Skeleton Division", summary: "The Clavicle is part of the Pectoral girdle." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Ilium** is part of the **Appendicular** skeleton.", options: ["True", "False"], answer: "True", sourcePage: "Skeleton Division", summary: "The Ilium is part of the Pelvic girdle." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones of the hand labeled **Phalanges** are considered **Long Bones**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "Phalanges fit the definition of long bones." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Metacarpals** are located distal to the **Carpals**.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "Metacarpals are further from the torso than the carpals (wrist)." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone labeled **Pubis** is located anteriorly in the pelvic girdle.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Pubis is the anterior hip bone." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The collective term for the bones of the shoulder girdle is:", options: ["Pelvis and Sacrum", "Clavicle and Humerus", "Scapula and Clavicle", "Sternum and Ribs"], answer: "Scapula and Clavicle", sourcePage: "Skeletal Labeling", summary: "The Pectoral Girdle consists of the **Scapula and Clavicle**." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The collective term for the bones of the pelvic girdle is:", options: ["Ilium, Ischium, and Pubis", "Sacrum and Coccyx", "Femur and Tibia", "Ilium and Femur"], answer: "Ilium, Ischium, and Pubis", sourcePage: "Skeletal Labeling", summary: "These three bones fuse to form the hip bone." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Humerus** connects the shoulder joint to which joint below it?", options: ["Wrist joint", "Hip joint", "Elbow joint", "Ankle joint"], answer: "Elbow joint", sourcePage: "Skeletal Labeling", summary: "The Humerus forms the upper part of the **Elbow joint**." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Femur** connects the hip joint to which joint below it?", options: ["Wrist joint", "Shoulder joint", "Elbow joint", "Knee joint"], answer: "Knee joint", sourcePage: "Skeletal Labeling", summary: "The Femur forms the upper part of the **Knee joint**." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The term **Upper Limb** generally refers to the Humerus, Radius, Ulna, Carpals, Metacarpals, and Phalanges.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Upper Limb encompasses all bones from the shoulder down." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The term **Lower Limb** generally refers to the Femur, Patella, Tibia, Fibula, Tarsals, Metatarsals, and Phalanges.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Lower Limb encompasses all bones from the hip down." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone labeled **Scapula** in the diagram is located:", options: ["Anteriorly (Front)", "Posteriorly (Back)", "Medially (Center)", "Inferiorly (Bottom)"], answer: "Posteriorly (Back)", sourcePage: "Skeletal Labeling", summary: "The Scapula (shoulder blade) is located on the back." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is specifically labeled as a **Long Bone** example in the bone type diagram?", options: ["Vertebra", "Patella", "Femur", "Sternum"], answer: "Femur", sourcePage: "Types of Bones", summary: "The **Femur** is explicitly shown as a long bone example." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is specifically labeled as an **Irregular Bone** example in the bone type diagram?", options: ["Vertebra", "Patella", "Femur", "Sternum"], answer: "Vertebra", sourcePage: "Types of Bones", summary: "A **Vertebra** is explicitly shown as an irregular bone example." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is specifically labeled as a **Flat Bone** example in the bone type diagram?", options: ["Vertebra", "Patella", "Femur", "Sternum"], answer: "Sternum", sourcePage: "Types of Bones", summary: "The **Sternum** is explicitly shown as a flat bone example." },
+            { topic: "Appendicular Skeleton Anatomy", question: "Which bone is specifically labeled as a **Sesamoid Bone** example in the bone type diagram?", options: ["Vertebra", "Patella", "Femur", "Sternum"], answer: "Patella", sourcePage: "Types of Bones", summary: "The **Patella** is explicitly shown as a sesamoid bone example." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones labeled **Cuneiforms** are examples of **Short Bones** in the bone type diagram.", options: ["True", "False"], answer: "True", sourcePage: "Types of Bones", summary: "The Cuneiforms (in the foot) are labeled as short bones." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Pelvic Girdle** is formed by two hip bones which articulate posteriorly with the:", options: ["Coccyx", "Femur", "Sacrum", "Lumbar vertebrae"], answer: "Sacrum", sourcePage: "Skeletal Labeling", summary: "The hip bones join the **Sacrum** at the back." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The **Pectoral Girdle** attaches to the Axial Skeleton only via the articulation of the Clavicle with the:", options: ["Scapula", "Humerus", "Ribs", "Sternum"], answer: "Sternum", sourcePage: "Skeletal Labeling", summary: "The Clavicle's connection to the **Sternum** is the only bony attachment of the upper limb to the axial skeleton." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bones of the upper limb distal to the Radius and Ulna are collectively called the:", options: ["Tarsals", "Metatarsals", "Carpals", "Cervical vertebrae"], answer: "Carpals", sourcePage: "Skeletal Labeling", summary: "The Carpals (wrist bones) are next in the chain." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone labeled **Tibia** is located on the **medial** (inner) side of the lower leg.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Tibia is the larger, medial bone." },
+            { topic: "Appendicular Skeleton Anatomy", question: "The bone labeled **Fibula** is located on the **lateral** (outer) side of the lower leg.", options: ["True", "False"], answer: "True", sourcePage: "Skeletal Labeling", summary: "The Fibula is the slender, lateral bone." },
+
+
+            // --- Topic 5: Bone Marrow & Homeostasis (32 Questions) ---
+            { topic: "Bone Marrow & Homeostasis", question: "Red bone marrow is the active site of **hematopoiesis**, which is the production of:", options: ["Adipocytes and minerals", "Bone tissue and cartilage", "Blood cells (RBCs, WBCs, Platelets)", "Synovial fluid"], answer: "Blood cells (RBCs, WBCs, Platelets)", sourcePage: "Bone Marrow: Production", summary: "**Hematopoiesis** is the term for the formation of all types of blood cells, which occurs in the red marrow." },
+            { topic: "Bone Marrow & Homeostasis", question: "In adults, Red Bone Marrow is primarily found in which locations?", options: ["Shafts of long bones only", "Flat bones (pelvis, sternum, ribs) and ends of long bones", "Short bones of the wrist and ankle", "Cartilage and ligaments"], answer: "Flat bones (pelvis, sternum, ribs) and ends of long bones", sourcePage: "Bone Marrow: Production", summary: "**Red bone marrow** is concentrated in the axial skeleton and the epiphyses of long bones in adults." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which blood cell type produced by red marrow is responsible for carrying oxygen?", options: ["White blood cells (WBCs)", "Platelets", "Red blood cells (RBCs)", "Macrophages"], answer: "Red blood cells (RBCs)", sourcePage: "Bone Marrow: Production", summary: "**Red blood cells** (RBCs) contain hemoglobin to carry oxygen." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which component produced by red marrow helps with blood clotting?", options: ["White blood cells (WBCs)", "Platelets", "Red blood cells (RBCs)", "Plasma"], answer: "Platelets", sourcePage: "Bone Marrow: Production", summary: "**Platelets** (thrombocytes) are crucial for initiating blood clotting." },
+            { topic: "Bone Marrow & Homeostasis", question: "Yellow bone marrow is mainly rich in what type of cell, serving as an energy reserve?", options: ["Osteocytes", "Fibroblasts", "Adipocytes (fat cells)", "Hematopoietic stem cells"], answer: "Adipocytes (fat cells)", sourcePage: "Bone Marrow: Fat Storage", summary: "**Yellow bone marrow** is primarily for lipid storage and energy reserve." },
+            { topic: "Bone Marrow & Homeostasis", question: "In extreme cases like severe blood loss, Yellow Marrow can convert back into **Red Marrow** to boost blood cell production.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow: Fat Storage", summary: "This adaptability is vital for maximizing the body's hematopoietic capacity in emergencies." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which function of the skeletal system is demonstrated by the ribs protecting the heart and lungs?", options: ["Structural Support", "Movement", "Protection", "Mineral Storage"], answer: "Protection", sourcePage: "Functions: Protection", summary: "The skeleton provides vital **protection** for internal organs." },
+            { topic: "Bone Marrow & Homeostasis", question: "Bone tissue acts as a major reservoir for which two essential minerals?", options: ["Sodium and Potassium", "Calcium and Phosphorus", "Iron and Zinc", "Magnesium and Copper"], answer: "Calcium and Phosphorus", sourcePage: "Bone Marrow: Mineral Storage", summary: "The bone stores **Calcium and Phosphorus**, essential for bone strength and physiological processes." },
+            { topic: "Bone Marrow & Homeostasis", question: "Bone's role in the balance of blood calcium levels is an example of the skeletal system contributing to:", options: ["Protection", "Structural Support", "Homeostasis", "Movement"], answer: "Homeostasis", sourcePage: "Homeostasis", summary: "The skeletal system is a dynamic regulator of internal balance, particularly mineral **homeostasis**." },
+            { topic: "Bone Marrow & Homeostasis", question: "The skeletal system provides **structural support** to the body and gives us the ability to:", options: ["Digest food", "Sleep soundly", "Stand upright", "Filter toxins"], answer: "Stand upright", sourcePage: "Functions: Support", summary: "Bones provide the framework that allows the body to defy gravity and **stand**." },
+            { topic: "Bone Marrow & Homeostasis", question: "Without our bones, we would not be able to:", options: ["Breathe at all", "Produce hormones", "Move", "Store water"], answer: "Move", sourcePage: "Functions: Movement", summary: "Bones act as levers for muscles to generate **movement**." },
+            { topic: "Bone Marrow & Homeostasis", question: "The skeletal system contributes to the function of **eating** primarily through the action of the:", options: ["Rib cage", "Pelvis", "Jaw (Mandible/Maxilla)", "Scapula"], answer: "Jaw (Mandible/Maxilla)", sourcePage: "Functions: Eating", summary: "The jaw bones are used to crush and break up food for digestion." },
+            { topic: "Bone Marrow & Homeostasis", question: "The skeletal system's role in **Breathing** involves the movement of the **rib cage**.", options: ["True", "False"], answer: "True", sourcePage: "Functions: Breathing", summary: "The rib cage expands and contracts to aid in ventilation." },
+            { topic: "Bone Marrow & Homeostasis", question: "Mineral storage by bone tissue is essential for physiological processes such as muscle contraction and:", options: ["Hearing", "Nerve signaling", "Fat storage", "Blood clotting only"], answer: "Nerve signaling", sourcePage: "Bone Marrow: Mineral Storage", summary: "Calcium ions are essential for both **muscle contraction** and **nerve signaling** (neurotransmitter release)." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which cells produced by red bone marrow are responsible for fighting infections?", options: ["Red blood cells (RBCs)", "Adipocytes", "White blood cells (WBCs)", "Platelets"], answer: "White blood cells (WBCs)", sourcePage: "Bone Marrow: Production", summary: "**White blood cells** (WBCs) are the immune cells." },
+            { topic: "Bone Marrow & Homeostasis", question: "The skeletal system, through the dynamic balance of bone tissue and marrow, supports which four main homeostatic systems?", options: ["Circulation, immunity, energy, and mineral balance", "Digestion, vision, hearing, and structural support", "Protection, movement, breathing, and eating", "Reproduction, excretion, nervous function, and strength"], answer: "Circulation, immunity, energy, and mineral balance", sourcePage: "Homeostasis", summary: "Bone and marrow contribute to **circulation, immunity, energy, and mineral balance**." },
+            { topic: "Bone Marrow & Homeostasis", question: "The storage of lipids, which can be mobilized for energy when needed, is the role of which marrow type?", options: ["Red marrow", "Spongy marrow", "Compact marrow", "Yellow marrow"], answer: "Yellow marrow", sourcePage: "Bone Marrow: Fat Storage", summary: "**Yellow marrow** stores the energy reserve (fat cells)." },
+            { topic: "Bone Marrow & Homeostasis", question: "Hematopoiesis primarily occurs in which type of bone marrow?", options: ["Yellow bone marrow", "Compact bone marrow", "Red bone marrow", "Spongy bone marrow"], answer: "Red bone marrow", sourcePage: "Bone Marrow: Production", summary: "**Red bone marrow** is the active site." },
+            { topic: "Bone Marrow & Homeostasis", question: "The storage of **fat** serves as an energy reserve in the body.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow: Fat Storage", summary: "Yellow marrow's fat content acts as a metabolic energy reserve." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which body function is described as using the jaw to crush and break up food for swallowing and digestion?", options: ["Movement", "Protection", "Breathing", "Eating"], answer: "Eating", sourcePage: "Functions: Eating", summary: "This mechanical action is the skeletal system's role in **Eating**." },
+            { topic: "Bone Marrow & Homeostasis", question: "The bones of the skull provide protection for which major organ?", options: ["Heart", "Lungs", "Brain", "Spinal Cord"], answer: "Brain", sourcePage: "Functions: Protection", summary: "The cranium protects the **Brain**." },
+            { topic: "Bone Marrow & Homeostasis", question: "Bone tissue stores calcium and phosphorus, which are essential for **bone strength** and structure.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow: Mineral Storage", summary: "Mineral content dictates bone strength." },
+            { topic: "Bone Marrow & Homeostasis", question: "Bone marrow itself is the primary reservoir for minerals like calcium and phosphorus.", options: ["True", "False"], answer: "False", sourcePage: "Bone Marrow: Mineral Storage", summary: "The **bone tissue** *surrounding* the marrow is the major reservoir, not the marrow itself." },
+            { topic: "Bone Marrow & Homeostasis", question: "The process of bone tissue loss in the elderly is associated with the release of stored **minerals**.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Ageing", summary: "Bone loss (osteopenia/osteoporosis) means stored minerals are mobilized." },
+            { topic: "Bone Marrow & Homeostasis", question: "The ability of the skeletal system to adapt to severe blood loss by converting yellow marrow demonstrates its role in **circulation homeostasis**.", options: ["True", "False"], answer: "True", sourcePage: "Homeostasis", summary: "This ensures the constant renewal of blood cells (circulation)." },
+            { topic: "Bone Marrow & Homeostasis", question: "In adults, Red Marrow is located mainly in the **Compact Bone** of the shafts of long bones.", options: ["True", "False"], answer: "False", sourcePage: "Types of Marrow", summary: "The slide incorrectly states Red Marrow is in Compact Bone; it is primarily in **Spongy Bone** (ends of long bones, flat bones)." },
+            { topic: "Bone Marrow & Homeostasis", question: "In adults, Yellow Marrow is located mainly in the **Spongy Bone** of the ends of long bones.", options: ["True", "False"], answer: "False", sourcePage: "Types of Marrow", summary: "The slide incorrectly states Yellow Marrow is in Spongy Bone; it is primarily in the **medullary cavity** (shaft) of long bones." },
+            { topic: "Bone Marrow & Homeostasis", question: "The Skeletal System provides vital **Protection** for our major organs.", options: ["True", "False"], answer: "True", sourcePage: "Functions: Protection", summary: "This is a key function." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which component of blood produced by red marrow fights infections?", options: ["RBCs", "Platelets", "WBCs", "Plasma"], answer: "WBCs", sourcePage: "Bone Marrow: Production", summary: "**White blood cells** (WBCs) fight infection." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which component of blood produced by red marrow carries oxygen?", options: ["RBCs", "Platelets", "WBCs", "Plasma"], answer: "RBCs", sourcePage: "Bone Marrow: Production", summary: "**Red blood cells** (RBCs) carry oxygen." },
+            { topic: "Bone Marrow & Homeostasis", question: "Which component of blood produced by red marrow helps with clotting?", options: ["RBCs", "Platelets", "WBCs", "Plasma"], answer: "Platelets", sourcePage: "Bone Marrow: Production", summary: "**Platelets** help with clotting." },
+            { topic: "Bone Marrow & Homeostasis", question: "The **Femur** (a long bone) is an adult location for active red bone marrow.", options: ["True", "False"], answer: "True", sourcePage: "Bone Marrow: Production", summary: "Red marrow is found in the ends of long bones like the **Femur**." },
+
+
+            // --- Topic 6: Joints & Movement Mechanics (48 Questions) ---
+            { topic: "Joints & Movement Mechanics", question: "Joints where the bones are fused together, allowing for **no movement** (e.g., skull sutures), are classified as:", options: ["Synovial joints", "Cartilaginous joints", "Fibrous joints", "Pivot joints"], answer: "Fibrous joints", sourcePage: "Types of Joints", summary: "**Fibrous joints** are synarthroses (immovable joints) where bones are joined by fibrous connective tissue." },
+            { topic: "Joints & Movement Mechanics", question: "Joints connected by relatively flexible cartilage that allows **some degree of movement** (e.g., rib cage) are classified as:", options: ["Fibrous joints", "Synovial joints", "Cartilaginous joints", "Ball and socket joints"], answer: "Cartilaginous joints", sourcePage: "Types of Joints", summary: "**Cartilaginous joints** allow slight movement (amphiarthroses) and use cartilage to connect the bones." },
+            { topic: "Joints & Movement Mechanics", question: "The most common type of joint, characterized by being **freely movable** and containing a fluid-filled capsule, is the:", options: ["Fibrous joint", "Cartilaginous joint", "Synovial joint", "Fixed joint"], answer: "Synovial joint", sourcePage: "Types of Joints", summary: "**Synovial joints** are diarthroses (freely movable)." },
+            { topic: "Joints & Movement Mechanics", question: "What substance is found within the synovial capsule, acting to lubricate the joint and reduce wear on the bones?", options: ["Plasma", "Red bone marrow", "Hyaline cartilage", "Synovial fluid"], answer: "Synovial fluid", sourcePage: "Synovial Joints", summary: "**Synovial fluid** lubricates the articular cartilage and nourishes the joint." },
+            { topic: "Joints & Movement Mechanics", question: "The articular cartilage within a synovial joint functions primarily as a:", options: ["Lubricant reservoir", "Mineral reserve", "Shock absorber and sliding surface", "Binding agent"], answer: "Shock absorber and sliding surface", sourcePage: "Structure: Cartilage", summary: "The smooth, hyaline **cartilage** reduces friction and protects the underlying bone ends." },
+            { topic: "Joints & Movement Mechanics", question: "Which feature of a synovial joint is responsible for holding the bones together while still allowing flexibility?", options: ["Synovial fluid", "Menisci", "Ligaments", "Tendons"], answer: "Ligaments", sourcePage: "Synovial Joints", summary: "**Ligaments** reinforce the joint capsule, holding the articulating bones together (bone to bone)." },
+            { topic: "Joints & Movement Mechanics", question: "What is the name of the connective tissue structure containing the synovial fluid?", options: ["Articular cartilage", "Periosteum", "Synovial capsule", "Tendon sheath"], answer: "Synovial capsule", sourcePage: "Synovial Joints", summary: "The joint is enclosed by a **synovial capsule** which contains the fluid." },
+            { topic: "Joints & Movement Mechanics", question: "Which type of synovial joint allows for movement in many planes, including rotation (e.g., shoulder and hip)?", options: ["Hinge joint", "Pivot joint", "Condyloid joint", "Ball and socket joint"], answer: "Ball and socket joint", sourcePage: "Synovial Joint: Ball and Socket", summary: "A **Ball and socket joint** allows the greatest range of movement (multiaxial)." },
+            { topic: "Joints & Movement Mechanics", question: "The knee and elbow joints are prime examples of which type of synovial joint, allowing movement in only one plane?", options: ["Pivot joint", "Hinge joint", "Saddle joint", "Plane joint"], answer: "Hinge joint", sourcePage: "Synovial Joint: Hinge", summary: "**Hinge joints** allow only flexion and extension." },
+            { topic: "Joints & Movement Mechanics", question: "Which type of synovial joint permits rotatory movement around a single axis, such as the upper neck joint?", options: ["Hinge joint", "Ball and socket joint", "Pivot joint", "Saddle joint"], answer: "Pivot joint", sourcePage: "Synovial Joint: Pivot", summary: "**Pivot joints** allow for rotation (uniaxial)." },
+            { topic: "Joints & Movement Mechanics", question: "The joint at the base of the thumb (carpometacarpal joint) is a unique example of which type of synovial joint?", options: ["Hinge joint", "Plane joint", "Saddle joint", "Condyloid joint"], answer: "Saddle joint", sourcePage: "Synovial Joint: Saddle", summary: "The **Saddle joint** is biaxial and enables the opposable movement of the thumb." },
+            { topic: "Joints & Movement Mechanics", question: "Joints allowing forward-backward and side-to-side movement but **NO rotation** (e.g., metacarpophalangeal joints) are classified as:", options: ["Ball and socket joint", "Hinge joint", "Condyloid joint", "Pivot joint"], answer: "Condyloid joint", sourcePage: "Synovial Joint: Condyloid", summary: "**Condyloid joints** are biaxial, but the oval shape prevents rotation." },
+            { topic: "Joints & Movement Mechanics", question: "Joints where the articular surfaces are flat or nearly flat, enabling bones to slide over each other (e.g., intercarpal joints), are classified as:", options: ["Pivot joint", "Plane joint", "Saddle joint", "Condyloid joint"], answer: "Plane joint", sourcePage: "Synovial Joint: Plane", summary: "**Plane joints** (gliding joints) allow for limited, non-axial sliding movements." },
+            { topic: "Joints & Movement Mechanics", question: "The ability of the rib cage to move during breathing is enabled by which type of joint connecting the ribs?", options: ["Fibrous joints", "Ball and socket joints", "Hinge joints", "Cartilaginous joints"], answer: "Cartilaginous joints", sourcePage: "Types of Joints", summary: "The joints connecting the ribs use **cartilage**, providing slight flexibility." },
+            { topic: "Joints & Movement Mechanics", question: "The two movements specifically cited as being permitted by a Hinge joint are Flexion and:", options: ["Adduction", "Rotation", "Extension", "Supination"], answer: "Extension", sourcePage: "Synovial Joint: Hinge", summary: "Hinge joints move through one plane of motion into **flexion and extension**." },
+            { topic: "Joints & Movement Mechanics", question: "In a Pivot joint, a cylinder-shaped bone rotates inside a ring formed by:", options: ["Hyaline cartilage", "Another bone and ligament", "Synovial fluid only", "A tendon sheath"], answer: "Another bone and ligament", sourcePage: "Synovial Joint: Pivot", summary: "A cylinder-shaped bone rotates inside another ligament that forms a ring around the joint." },
+            { topic: "Joints & Movement Mechanics", question: "The Condyloid joint is described as being composed of an egg-shaped bone known as a:", options: ["Trochlea", "Condyle", "Fossa", "Head"], answer: "Condyle", sourcePage: "Synovial Joint: Condyloid", summary: "The **Condyloid joint** is named for the oval/egg-shaped bone known as a condyle." },
+            { topic: "Joints & Movement Mechanics", question: "The anatomical term for a Plane joint is also known as a **gliding joint** or:", options: ["Trochoid joint", "Ginglymus joint", "Arthrodial joint", "Sellar joint"], answer: "Arthrodial joint", sourcePage: "Synovial Joint: Plane", summary: "Plane joints are also called gliding joints or **arthrodial joints**." },
+            { topic: "Joints & Movement Mechanics", question: "Which specific joint is explicitly named as a Ball and Socket joint in the slides, alongside the hip?", options: ["Elbow joint", "Knee joint", "Shoulder joint", "Ankle joint"], answer: "Shoulder joint", sourcePage: "Synovial Joint: Ball and Socket", summary: "The **Shoulder joint** is a classic multiaxial ball and socket joint." },
+            { topic: "Joints & Movement Mechanics", question: "The unique shape of a Saddle joint helps reduce the risk of damage from:", options: ["Extreme stretching", "Constant use", "Impact trauma", "Mineral depletion"], answer: "Constant use", sourcePage: "Synovial Joint: Saddle", summary: "The unique concave/convex fit reduces the risk of damage from **constant use**." },
+            { topic: "Joints & Movement Mechanics", question: "The joint allowing rotation between the radius and ulna in the forearm is an example of which joint type?", options: ["Hinge joint", "Ball and socket joint", "Pivot joint", "Saddle joint"], answer: "Pivot joint", sourcePage: "Synovial Joint: Pivot", summary: "The radioulnar joint allows for pronation/supination (rotation)." },
+            { topic: "Joints & Movement Mechanics", question: "Which movement is specifically **NOT** allowed by a Condyloid joint?", options: ["Flexion", "Side-to-side movement", "Forward-backward movement", "Rotation"], answer: "Rotation", sourcePage: "Synovial Joint: Condyloid", summary: "The Condyloid joint allows movement in two planes but prevents full **rotation**." },
+            { topic: "Joints & Movement Mechanics", question: "What is the primary movement permitted by a Plane joint?", options: ["Rotation", "Sliding over each other", "Flexion/Extension", "Circumduction"], answer: "Sliding over each other", sourcePage: "Synovial Joint: Plane", summary: "Plane joints allow the two flat surfaces to **slide over each other**." },
+            { topic: "Joints & Movement Mechanics", question: "The most flexible type of joint, allowing movement in many planes, is the:", options: ["Fibrous joint", "Cartilaginous joint", "Synovial joint", "Fixed joint"], answer: "Synovial joint", sourcePage: "Types of Joints", summary: "Synovial joints are freely movable (diarthroses)." },
+            { topic: "Joints & Movement Mechanics", question: "The end of one bone in a Ball and Socket joint is spherical, forming the ball, while the other bone contains a rounded depression forming the:", options: ["Trough", "Groove", "Socket", "Fossa"], answer: "Socket", sourcePage: "Synovial Joint: Ball and Socket", summary: "The design is a ball fitting into a **socket**." },
+            { topic: "Joints & Movement Mechanics", question: "The movement of the knee joint is an example of what kind of movement?", options: ["Rotation", "Flexion and Extension", "Sliding", "Adduction and Abduction"], answer: "Flexion and Extension", sourcePage: "Synovial Joint: Hinge", summary: "The knee, as a hinge joint, primarily allows **flexion and extension**." },
+            { topic: "Joints & Movement Mechanics", question: "Fibrous joints are generally immovable because the bones are **fused together**.", options: ["True", "False"], answer: "True", sourcePage: "Types of Joints", summary: "Fusion, as seen in skull sutures, prevents movement." },
+            { topic: "Joints & Movement Mechanics", question: "The hip joint is classified as a **Ball and Socket** joint.", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joint: Ball and Socket", summary: "The hip is a multiaxial ball and socket joint." },
+            { topic: "Joints & Movement Mechanics", question: "The presence of **cartilage cushioning** between the bones is a characteristic of Synovial Joints.", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joints", summary: "Articular cartilage provides the cushioning and smooth surface." },
+            { topic: "Joints & Movement Mechanics", question: "The Synovial Capsule of a joint is made of which primary tissue type?", options: ["Muscle tissue", "Nervous tissue", "Connective tissue", "Epithelial tissue"], answer: "Connective tissue", sourcePage: "Synovial Joints", summary: "The capsule is formed by **connective tissue**." },
+            { topic: "Joints & Movement Mechanics", question: "Which joint type allows for the greatest degree of movement and flexibility?", options: ["Fibrous", "Cartilaginous", "Synovial", "Pivot"], answer: "Synovial", sourcePage: "Types of Joints", summary: "**Synovial joints** are defined as movable and flexible." },
+            { topic: "Joints & Movement Mechanics", question: "The movements allowed by a **Condyloid joint** are limited to two planes (biaxial).", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joint: Condyloid", summary: "It allows forward/backward and side-to-side, but no rotation." },
+            { topic: "Joints & Movement Mechanics", question: "Which type of joint is an example of an Amphiarthrosis (slightly movable)?", options: ["Fibrous", "Synovial", "Ball and Socket", "Cartilaginous"], answer: "Cartilaginous", sourcePage: "Types of Joints", summary: "Cartilaginous joints are slightly movable." },
+            { topic: "Joints & Movement Mechanics", question: "Which type of joint is an example of a Diarthrosis (freely movable)?", options: ["Fibrous", "Cartilaginous", "Suture", "Synovial"], answer: "Synovial", sourcePage: "Types of Joints", summary: "Synovial joints are freely movable." },
+            { topic: "Joints & Movement Mechanics", question: "Which joint type is an example of a Synarthrosis (immovable)?", options: ["Hinge", "Synovial", "Cartilaginous", "Fibrous"], answer: "Fibrous", sourcePage: "Types of Joints", summary: "Fibrous joints (like sutures) are immovable." },
+            { topic: "Joints & Movement Mechanics", question: "The joint connecting the two hip bones anteriorly (pubic symphysis) is an example of a:", options: ["Fibrous joint", "Ball and Socket joint", "Cartilaginous joint", "Pivot joint"], answer: "Cartilaginous joint", sourcePage: "Types of Joints", summary: "The pubic symphysis is connected by fibrocartilage." },
+            { topic: "Joints & Movement Mechanics", question: "The joint between the **Femur and Tibia** is a primary example of a:", options: ["Pivot Joint", "Saddle Joint", "Hinge Joint", "Plane Joint"], answer: "Hinge Joint", sourcePage: "Synovial Joint: Hinge", summary: "The knee joint is a hinge joint." },
+            { topic: "Joints & Movement Mechanics", question: "The **Carpals** (wrist bones) gliding over each other are examples of a:", options: ["Hinge Joint", "Pivot Joint", "Plane Joint", "Ball and Socket Joint"], answer: "Plane Joint", sourcePage: "Synovial Joint: Plane", summary: "Intercarpal joints are plane joints." },
+            { topic: "Joints & Movement Mechanics", question: "The movement of the neck (turning the head side to side) primarily involves which joint type?", options: ["Saddle", "Hinge", "Ball and Socket", "Pivot"], answer: "Pivot", sourcePage: "Synovial Joint: Pivot", summary: "Rotation is the defining feature of a pivot joint." },
+            { topic: "Joints & Movement Mechanics", question: "The joint between the Humerus and Scapula is a:", options: ["Hinge Joint", "Pivot Joint", "Saddle Joint", "Ball and Socket Joint"], answer: "Ball and Socket Joint", sourcePage: "Synovial Joint: Ball and Socket", summary: "The shoulder joint." },
+            { topic: "Joints & Movement Mechanics", question: "The primary purpose of **Synovial Fluid** is to lubricate the joint and reduce wear.", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joints", summary: "This lubrication is essential for smooth movement." },
+            { topic: "Joints & Movement Mechanics", question: "The Synovial capsule contains ligaments that hold the bones of the joint together.", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joints", summary: "Ligaments stabilize the joint, limiting excessive movement." },
+            { topic: "Joints & Movement Mechanics", question: "The joint between the **Radius and Ulna** (proximal radioulnar joint) is structurally a:", options: ["Hinge Joint", "Saddle Joint", "Pivot Joint", "Condyloid Joint"], answer: "Pivot Joint", sourcePage: "Synovial Joint: Pivot", summary: "This allows the radius to rotate around the ulna." },
+            { topic: "Joints & Movement Mechanics", question: "The joint between the first metacarpal and the trapezium (thumb base) is functionally a:", options: ["Plane Joint", "Hinge Joint", "Saddle Joint", "Ball and Socket Joint"], answer: "Saddle Joint", sourcePage: "Synovial Joint: Saddle", summary: "This is the classic example of a saddle joint." },
+            { topic: "Joints & Movement Mechanics", question: "Joints that allow for movement in two planes (biaxial) but not rotation are termed:", options: ["Pivot", "Hinge", "Condyloid", "Ball and Socket"], answer: "Condyloid", sourcePage: "Synovial Joint: Condyloid", summary: "Condyloid joints are biaxial without rotation." },
+            { topic: "Joints & Movement Mechanics", question: "The Plane joint allows for movement in **one** plane of motion.", options: ["True", "False"], answer: "False", sourcePage: "Synovial Joint: Plane", summary: "Plane joints allow sliding, which is a limited movement, but can occur in multiple directions (non-axial)." },
+            { topic: "Joints & Movement Mechanics", question: "Hinge joints move throughout **one plane of motion** into flexion and extension.", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joint: Hinge", summary: "Hinge joints are uniaxial." },
+            { topic: "Joints & Movement Mechanics", question: "Saddle joints include one concave bone shaped like a saddle and another convex bone shaped like a rider.", options: ["True", "False"], answer: "True", sourcePage: "Synovial Joint: Saddle", summary: "This describes the unique fit of the saddle joint." },
+            { topic: "Joints & Movement Mechanics", question: "The specific example of a Condyloid joint given in the diagram is the articulation of the hand bone with the:", options: ["Carpals", "Thumb Phalange", "Finger Phalange", "Ulna"], answer: "Finger Phalange", sourcePage: "Synovial Joint: Condyloid", summary: "The metacarpophalangeal joint is shown as the condyloid joint example." },
+
+
+            // --- Topic 7: Lifespan, Ageing & Pathology (10 Questions) ---
+            { topic: "Lifespan, Ageing & Pathology", question: "In infants and children, bone growth and lengthening occur at the **epiphyseal plates**, commonly known as:", options: ["Sutures", "Fontanelles", "Growth plates", "Joint capsules"], answer: "Growth plates", sourcePage: "Lifespan: Childhood", summary: "The **epiphyseal plates** (growth plates) are layers of cartilage where new bone is formed during childhood and adolescence." },
+            { topic: "Lifespan, Ageing & Pathology", question: "Peak bone mass is typically achieved during which life stage, critical for long-term skeletal health?", options: ["Infancy", "Early Childhood", "Adolescence", "Adulthood (30-40 yrs)"], answer: "Adolescence", sourcePage: "Lifespan: Adolescence", summary: "Bone growth accelerates during puberty, and **peak bone mass** is built during the late teens/early twenties." },
+            { topic: "Lifespan, Ageing & Pathology", question: "The natural process of bone tissue becoming lighter and less dense, starting around 30-40 years old, is called:", options: ["Osteoarthritis", "Osteoporosis", "Osteopenia", "Osteomyelitis"], answer: "Osteopenia", sourcePage: "Lifespan: Ageing", summary: "**Osteopenia** is the reduction in bone mass that precedes osteoporosis." },
+            { topic: "Lifespan, Ageing & Pathology", question: "Postmenopausal women are at an increased risk of **Osteoporosis** because which hormone typically protects against bone mass loss?", options: ["Testosterone", "Insulin", "Estrogen", "Progesterone"], answer: "Estrogen", sourcePage: "Lifespan: Ageing", summary: "**Estrogen** helps maintain bone density; its dramatic drop after menopause increases bone loss risk." },
+            { topic: "Lifespan, Ageing & Pathology", question: "Height reduction in older adults is often caused by the compaction and degeneration of the:", options: ["Femur heads", "Rib cage joints", "Intervertebral discs", "Clavicles"], answer: "Intervertebral discs", sourcePage: "Lifespan: Ageing", summary: "The **intervertebral discs** lose fluid and compress with age, which reduces the length of the spinal column." },
+            { topic: "Lifespan, Ageing & Pathology", question: "Which term describes a break in the bone structure, ranging from a crack to a complete separation?", options: ["Dislocation", "Sprain", "Fracture", "Tendonitis"], answer: "Fracture", sourcePage: "Pathology: Fractures", summary: "A **Fracture** is any break in the continuity of the bone tissue." },
+            { topic: "Lifespan, Ageing & Pathology", question: "In older adults, decreased flexibility and mobility are often due to cartilage and connective tissue stiffness, predisposing them to:", options: ["Osteopenia", "Osteomyelitis", "Osteoarthritis", "Osteoporosis"], answer: "Osteoarthritis", sourcePage: "Lifespan: Ageing", summary: "The degeneration of cartilage and stiffening of connective tissue often leads to **Osteoarthritis**." },
+            { topic: "Lifespan, Ageing & Pathology", question: "A fracture is caused by trauma, repetitive use, or stress on a **weakened bone**.", options: ["True", "False"], answer: "True", sourcePage: "Pathology: Fractures", summary: "These are the three main causes listed on the slide." },
+            { topic: "Lifespan, Ageing & Pathology", question: "The treatment for fractures mentioned includes using pins and plates, which is a type of:", options: ["Casting", "Analgesia", "Surgery", "Amputation"], answer: "Surgery", sourcePage: "Pathology: Fractures", summary: "Fixation with pins and plates requires **surgery**." },
+            { topic: "Lifespan, Ageing & Pathology", question: "Infant bones are softer and less strong compared to adult bones because they are less **mineralized**.", options: ["True", "False"], answer: "True", sourcePage: "Lifespan: Infancy", summary: "The process of ossification is ongoing, so infant bones are less mineralized and contain more water." },
+
+            // --- Topic 8: Connective Tissue Components (20 Questions - NEW DETAIL EXTRACTION) ---
+            { topic: "Connective Tissue Components", question: "Connective tissue consists of three main elements: Fibers, Extracellular Matrix, and what else?", options: ["Blood vessels", "Cells", "Nerves", "Calcium"], answer: "Cells", sourcePage: "Structure: Connective Tissue", summary: "The components are **Fibers (Collagen/Elastin), Extracellular Matrix, and Cells**." },
+            { topic: "Connective Tissue Components", question: "What structural protein is described as the **elastic protein** fiber?", options: ["Collagen", "Keratin", "Elastin", "Fibrin"], answer: "Elastin", sourcePage: "Structure: Connective Tissue", summary: "**Elastin** provides stretch and recoil." },
+            { topic: "Connective Tissue Components", question: "What structural protein is described as the **structural protein** fiber, providing strength?", options: ["Elastin", "Keratin", "Collagen", "Fibrin"], answer: "Collagen", sourcePage: "Structure: Connective Tissue", summary: "**Collagen** provides tensile strength." },
+            { topic: "Connective Tissue Components", question: "The **Extracellular Matrix** is defined by the presence of:", options: ["Cells and Nuclei", "Fibers between cells", "Mitochondria only", "Calcium deposits"], answer: "Fibers between cells", sourcePage: "Structure: Connective Tissue", summary: "The matrix contains **extensive fibers between cells**." },
+            { topic: "Connective Tissue Components", question: "The specific inorganic mineral that makes bone hard is:", options: ["Sodium Chloride", "Potassium Sulfate", "Calcium Phosphate", "Magnesium Oxide"], answer: "Calcium Phosphate", sourcePage: "Structure: Connective Tissue", summary: "**Calcium Phosphate** is the mineral component." },
+            { topic: "Connective Tissue Components", question: "The cell component of the connective tissue illustrated (Fibroblast) contains a **Nucleus**.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "The nucleus holds the cell's genetic material." },
+            { topic: "Connective Tissue Components", question: "The **Rough Endoplasmic Reticulum** is involved in protein transport and modification.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "The RER handles proteins like collagen." },
+            { topic: "Connective Tissue Components", question: "The **Mitochondrion** in the cell is used for:", options: ["Packaging", "Energy production", "Signaling", "Absorption"], answer: "Energy production", sourcePage: "Structure: Connective Tissue", summary: "Mitochondria are the powerhouse of the cell." },
+            { topic: "Connective Tissue Components", question: "The **Golgi apparatus** is essential for packaging and secreting proteins, such as those that form the collagen fibrils.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "The Golgi prepares proteins for export." },
+            { topic: "Connective Tissue Components", question: "Which term refers to the fibrous connective tissue that attaches **muscle to bone**?", options: ["Fascia", "Ligaments", "Cartilage", "Tendons"], answer: "Tendons", sourcePage: "Structure: Connective Tissue", summary: "**Tendons** connect muscle to bone." },
+            { topic: "Connective Tissue Components", question: "Which term refers to the fibrous connective tissue that attaches **bone to bone**?", options: ["Fascia", "Ligaments", "Cartilage", "Tendons"], answer: "Ligaments", sourcePage: "Structure: Connective Tissue", summary: "**Ligaments** connect bone to bone." },
+            { topic: "Connective Tissue Components", question: "Cartilage protects joints as a shock absorber and a smooth **sliding surface**.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Cartilage", summary: "This is a dual function of cartilage." },
+            { topic: "Connective Tissue Components", question: "Bone is classified as a hard tissue due to the presence of:", options: ["Elastin", "Collagen fibrils", "Calcium phosphate mineral", "Fibroblasts"], answer: "Calcium phosphate mineral", sourcePage: "Structure: Bone", summary: "The mineral provides the hardness." },
+            { topic: "Connective Tissue Components", question: "The **Hyaline** type of cartilage is found in the majority of joints as the articular cartilage.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Cartilage", summary: "Hyaline cartilage is the most common type." },
+            { topic: "Connective Tissue Components", question: "The **Elastic** type of cartilage provides flexibility in structures like the ear.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Cartilage", summary: "Elastic cartilage is the most flexible type." },
+            { topic: "Connective Tissue Components", question: "The **Fibrocartilage** type has the greatest strength and forms structures like the intervertebral discs.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Cartilage", summary: "Fibrocartilage is tough and resilient." },
+            { topic: "Connective Tissue Components", question: "The term for the structural protein that gives connective tissue its strength is **Collagen**.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "Collagen provides high tensile strength." },
+            { topic: "Connective Tissue Components", question: "The fibrous component of the Extracellular Matrix includes **collagen and elastin**.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "These are the two main fiber types." },
+            { topic: "Connective Tissue Components", question: "The Ribosomes are shown in the cytoplasm of the fibroblast cell.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "Ribosomes float in the cytoplasm or are attached to the RER." },
+            { topic: "Connective Tissue Components", question: "The cells that originally form the connective tissue are referred to as **Cells** in the slide's description.", options: ["True", "False"], answer: "True", sourcePage: "Structure: Connective Tissue", summary: "The description includes 'Cells: at least originally'." }
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [...new Set(allQuizData.map(q => q.topic))].sort();
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Check if there are questions left in the selected quiz
+            if (currentQuestionIndex >= selectedQuizData.length) {
+                showResults();
+                return;
+            }
+
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            const q = selectedQuizData[currentQuestionIndex];
+            questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+            
+            // Set and render question text
+            questionText.innerHTML = formatText(q.question);
+
+            // Shuffle options for the current question
+            const shuffledOptions = [...q.options];
+            shuffleArray(shuffledOptions);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                
+                // Set text
+                button.innerHTML = formatText(option);
+                
+                button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                button.onclick = () => selectAnswer(button, option, q);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Check for exact string match
+            const isCorrect = selectedOption === correctAnswer;
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.textContent.trim() === correctAnswer.replace(/\*\*/g, '')) { 
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                const formattedCorrectAnswer = formatText(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatText(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = ((currentQuestionIndex) / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>
