@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductive System Revision Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fde2e4; /* Light pink background */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Pink/Red Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Pink/Red Gradient */
+            background: linear-gradient(334deg, #fce7f3, #fecdd3, #fce7f3);
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with correctness colors */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Pink/Purple
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#c084fc',   /* Purple-400 for accents/less aggressive main color */
+                        'secondary': '#db2777', /* Deep Pink/Red-600 for buttons/title */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-secondary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Single Emoji -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Baby">👶</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Reproductive System Revision Quiz
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-secondary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-secondary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-primary/10 rounded-lg border border-primary/30 w-full hidden">
+                    <h4 class="text-xl font-bold text-secondary mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-secondary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-secondary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <!-- Updated link to ../index.html -->
+        <a href="../index.html" class="block w-full text-center bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to handle basic formatting and bolding for quiz text
+        function formatText(text) {
+            // Convert bold markdown (**) to HTML strong tags
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        // --- NEW QUIZ DATA (202 Questions) ---
+        // Questions are categorized into 6 topics based on the PDF content for better modular revision.
+        const allQuizData = [
+            // --- Topic 1: General Functions & System Overview (12 Questions) ---
+            { topic: "General Functions & Systems", question: "What is the term for the sex cells (egg and sperm) produced by the reproductive system?", options: ["Hormones", "Follicles", "Gametes", "Zygotes"], answer: "Gametes", sourcePage: "P3: Function", summary: "The function 'To produce gametes' refers to producing the reproductive cells: **egg and sperm cells**."},
+            { topic: "General Functions & Systems", question: "Which gamete is produced by the female reproductive system?", options: ["Sperm", "Ova", "Zygote", "Follicle"], answer: "Ova", sourcePage: "P7: Ovary", summary: "The female reproductive gland, the ovary, produces **ova** (eggs)."},
+            { topic: "General Functions & Systems", question: "The human reproductive system has four specific functions. Which function is related to the developing embryo?", options: ["To store hormones", "To nurture offspring as it develops", "To produce gametes", "To transport blood"], answer: "To nurture offspring as it develops", sourcePage: "P3: Function", summary: "Nurturing offspring as it develops is a key function, primarily undertaken by the uterus."},
+            { topic: "General Functions & Systems", question: "What is the collective term for the four major roles of the Human Reproductive System?", options: ["Reproduction, growth, and metabolism", "Gamete production, storage/transport, nurturing offspring, and hormone production", "Digestion and excretion", "Hormone control and blood filtering"], answer: "Gamete production, storage/transport, nurturing offspring, and hormone production", sourcePage: "P3: Functions", summary: "The four functions are: producing gametes, storing/transporting cells, nurturing offspring, and producing hormones."},
+            { topic: "General Functions & Systems", question: "Which hormone is produced by the ovaries alongside the egg cell (ova)?", options: ["Testosterone", "Insulin", "Oestrogen and Progesterone", "Adrenaline"], answer: "Oestrogen and Progesterone", sourcePage: "P7: Ovary", summary: "The ovary produces female sex hormones like **oestrogen and progesterone** and the ova."},
+            { topic: "General Functions & Systems", question: "Which phase of the uterine cycle involves the shedding of the uterine lining?", options: ["Proliferation phase", "Secretory phase", "Luteal phase", "Menstruation phase"], answer: "Menstruation phase", sourcePage: "P14: Menstruation phase", summary: "The **Menstruation phase** (Days 1-5) is where the uterine lining (endometrium) is shed."},
+            { topic: "General Functions & Systems", question: "What is the average length of a menstrual cycle (in days)?", options: ["21 days", "28 days", "35 days", "30 days"], answer: "28 days", sourcePage: "P11: Stages of the Menstrual Cycle", summary: "The average length of the menstrual cycle is typically cited as **28 days**."},
+            { topic: "General Functions & Systems", question: "What is the overarching purpose of the menstrual cycle?", options: ["To produce testosterone", "To prepare the uterus for possible pregnancy", "To filter blood", "To control body temperature"], answer: "To prepare the uterus for possible pregnancy", sourcePage: "P10: Purpose", summary: "The cycle’s main purpose is to release a mature egg and thicken the uterine lining to prepare for **possible embryo implantation**."},
+            { topic: "General Functions & Systems", question: "Which structure is responsible for producing the male reproductive cells (sperm)?", options: ["Prostate", "Seminal Vesicle", "Testes", "Epididymis"], answer: "Testes", sourcePage: "P9: Testes", summary: "The male reproductive gland, the **Testes**, produce sperm."},
+            { topic: "General Functions & Systems", question: "Which duct transports mature sperm from the Epididymis to the Urethra?", options: ["Ureter", "Vas deferens", "Efferent Ductule", "Rete Testis"], answer: "Vas deferens", sourcePage: "P4: Vas deferens", summary: "The **Vas deferens** (ductus deferens) uses smooth muscle contraction for sperm transport."},
+            { topic: "General Functions & Systems", question: "What are the two components that make up the seminal fluid (semen volume > 90%)?", options: ["Testicular fluid and urine", "Seminal vesicle fluid and prostatic fluid", "Sperm and water", "Fructose and clotting enzyme"], answer: "Seminal vesicle fluid and prostatic fluid", sourcePage: "P4: Seminal Vesicle & Prostate", summary: "The majority of semen volume comes from the **Seminal Vesicle (60%)** and the **Prostate (30%)**."},
+            { topic: "General Functions & Systems", question: "After implantation, what is the Uterus's primary role?", options: ["Site of fertilisation", "Pathway for sperm", "Where a fertilised egg implants and grows into a fetus", "Hormone production"], answer: "Where a fertilised egg implants and grows into a fetus", sourcePage: "P7: Uterus", summary: "The **Uterus** is the site for implantation and growth of the fetus during pregnancy."},
+            
+            // --- Topic 2: Male Anatomy & Structure (30 Questions) ---
+            { topic: "Male Anatomy & Structure", question: "The Testes are suspended by which structure?", options: ["Corpus cavernosum", "Spermatic cord", "Vas deferens", "Tunica Albuginea"], answer: "Spermatic cord", sourcePage: "P4: Testes", summary: "The testes are suspended by the **spermatic cord**."},
+            { topic: "Male Anatomy & Structure", question: "The Scrotum is a thick sack of skin divided into how many compartments?", options: ["One", "Two", "Three", "Four"], answer: "Two", sourcePage: "P4: Scrotum", summary: "The Scrotum is divided into **2 compartments**."},
+            { topic: "Male Anatomy & Structure", question: "Which part of the penis is described as containing blood vessels that expand for erections?", options: ["Root", "Shaft", "Corpus cavernosum", "Urethra"], answer: "Corpus cavernosum", sourcePage: "P4: Corpus cavernosum", summary: "The **Corpus cavernosum** is the column containing blood vessels that cause erections."},
+            { topic: "Male Anatomy & Structure", question: "What anatomical term refers to the main body of the penis?", options: ["Root", "Glans", "Shaft", "Corpus Luteum"], answer: "Shaft", sourcePage: "P4: Penis", summary: "The penis is made up of two parts: the root and the **shaft**."},
+            { topic: "Male Anatomy & Structure", question: "Which gland lies in front of the rectum and completely surrounds the urethra?", options: ["Seminal Vesicle", "Epididymis", "Prostate", "Bulbourethral Gland"], answer: "Prostate", sourcePage: "P4: Prostate", summary: "The **Prostate** lies in front of the rectum and completely surrounds the urethra."},
+            { topic: "Male Anatomy & Structure", question: "The fluid from the **Seminal Vesicle** is **alkalotic**. What key substance does it contain?", options: ["Testosterone", "A clotting enzyme", "Fructose", "Water"], answer: "Fructose", sourcePage: "P4: Seminal Vesicle", summary: "Seminal fluid contains **fructose** (sugar) for sperm energy."},
+            { topic: "Male Anatomy & Structure", question: "The fluid from the Prostate gland contains a clotting enzyme. What is its contribution to semen volume?", options: ["5%", "30%", "60%", "90%"], answer: "30%", sourcePage: "P4: Prostate", summary: "Prostatic fluid makes up **30% of semen**."},
+            { topic: "Male Anatomy & Structure", question: "Which male structure serves as the final passageway for both urine and semen?", options: ["Vas deferens", "Ureter", "Urethra", "Epididymis"], answer: "Urethra", sourcePage: "P4: Urethra", summary: "The **Urethra** is the shared exit pathway."},
+            { topic: "Male Anatomy & Structure", question: "The **Tunica Vaginalis** is a double membrane covering the testes. It is a downgrowth of what embryonic structure?", options: ["Spermatic cord", "Abdominal and pelvic peritoneum", "Tunica Albuginea", "Scrotal fascia"], answer: "Abdominal and pelvic peritoneum", sourcePage: "P5: Tunica Vaginalis", summary: "It is a downgrowth of the **abdominal and pelvic peritoneum**."},
+            { topic: "Male Anatomy & Structure", question: "The descent of the testicles, which causes the formation of the Tunica Vaginalis, occurs during which period of fetal life?", options: ["The first 12 months of life", "The first 12 weeks of life", "During puberty", "At birth"], answer: "The first 12 weeks of life", sourcePage: "P5: Tunica Vaginalis", summary: "The descent occurs in the **first 12 weeks of life**."},
+            { topic: "Male Anatomy & Structure", question: "What is the name of the fibrous tissue that divides the testis into lobules and maintains internal pressure?", options: ["Tunica Vasculosa", "Tunica Albuginea", "Tunica Vaginalis", "Rete Testis"], answer: "Tunica Albuginea", sourcePage: "P5: Tunica Albuginea", summary: "The fibrous, pressure-regulating layer is the **Tunica Albuginea**."},
+            { topic: "Male Anatomy & Structure", question: "Which testicular layer is the innermost and contains a network of capillaries for temperature regulation?", options: ["Tunica Albuginea", "Tunica Vaginalis", "Tunica Vasculosa", "Spermatic Cord"], answer: "Tunica Vasculosa", sourcePage: "P5: Tunica Vasculosa", summary: "The innermost layer with capillaries for temperature is the **Tunica Vasculosa**."},
+            { topic: "Male Anatomy & Structure", question: "The **Efferent Ductule** carries sperm from the Rete Testis to which specific region of the Epididymis?", options: ["Tail Of Epididymis", "Body Of Epididymis", "Head Of Epididymis", "Vas Deferens"], answer: "Head Of Epididymis", sourcePage: "P5: Efferent Ductule", summary: "Sperm enters the **Head Of Epididymis** after leaving the Rete Testis via the Efferent Ductule."},
+            { topic: "Male Anatomy & Structure", question: "The spermatic cord primarily bundles which components?", options: ["Urethra and Vas deferens", "Testis and Scrotum", "Blood Vessels And Nerves and Ductus (Vas) Deferens", "Tunica Albuginea and Vaginalis"], answer: "Blood Vessels And Nerves and Ductus (Vas) Deferens", sourcePage: "P5: Spermatic Cord", summary: "The diagram shows the Spermatic Cord bundling **Blood Vessels And Nerves** alongside the **Ductus (Vas) Deferens**."},
+            { topic: "Male Anatomy & Structure", question: "The process that allows sperm to mature in the Epididymis can take up to how many days?", options: ["5 days", "14 days", "75 days", "12 weeks"], answer: "75 days", sourcePage: "P9: Epididymis", summary: "Sperm maturation takes up to **75 days**."},
+            { topic: "Male Anatomy & Structure", question: "In the sperm's journey, which structure follows the Vas deferens?", options: ["Epididymis", "Testes", "Urethra", "Cervix"], answer: "Urethra", sourcePage: "P9: Urethra", summary: "The Vas deferens delivers sperm to the **Urethra**."},
+            { topic: "Male Anatomy & Structure", question: "Where does the 'mixing of fluids' (semen formation) occur just prior to ejaculation?", options: ["Seminal Vesicle", "Testes", "Urethra", "Epididymis"], answer: "Urethra", sourcePage: "P9: Urethra", summary: "Mixing of fluids occurs in the **Urethra**."},
+            { topic: "Male Anatomy & Structure", question: "How long can sperm remain viable in the female reproductive system?", options: ["Up to 12 hours", "Up to 24 hours", "Up to 3 days", "Up to 5 days"], answer: "Up to 5 days", sourcePage: "P9: Sperm Survival", summary: "Sperm can survive for up to **5 days** in the female reproductive tract."},
+            { topic: "Male Anatomy & Structure", question: "What is the destination of the sperm immediately after passing through the Cervix?", options: ["Oviducts", "Uterus", "Vagina", "Ovary"], answer: "Uterus", sourcePage: "P9: Uterus", summary: "Sperm enter the **Uterus** before ascending to the oviducts."},
+            { topic: "Male Anatomy & Structure", question: "The structure labeled 'Ductus (Vas) Deferens' in the diagram transports sperm from the tail of which organ?", options: ["Testis", "Prostate", "Epididymis", "Seminal Vesicle"], answer: "Epididymis", sourcePage: "P5: Ductus Deferens", summary: "The ductus deferens transports sperm from the **Tail Of Epididymis**."},
+            { topic: "Male Anatomy & Structure", question: "Which part of the male anatomy is made up of two parts: the root and the shaft?", options: ["Scrotum", "Testis", "Corpus cavernosum", "Penis"], answer: "Penis", sourcePage: "P4: Penis", summary: "The **Penis** is made up of the root and the shaft."},
+            { topic: "Male Anatomy & Structure", question: "The Prostate gland secretes prostatic fluid which contains what specific chemical compound?", options: ["Fructose", "A clotting enzyme", "Oestrogen", "Alkalotic fluid"], answer: "A clotting enzyme", sourcePage: "P4: Prostate", summary: "Prostatic fluid contains a **clotting enzyme**."},
+            { topic: "Male Anatomy & Structure", question: "The seminal fluid (60% of semen) is described as being alkalotic. This means it is:", options: ["Acidic", "Neutral", "Alkaline", "Watery"], answer: "Alkaline", sourcePage: "P4: Seminal Vesicle", summary: "Alkalotic means **alkaline** (basic), helping to neutralize vaginal acidity."},
+            { topic: "Male Anatomy & Structure", question: "What is the primary content of the Corpus Cavernosum?", options: ["Smooth muscle for transport", "Blood vessels and erectile tissue", "Fibrous tissue", "Nerve endings"], answer: "Blood vessels and erectile tissue", sourcePage: "P4: Corpus Cavernosum", summary: "It contains **blood vessels** that expand for erections."},
+            { topic: "Male Anatomy & Structure", question: "What is the function of the lobules created by the Tunica Albuginea?", options: ["To store mature sperm", "To aid sperm production", "To produce hormones", "To regulate temperature"], answer: "To aid sperm production", sourcePage: "P5: Tunica Albuginea", summary: "The fibrous tissue divides the testis into lobules to **aid sperm production**."},
+            { topic: "Male Anatomy & Structure", question: "What is the initial phase of sperm cell development and transport shown in the diagram?", options: ["Epididymis", "Vas deferens", "Testes (Produce sperm)", "Urethra"], answer: "Testes (Produce sperm)", sourcePage: "P9: Testes", summary: "The starting point is the **Testes**, where sperm are produced."},
+            { topic: "Male Anatomy & Structure", question: "Which section of the Epididymis connects to the Vas Deferens?", options: ["Head", "Body", "Tail", "Rete Testis"], answer: "Tail", sourcePage: "P5: Tail Of Epididymis", summary: "The **Tail Of Epididymis** connects directly to the Ductus (Vas) Deferens."},
+            { topic: "Male Anatomy & Structure", question: "During ejaculation, the Vas Deferens uses smooth muscle contraction to achieve what?", options: ["Hormone release", "Urine expulsion", "Sperm transport", "Temperature regulation"], answer: "Sperm transport", sourcePage: "P4: Vas deferens", summary: "Smooth muscle contraction carries sperm from the testes to the urethra during ejaculation (**sperm transport**)."},
+            { topic: "Male Anatomy & Structure", question: "The Scrotum is responsible for surrounding which male reproductive organs?", options: ["Prostate", "Seminal Vesicle", "Testes", "Corpus Cavernosum"], answer: "Testes", sourcePage: "P4: Scrotum", summary: "The Scrotum surrounds the **testes**."},
+            { topic: "Male Anatomy & Structure", question: "Where does fertilisation of the egg by sperm usually take place?", options: ["Ovary", "Uterus", "Cervix", "Oviducts"], answer: "Oviducts", sourcePage: "P7: Uterine tubes", summary: "Fertilisation occurs in the **Oviducts** (Uterine tubes/Fallopian tube)."},
+
+            // --- Topic 3: Female Anatomy & Structure (24 Questions) ---
+            { topic: "Female Anatomy & Structure", question: "Which female internal organ produces ova and female sex hormones (oestrogen and progesterone)?", options: ["Uterus", "Oviduct", "Ovary", "Cervix"], answer: "Ovary", sourcePage: "P7: Ovary", summary: "The **Ovary** is the gland producing the eggs and sex hormones."},
+            { topic: "Female Anatomy & Structure", question: "What is the alternative name for the Uterine tubes?", options: ["Cervical Canal", "Oviduct", "Endometrium", "Vagina"], answer: "Oviduct", sourcePage: "P7: Uterine tubes", summary: "The Uterine tubes are also called the Fallopian tube or **Oviduct**."},
+            { topic: "Female Anatomy & Structure", question: "What key function is provided by the Uterine tubes (Fallopian tubes)?", options: ["Site for implantation", "Site for fertilisation", "Production of progesterone", "Allowing menstrual blood to flow"], answer: "Site for fertilisation", sourcePage: "P7: Uterine tubes", summary: "The uterine tubes provide the site for **fertilisation** by the sperm."},
+            { topic: "Female Anatomy & Structure", question: "How many layers of tissue does the Uterus have?", options: ["One", "Two", "Three", "Four"], answer: "Three", sourcePage: "P7: Uterus", summary: "The Uterus has **3 layers of tissue** (Endometrium, Myometrium, Perimetrium)."},
+            { topic: "Female Anatomy & Structure", question: "The Uterus is usually positioned leaning forwards at almost a right angle to which structure?", options: ["Ovary", "Vagina", "Cervix", "Fallopian tube"], answer: "Vagina", sourcePage: "P7: Uterus", summary: "The Uterus is usually leaning forwards, almost at a right angle to the **Vagina**."},
+            { topic: "Female Anatomy & Structure", question: "The Cervix allows menstrual blood to flow from the Uterus and provides a pathway for what to enter the Uterus?", options: ["Urine", "Ova", "Sperm", "Hormones"], answer: "Sperm", sourcePage: "P7: Cervix", summary: "The Cervix is a pathway for **sperm** to enter the uterus."},
+            { topic: "Female Anatomy & Structure", question: "The Vagina serves as a receptacle for the penis, allows menstrual blood to exit, and lets what pass through during childbirth?", options: ["A fertilised egg", "The placenta", "The baby", "Urine"], answer: "The baby", sourcePage: "P7: Vagina", summary: "The Vagina is the passage for the **baby** during childbirth."},
+            { topic: "Female Anatomy & Structure", question: "The collective term for the female external reproductive organs is the:", options: ["Perineal area", "Labia Majora", "Vulva", "Clitoris"], answer: "Vulva", sourcePage: "P8: External Organs", summary: "The external organs are collectively known as the **Vulva**."},
+            { topic: "Female Anatomy & Structure", question: "Which external organ corresponds to the penis in males?", options: ["Labia Minora", "Vestibular gland", "Clitoris", "Perineal area"], answer: "Clitoris", sourcePage: "P8: Clitoris", summary: "The **Clitoris** contains sensory nerve endings and erectile tissue, corresponding to the male penis."},
+            { topic: "Female Anatomy & Structure", question: "The **Vestibular Glands** secrete what substance to moisten the vulva?", options: ["Oestrogen", "Blood", "Semen", "Mucus"], answer: "Mucus", sourcePage: "P8: Vestibular gland", summary: "Vestibular glands secrete **mucus**."},
+            { topic: "Female Anatomy & Structure", question: "What three components make up the **Labia Majora**?", options: ["Skin, muscle, and bone", "Skin, fibrous tissue, and fat", "Skin, cartilage, and vessels", "Muscle, nerve, and fat"], answer: "Skin, fibrous tissue, and fat", sourcePage: "P8: Labia Majora", summary: "The Labia Majora are made of **skin, fibrous tissue, and fat**."},
+            { topic: "Female Anatomy & Structure", question: "Which glands are contained within the structure of the Labia Majora and Labia Minora?", options: ["Thyroid glands", "Salivary glands", "Sweat glands", "Adrenal glands"], answer: "Sweat glands", sourcePage: "P8: Labia Majora & Minora", summary: "Both the Labia Majora and Minora contain **sweat glands**."},
+            { topic: "Female Anatomy & Structure", question: "The **Labia Minora** protect which two nearby openings?", options: ["Uterine and Rectal openings", "Vaginal and Urethral openings", "Bladder and Colon openings", "Oviduct and Cervical openings"], answer: "Vaginal and Urethral openings", sourcePage: "P8: Labia Minora", summary: "They protect the **vaginal and urethral openings**."},
+            { topic: "Female Anatomy & Structure", question: "The **Perineal area** is described as providing structural support for which three categories of organs?", options: ["Digestive, respiratory, and circulatory", "Nervous, endocrine, and skeletal", "Bladder, colon, and reproductive organs", "Ovary, uterus, and oviducts only"], answer: "Bladder, colon, and reproductive organs", sourcePage: "P8: Perineal area", summary: "It provides support to the **bladder, colon, and reproductive organs**."},
+            { topic: "Female Anatomy & Structure", question: "The Uterus is the site where a fertilised egg undergoes what vital process?", options: ["Ovulation", "Menstruation", "Implantation", "Fertilisation"], answer: "Implantation", sourcePage: "P7: Uterus", summary: "The uterus is where the fertilised egg **implants**."},
+            { topic: "Female Anatomy & Structure", question: "What are the three layers of the Uterus?", options: ["Vagina, Cervix, Fundus", "Endometrium, Myometrium, Perimetrium", "Tunica, Albuginea, Vasculosa", "Follicle, Corpus Luteum, Corpus Albicans"], answer: "Endometrium, Myometrium, Perimetrium", sourcePage: "P7: Uterus", summary: "The three layers are the **Endometrium**, Myometrium, and Perimetrium."},
+            { topic: "Female Anatomy & Structure", question: "Besides being an erogenous zone, the Perineal area also aids in what biological process?", options: ["Menstruation", "Ovulation", "Childbirth", "Digestion"], answer: "Childbirth", sourcePage: "P8: Perineal area", summary: "It aids **childbirth** by providing structural support."},
+            { topic: "Female Anatomy & Structure", question: "Ovaries produce an ova (egg). What other key substances do they produce?", options: ["Fructose and mucus", "FSH and LH", "Testosterone and adrenaline", "Oestrogen and progesterone"], answer: "Oestrogen and progesterone", sourcePage: "P7: Ovary", summary: "Ovaries produce the two main female sex hormones: **oestrogen and progesterone**."},
+            { topic: "Female Anatomy & Structure", question: "The **Clitoris** contains which two types of structures?", options: ["Smooth muscle and bone", "Fat and fibrous tissue", "Sensory nerve ending and erectile tissue", "Sweat glands and cartilage"], answer: "Sensory nerve ending and erectile tissue", sourcePage: "P8: Clitoris", summary: "It has **sensory nerve endings and erectile tissue**."},
+            { topic: "Female Anatomy & Structure", question: "What is the specific function of the Uterine tube besides being a passageway for eggs?", options: ["Site for implantation", "Site for fertilization by the sperm", "Maturation of the egg", "Secretion of mucus"], answer: "Site for fertilization by the sperm", sourcePage: "P7: Uterine tubes", summary: "It provides the site for **fertilisation by the sperm**."},
+            { topic: "Female Anatomy & Structure", question: "What process is specifically allowed by the Cervix regarding reproductive cells?", options: ["Maturation of ova", "Implantation of the zygote", "Pathway for sperm to enter the uterus", "Production of progesterone"], answer: "Pathway for sperm to enter the uterus", sourcePage: "P7: Cervix", summary: "It serves as a **pathway for sperm to enter the uterus**."},
+            { topic: "Female Anatomy & Structure", question: "The **Vagina** serves as the exit pathway for which reproductive process besides childbirth?", options: ["Ovulation", "Fertilisation", "Menstrual blood to exit the body", "Hormone secretion"], answer: "Menstrual blood to exit the body", sourcePage: "P7: Vagina", summary: "It allows the **menstrual blood to exit the body**."},
+            { topic: "Female Anatomy & Structure", question: "The Vestibular Glands are located on which side of the vagina?", options: ["Superior side", "Inferior side", "One on each side", "Anterior side"], answer: "One on each side", sourcePage: "P8: Vestibular gland", summary: "There is **one on each side** of the vagina."},
+            { topic: "Female Anatomy & Structure", question: "The primary function of the **Perineal area** is what?", options: ["Hormone regulation", "Erogenous sensation", "Structural support to bladder, colon and reproductive organs", "Production of eggs"], answer: "Structural support to bladder, colon and reproductive organs", sourcePage: "P8: Perineal area", summary: "Its main function is providing **structural support** to the pelvic organs."},
+
+            // --- Topic 4: Menstrual Cycle Phases & Events (40 Questions) ---
+            { topic: "Menstrual Cycle Phases & Events", question: "The Uterine Cycle consists of which three main phases (in order)?", options: ["Luteal, Follicular, Secretory", "Proliferation, Secretory, Menstruation", "Menstruation, Proliferation, Secretory", "Follicular, Proliferation, Luteal"], answer: "Menstruation, Proliferation, Secretory", sourcePage: "P14: Uterine Cycle", summary: "The phases are **Menstruation, Proliferation, and Secretory**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Ovarian Cycle consists of which two main phases (in order)?", options: ["Proliferation and Secretory", "Menstruation and Luteal", "Follicular and Luteal", "Oestrogen and Progesterone"], answer: "Follicular and Luteal", sourcePage: "P14: Ovarian cycle", summary: "The ovarian phases are **Follicular** (Day 1-14) and **Luteal** (Day 14-28)."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Menstruation phase typically occurs during which days of the average 28-day cycle?", options: ["Day 5-14", "Day 14 only", "Day 1-5", "Day 14-28"], answer: "Day 1-5", sourcePage: "P14: Day 1-5", summary: "Menstruation is defined as **Day 1-5**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Proliferation phase typically occurs during which days of the average 28-day cycle?", options: ["Day 1-5", "Day 5-14", "Day 14 only", "Day 14-28"], answer: "Day 5-14", sourcePage: "P14: Day 5-14", summary: "Proliferation is defined as **Day 5-14**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Secretory phase typically occurs during which days of the average 28-day cycle?", options: ["Day 1-5", "Day 5-14", "Day 14 (Ovulation)-Day 28", "Day 1-28"], answer: "Day 14 (Ovulation)-Day 28", sourcePage: "P14: Day 14-28", summary: "The Secretory phase runs from **Day 14 until Day 28**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "What is the status of Progesterone and Oestrogen levels during the Menstruation phase (Day 1-5)?", options: ["High levels", "Low levels", "Surge in levels", "Steady, moderate levels"], answer: "Low levels", sourcePage: "P14: Menstruation phase", summary: "Both hormones are at **low levels** due to corpus luteum degeneration."},
+            { topic: "Menstrual Cycle Phases & Events", question: "What is the key event that occurs in the ovary during the Proliferation phase (Day 5-14)?", options: ["Corpus Luteum breaks down", "Ovulation occurs", "Follicles mature and start to rise to the surface", "FSH is inhibited"], answer: "Follicles mature and start to rise to the surface", sourcePage: "P14: Follicular phase", summary: "The **follicles continue to mature and rise to the surface** of the ovary."},
+            { topic: "Menstrual Cycle Phases & Events", question: "During the Secretory phase, if the woman is pregnant, what hormone maintains the thickened endometrium?", options: ["FSH", "LH", "Oestrogen", "Progesterone"], answer: "Progesterone", sourcePage: "P14: Secretory phase", summary: "**Progesterone** maintains the lining if pregnant."},
+            { topic: "Menstrual Cycle Phases & Events", question: "What is the specific ovarian event that occurs exactly on Day 14?", options: ["Menstruation begins", "LH Surge", "Ovulation", "Corpus Albicans forms"], answer: "Ovulation", sourcePage: "P14: Luteal phase", summary: "**Ovulation** is the mid-cycle event."},
+            { topic: "Menstrual Cycle Phases & Events", question: "During the **Luteal phase**, what structure produces Progesterone?", options: ["Primary follicle", "Corpus Albicans", "Oviduct", "Corpus Luteum"], answer: "Corpus Luteum", sourcePage: "P14: Luteal phase", summary: "The ruptured follicle becomes the **Corpus Luteum**, which then secretes large amounts of **progesterone**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "If pregnancy does **not** occur, what happens to Progesterone levels towards the end of the Secretory phase?", options: ["Progesterone levels surge", "Progesterone levels lower", "Progesterone levels stay high", "Progesterone levels increase"], answer: "Progesterone levels lower", sourcePage: "P14: Secretory phase", summary: "If not pregnant, Progesterone levels **lower** as the corpus luteum breaks down."},
+            { topic: "Menstrual Cycle Phases & Events", question: "If the woman is **not** pregnant, what happens to FSH levels towards the end of the Luteal phase (Day 28)?", options: ["FSH levels lower", "FSH levels surge", "FSH levels increase", "FSH levels stay low"], answer: "FSH levels increase", sourcePage: "P14: Luteal phase", summary: "**FSH levels increase** to start a new follicular cycle."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Secretory phase is characterized by the uterus preparing for what potential event?", options: ["Ovulation", "Menstruation", "Embryo implantation", "Fertilisation in the oviduct"], answer: "Embryo implantation", sourcePage: "P14: Secretory phase", summary: "The thickening and maintenance prepare the uterus for **embryo implantation**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "What causes the uterus lining to be shed during the Menstruation phase?", options: ["LH Surge", "Corpus Luteum degenerating", "Oestrogen peak", "FSH inhibition"], answer: "Corpus Luteum degenerating", sourcePage: "P14: Menstruation phase", summary: "The **degeneration of the Corpus Luteum** causes the hormone drop."},
+            { topic: "Menstrual Cycle Phases & Events", question: "Which ovarian structure degenerates into the Corpus Albicans if no pregnancy occurs?", options: ["Primary follicle", "Follicle of Graaf", "Corpus Luteum", "Oocyte"], answer: "Corpus Luteum", sourcePage: "P14: Corpus Albicans", summary: "The corpus luteum degrades into the scar tissue called the **Corpus Albicans**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Follicular phase begins with rising levels of which pituitary hormone?", options: ["Progesterone", "Oestrogen", "FSH", "LH"], answer: "FSH", sourcePage: "P14: Follicular phase", summary: "The cycle restarts with rising **FSH**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The proliferation phase of the uterus is driven by which ovarian hormone?", options: ["Progesterone", "LH", "FSH", "Oestrogen"], answer: "Oestrogen", sourcePage: "P14: Proliferation phase", summary: "**Oestrogen** causes the thickening of the endometrium."},
+            { topic: "Menstrual Cycle Phases & Events", question: "Ovulation is triggered by a sudden surge in which hormone?", options: ["FSH", "Progesterone", "LH", "Oestrogen"], answer: "LH", sourcePage: "P14: Luteal phase", summary: "**LH** triggers ovulation."},
+            { topic: "Menstrual Cycle Phases & Events", question: "When the empty ovarian follicle becomes the Corpus Luteum, this marks the start of the **Luteal and Secretory Phase**.", options: ["True", "False"], answer: "True", sourcePage: "P11: Luteal and Secretory Phase", summary: "This transformation happens immediately after ovulation, marking the start of the Luteal/Secretory phase."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The **Follicular and Proliferative Phase** is characterized by the pituitary gland releasing hormones that stimulate the growth of:", options: ["Corpus Albicans", "Ovarian follicles", "The Uterus wall", "Progesterone"], answer: "Ovarian follicles", sourcePage: "P11: Follicular and Proliferative Phase", summary: "This phase involves the maturation and development of **ovarian follicles** (which contain the immature egg cells)."},
+            { topic: "Menstrual Cycle Phases & Events", question: "Menstruation involves the release of blood and tissue from the body through which structure?", options: ["Urethra", "Uterine tube", "Vagina", "Cervix"], answer: "Vagina", sourcePage: "P11: Menstruation", summary: "Blood and tissue exit through the **vagina**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "Which stage of follicle development is the mature follicle, just prior to ovulation?", options: ["Primordial follicle", "Secondary follicle", "Antral follicle", "Follicle of Graaf"], answer: "Follicle of Graaf", sourcePage: "P11: Follicle of Graaf", summary: "The fully mature follicle is the **Follicle of Graaf**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "During the Proliferation phase, which ovarian hormone levels rise slowly, peaking just before ovulation?", options: ["Progesterone", "LH", "FSH", "Oestrogen"], answer: "Oestrogen", sourcePage: "P14: Proliferation phase", summary: "**Oestrogen** levels rise and cause the uterine lining to thicken."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Luteal phase ends and the Menstruation phase begins due to the lowering levels of which two ovarian hormones?", options: ["FSH and LH", "Oestrogen and Progesterone", "Testosterone and Adrenaline", "Prolactin and Oxytocin"], answer: "Oestrogen and Progesterone", sourcePage: "P14: Menstruation phase", summary: "The drop in **Oestrogen and Progesterone** triggers the shedding of the lining."},
+            { topic: "Menstrual Cycle Phases & Events", question: "During which phase does the Corpus Luteum actively produce hormones to prepare the uterus for possible embryo implantation?", options: ["Menstruation phase", "Follicular phase", "Luteal phase", "Proliferative phase"], answer: "Luteal phase", sourcePage: "P11: Luteal and Secretory Phase", summary: "The Corpus Luteum functions during the **Luteal phase**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "Which of the following follicle stages appears latest in the sequence leading up to the Follicle of Graaf?", options: ["Primordial follicle", "Primary follicle", "Secondary follicle", "Antral follicle"], answer: "Antral follicle", sourcePage: "P11: Follicle Stages", summary: "The **Antral follicle** is the stage immediately preceding the final, mature Follicle of Graaf."},
+            { topic: "Menstrual Cycle Phases & Events", question: "Which hormone is secreted by the Corpus Luteum to maintain the lining of the uterus if pregnant?", options: ["LH", "FSH", "Oestrogen", "Progesterone"], answer: "Progesterone", sourcePage: "P13: Progesterone", summary: "**Progesterone** maintains the lining."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The specific event where a mature egg is released from the ovary is called what?", options: ["Fertilisation", "Implantation", "Menstruation", "Ovulation"], answer: "Ovulation", sourcePage: "P11: Ovulation and Secretory Phase", summary: "**Ovulation** is the release of the egg."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The follicular phase coincides with which uterine phase?", options: ["Menstruation phase", "Secretory phase", "Proliferation phase", "Luteal phase"], answer: "Proliferation phase", sourcePage: "P14: Uterine/Ovarian Cycle Table", summary: "The Follicular phase (ovary) corresponds to the Menstruation and **Proliferation phase** (uterus)."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The luteal phase coincides with which uterine phase?", options: ["Menstruation phase", "Proliferation phase", "Secretory phase", "Follicular phase"], answer: "Secretory phase", sourcePage: "P14: Uterine/Ovarian Cycle Table", summary: "The Luteal phase (ovary) corresponds to the **Secretory phase** (uterus)."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Menstruation phase is characterized by the shedding of what specific layer of the uterus?", options: ["Perimetrium", "Myometrium", "Endometrium", "Cervix"], answer: "Endometrium", sourcePage: "P14: Menstruation phase", summary: "The **Endometrium** (uterus lining) is shed."},
+            { topic: "Menstrual Cycle Phases & Events", question: "During the Secretory phase, if no pregnancy occurs, the Corpus Luteum will eventually do what?", options: ["Increase Progesterone production", "Break down", "Grow larger", "Produce FSH"], answer: "Break down", sourcePage: "P14: Secretory phase", summary: "If not pregnant, the Corpus Luteum **breaks down**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The rising FSH levels at the start of the follicular phase are a result of the negative feedback loop being removed by the previous cycle's drop in which hormones?", options: ["FSH/LH", "Oestrogen/Progesterone", "Testosterone/Adrenaline", "Prolactin/Oxytocin"], answer: "Oestrogen/Progesterone", sourcePage: "P14: Follicular phase", summary: "The low levels of **Oestrogen and Progesterone** remove inhibition, allowing FSH to rise."},
+            { topic: "Menstrual Cycle Phases & Events", question: "When does the Corpus Luteum break down if no pregnancy occurs?", options: ["Day 1", "Day 14", "Day 28", "Day 5"], answer: "Day 28", sourcePage: "P14: Secretory phase", summary: "Breakdown typically occurs around **Day 28**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The proliferation phase results in the **endometrium** changing in what way?", options: ["Shedding", "Shrinking", "Thickening", "Becoming acidic"], answer: "Thickening", sourcePage: "P14: Proliferation phase", summary: "Oestrogen causes the lining to **thicken** (proliferate)."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The Luteal phase is characterized by high levels of which hormone (P4) that works to inhibit FSH?", options: ["Oestrogen", "Progesterone", "LH", "Testosterone"], answer: "Progesterone", sourcePage: "P14: Luteal phase", summary: "**Progesterone** inhibits FSH production."},
+            { topic: "Menstrual Cycle Phases & Events", question: "In the Secretory phase, the endometrium is maintained by Progesterone. What is the state of the endometrium if pregnancy occurs?", options: ["Thickens and is maintained", "Shedding begins", "Stays thin", "Produces LH"], answer: "Thickens and is maintained", sourcePage: "P14: Secretory phase", summary: "The endometrium **thickens and is maintained**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The release of the mature egg from the ovary involves the egg leaving the follicle and going through which part of the ovary?", options: ["The centre", "The surface", "The bottom", "The oviduct"], answer: "The surface", sourcePage: "P13: LH", summary: "The egg leaves the follicle and goes through the **surface of the ovary**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "What is the key difference in hormone dynamics between the Proliferation phase and the Secretory phase?", options: ["LH peaks in Proliferation, Progesterone peaks in Secretory", "FSH peaks in Secretory, LH peaks in Proliferation", "Oestrogen levels are high in Proliferation, Progesterone levels are high in Secretory", "Both Oestrogen and Progesterone are high in Proliferation"], answer: "Oestrogen levels are high in Proliferation, Progesterone levels are high in Secretory", sourcePage: "P14: E2 & P4 Graphs", summary: "Proliferation is dominated by **Oestrogen (E2)**; Secretory is dominated by **Progesterone (P4)**."},
+            { topic: "Menstrual Cycle Phases & Events", question: "The follicular phase involves which pituitary hormone slowly increasing alongside FSH?", options: ["Progesterone", "Oestrogen", "LH", "Testosterone"], answer: "LH", sourcePage: "P14: Follicular phase", summary: "**LH** slowly increases during the Follicular phase."},
+
+            // --- Topic 5: Hormones - Roles and Source (42 Questions) ---
+            { topic: "Hormones - Roles and Source", question: "What is the primary role of **FSH (Follicle Stimulating Hormone)**?", options: ["Triggering ovulation", "Maintaining pregnancy", "Promoting ovarian follicles to mature", "Thickening the uterus lining"], answer: "Promoting ovarian follicles to mature", sourcePage: "P13: FSH", summary: "**FSH** stimulates the development of ovarian follicles."},
+            { topic: "Hormones - Roles and Source", question: "FSH production promotes the release of which ovarian hormone?", options: ["LH", "Progesterone", "Oestrogen", "Prolactin"], answer: "Oestrogen", sourcePage: "P13: FSH", summary: "FSH triggers **oestrogen** production from the maturing follicles."},
+            { topic: "Hormones - Roles and Source", question: "What is the key role of **LH (Luteinising Hormone)**?", options: ["Maturing follicles", "Thickening the lining", "Triggering ovulation", "Inhibiting Progesterone"], answer: "Triggering ovulation", sourcePage: "P13: LH", summary: "**LH** triggers the release of the mature egg."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone is responsible for causing the LH surge?", options: ["FSH", "Progesterone", "Oestrogen", "HCG"], answer: "Oestrogen", sourcePage: "P13: Oestrogen", summary: "The surge of **Oestrogen** causes the LH surge."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone stops FSH from being produced (negative feedback) in the follicular phase, ensuring single egg maturation?", options: ["LH", "Progesterone", "Oestrogen", "Oxytocin"], answer: "Oestrogen", sourcePage: "P13: Oestrogen", summary: "**Oestrogen** inhibits FSH production."},
+            { topic: "Hormones - Roles and Source", question: "What is the source (gland) of FSH and LH?", options: ["Ovary", "Hypothalamus", "Pituitary gland", "Adrenal gland"], answer: "Pituitary gland", sourcePage: "P11: Pituitary gland", summary: "Both FSH and LH are released by the **Pituitary gland**."},
+            { topic: "Hormones - Roles and Source", question: "What structure secretes Progesterone if someone is pregnant?", options: ["Uterus", "Primary follicle", "Corpus luteum", "Corpus Albicans"], answer: "Corpus luteum", sourcePage: "P13: Progesterone", summary: "The persistent **corpus luteum** secretes progesterone in pregnancy."},
+            { topic: "Hormones - Roles and Source", question: "What is the essential function of Progesterone in maintaining pregnancy?", options: ["To shed the lining", "To thicken the lining rapidly", "Maintain the lining of the uterus", "To promote the LH surge"], answer: "Maintain the lining of the uterus", sourcePage: "P13: Progesterone", summary: "Progesterone's role is to **maintain the lining** for the embryo."},
+            { topic: "Hormones - Roles and Source", question: "Progesterone inhibits the production of which two pituitary hormones?", options: ["Testosterone and Oestrogen", "FSH and LH", "Prolactin and Oxytocin", "Thyroxine and Adrenaline"], answer: "FSH and LH", sourcePage: "P13: Progesterone", summary: "Progesterone inhibits **FSH and LH**."},
+            { topic: "Hormones - Roles and Source", question: "What does E2 represent on the ovarian hormone graph?", options: ["Epinephrine", "Enzyme 2", "Oestrogen", "Endometrium"], answer: "Oestrogen", sourcePage: "P14: E2", summary: "E2 represents **Oestrogen**."},
+            { topic: "Hormones - Roles and Source", question: "What does P4 represent on the ovarian hormone graph?", options: ["Primary Follicle", "Placental Hormone", "Progesterone", "Pituitary Hormone"], answer: "Progesterone", sourcePage: "P14: P4", summary: "P4 represents **Progesterone**."},
+            { topic: "Hormones - Roles and Source", question: "Progesterone levels are highest during which phase of the uterine cycle (P4 on graph)?", options: ["Menstruation phase", "Proliferation phase", "Secretory phase", "Follicular phase"], answer: "Secretory phase", sourcePage: "P14: P4", summary: "**Progesterone** (P4) is highest during the Secretory/Luteal phase."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone is responsible for the thickening of the endometrium during the proliferation phase?", options: ["FSH", "LH", "E2 (Oestrogen)", "P4 (Progesterone)"], answer: "E2 (Oestrogen)", sourcePage: "P14: Proliferation phase", summary: "**E2 (Oestrogen)** causes the thickening of the endometrium."},
+            { topic: "Hormones - Roles and Source", question: "The follicular phase of the ovarian cycle is initiated by rising levels of which hormone?", options: ["Oestrogen", "LH", "Progesterone", "FSH"], answer: "FSH", sourcePage: "P14: Follicular phase", summary: "The cycle restarts with rising **FSH**."},
+            { topic: "Hormones - Roles and Source", question: "The pre-ovulatory peak of which ovarian hormone causes the sharp peak of LH around Day 14?", options: ["Progesterone", "Oestrogen", "Testosterone", "Inhibin"], answer: "Oestrogen", sourcePage: "P13: Oestrogen", summary: "The **Oestrogen surge** stimulates the LH peak."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone's sharp decline causes the Corpus Luteum to break down, leading to menstruation?", options: ["FSH", "LH", "Oestrogen", "Progesterone"], answer: "Progesterone", sourcePage: "P14: Secretory phase", summary: "The drop in **Progesterone** is the immediate trigger."},
+            { topic: "Hormones - Roles and Source", question: "The development of the Corpus Luteum occurs during which ovarian phase?", options: ["Follicular phase", "Proliferation phase", "Menstruation phase", "Luteal phase"], answer: "Luteal phase", sourcePage: "P14: Luteal phase", summary: "Development into the corpus luteum occurs during the **Luteal phase**."},
+            { topic: "Hormones - Roles and Source", question: "What is the main clinical consequence of Progesterone inhibiting FSH and LH during pregnancy?", options: ["Causing menstruation", "Preventing further ovulation", "Speeding up implantation", "Thickening the lining"], answer: "Preventing further ovulation", sourcePage: "P13: Progesterone", summary: "This inhibition **prevents further ovulation**."},
+            { topic: "Hormones - Roles and Source", question: "The hormone that peaks immediately before the LH surge is E2. What is E2?", options: ["FSH", "Progesterone", "Oestrogen", "LH"], answer: "Oestrogen", sourcePage: "P14: E2 Peak", summary: "The **E2 (Oestrogen) peak** precedes and causes the LH surge."},
+            { topic: "Hormones - Roles and Source", question: "The drop in E2 and P4 levels leads to the onset of what phase?", options: ["Luteal phase", "Proliferation phase", "Ovulation", "Menstruation phase"], answer: "Menstruation phase", sourcePage: "P14: Menstruation phase", summary: "The drop leads to the **Menstruation phase**."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone is associated with the proliferation phase and is represented by E2?", options: ["Progesterone", "FSH", "LH", "Oestrogen"], answer: "Oestrogen", sourcePage: "P14: E2 graph", summary: "**Oestrogen** (E2) drives the proliferation phase."},
+            { topic: "Hormones - Roles and Source", question: "The development of the **Follicle of Graaf** is completed during which phase?", options: ["Luteal phase", "Secretory phase", "Follicular phase", "Ovulation phase"], answer: "Follicular phase", sourcePage: "P11: Follicle of Graaf", summary: "The final development occurs during the **Follicular phase**."},
+            { topic: "Hormones - Roles and Source", question: "What hormone ensures that the uterus lining is maintained during pregnancy?", options: ["Oestrogen", "FSH", "Progesterone", "LH"], answer: "Progesterone", sourcePage: "P13: Progesterone", summary: "**Progesterone** maintains the lining."},
+            { topic: "Hormones - Roles and Source", question: "The highest peak of which hormone causes the oocyte to be released from the ovary?", options: ["E2 (Oestrogen)", "P4 (Progesterone)", "FSH", "LH"], answer: "LH", sourcePage: "P14: Pituitary hormones graph", summary: "The **LH surge** is clearly shown on the graph as the highest peak."},
+            { topic: "Hormones - Roles and Source", question: "If the corpus luteum breaks down, what structure forms next?", options: ["Primary follicle", "Follicle of Graaf", "Corpus Albicans", "Oocyte"], answer: "Corpus Albicans", sourcePage: "P14: Ovarian hormones and follicle development", summary: "If the egg is not fertilised, the Corpus Luteum degenerates into the scar tissue called the **Corpus Albicans**."},
+            { topic: "Hormones - Roles and Source", question: "The ovarian cycle begins with rising levels of which hormone from the pituitary?", options: ["LH", "Oestrogen", "Progesterone", "FSH"], answer: "FSH", sourcePage: "P14: Follicular phase", summary: "The cycle restarts with rising **FSH**."},
+            { topic: "Hormones - Roles and Source", question: "What is the primary role of **Progesterone** in the Secretory phase?", options: ["Stimulating ovulation", "Maintaining the uterine lining", "Inhibiting follicle growth", "Causing menstruation"], answer: "Maintaining the uterine lining", sourcePage: "P14: Secretory phase", summary: "Progesterone maintains the uterine lining for potential implantation."},
+            { topic: "Hormones - Roles and Source", question: "The source of Oestrogen and Progesterone is primarily which organ/structure?", options: ["Pituitary gland", "Hypothalamus", "Ovary/Corpus Luteum", "Adrenal gland"], answer: "Ovary/Corpus Luteum", sourcePage: "P7, P13", summary: "Oestrogen comes from the follicle/Ovary; Progesterone comes from the **Corpus Luteum** (part of the ovary)."},
+            { topic: "Hormones - Roles and Source", question: "The Secretory phase is characterized by the uterus preparing for what potential event?", options: ["Ovulation", "Menstruation", "Embryo implantation", "Fertilisation in the oviduct"], answer: "Embryo implantation", sourcePage: "P14: Secretory phase", summary: "The thickening and maintenance prepare the uterus for **embryo implantation**."},
+            { topic: "Hormones - Roles and Source", question: "The LH surge is directly preceded by the peak of which ovarian hormone?", options: ["FSH", "P4 (Progesterone)", "E2 (Oestrogen)", "Inhibin"], answer: "E2 (Oestrogen)", sourcePage: "P14: E2 Peak", summary: "The Oestrogen (E2) peak causes the LH surge."},
+            { topic: "Hormones - Roles and Source", question: "What pituitary hormone is typically highest at Day 14?", options: ["FSH", "Progesterone", "LH", "Oestrogen"], answer: "LH", sourcePage: "P14: LH graph", summary: "**LH** is highest at Day 14."},
+            { topic: "Hormones - Roles and Source", question: "If the Corpus Luteum breaks down (no pregnancy), what happens to the FSH levels around Day 28?", options: ["FSH levels decrease", "FSH levels remain constant", "FSH levels increase", "FSH levels peak sharply"], answer: "FSH levels increase", sourcePage: "P14: Luteal phase", summary: "Low Progesterone removes inhibition, so **FSH increases** to start the new cycle."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone is crucial for thickening the uterus lining (Proliferation phase)?", options: ["Progesterone", "LH", "Oestrogen", "FSH"], answer: "Oestrogen", sourcePage: "P13: Oestrogen", summary: "**Oestrogen** thickens the uterus lining."},
+            { topic: "Hormones - Roles and Source", question: "The rise in Oestrogen during the follicular phase acts as a positive feedback mechanism on which hormone?", options: ["FSH", "Progesterone", "LH", "Inhibin"], answer: "LH", sourcePage: "P13: Oestrogen", summary: "Oestrogen stimulates the release of **LH** (positive feedback)."},
+            { topic: "Hormones - Roles and Source", question: "Progesterone is secreted by the Corpus Luteum to maintain the lining. When else does Progesterone inhibit FSH and LH?", options: ["During menstruation", "During ovulation", "During the follicular phase", "In pregnancy"], answer: "In pregnancy", sourcePage: "P13: Progesterone", summary: "It inhibits FSH/LH **in pregnancy** to stop further cycles."},
+            { topic: "Hormones - Roles and Source", question: "The Corpus Luteum forms from the follicle immediately after the surge of which hormone?", options: ["FSH", "Progesterone", "Oestrogen", "LH"], answer: "LH", sourcePage: "P13: LH", summary: "The **LH** surge causes ovulation, leading to Corpus Luteum formation."},
+            { topic: "Hormones - Roles and Source", question: "The low levels of Progesterone and Oestrogen at Day 1 are due to the degeneration of which structure?", options: ["Primary follicle", "Uterus", "Corpus Luteum", "Oviduct"], answer: "Corpus Luteum", sourcePage: "P14: Menstruation phase", summary: "The Corpus Luteum degenerates at the end of the previous cycle."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone level, if suddenly dropped, causes the onset of menstruation?", options: ["FSH", "LH", "Oestrogen", "Progesterone"], answer: "Progesterone", sourcePage: "P14: Secretory phase", summary: "The rapid drop in **Progesterone** triggers menstruation."},
+            { topic: "Hormones - Roles and Source", question: "What pituitary hormone is crucial for promoting the maturation of ovarian follicles?", options: ["LH", "Oestrogen", "FSH", "P4"], answer: "FSH", sourcePage: "P13: FSH", summary: "**FSH** is the follicle-stimulating hormone."},
+            { topic: "Hormones - Roles and Source", question: "Which hormone does FSH production trigger?", options: ["LH", "Progesterone", "E2", "Prolactin"], answer: "E2", sourcePage: "P13: FSH", summary: "FSH triggers **E2 (Oestrogen)** production."},
+
+            // --- Topic 6: Revision & Comprehensive Concepts (50 Questions) ---
+            { topic: "Revision & Comprehensive Concepts", question: "What is the final step in the sperm's journey **within the female reproductive tract** before fertilisation is possible?", options: ["Vagina", "Cervix", "Uterus", "Oviducts"], answer: "Oviducts", sourcePage: "P9: Sperm Journey Flowchart", summary: "Fertilisation usually occurs in the **Oviducts** (Fallopian tubes)."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Seminal Vesicle fluid is described as being **alkalotic** and containing **fructose**. What is the purpose of the fructose?", options: ["To provide fluid volume", "To neutralise the environment", "To provide energy for sperm", "To clot the semen"], answer: "To provide energy for sperm", sourcePage: "P4: Seminal Vesicle", summary: "Fructose is a sugar that serves as the main **energy source for sperm** motility."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Corpus Cavernosum function is primarily related to which male reproductive process?", options: ["Sperm production", "Hormone secretion", "Erection", "Urine transport"], answer: "Erection", sourcePage: "P4: Corpus cavernosum", summary: "The **Corpus cavernosum** is erectile tissue that fills with blood vessels, making it crucial for **erections**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The fibrous tissue that divides the testis into lobules and maintains correct pressure is the:", options: ["Tunica Vaginalis", "Tunica Vasculosa", "Tunica Albuginea", "Scrotum"], answer: "Tunica Albuginea", sourcePage: "P5: Tunica Albuginea", summary: "The fibrous tissue of the **Tunica Albuginea** regulates pressure and divides the testis into lobules."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which male organ is a thick sack of skin that surrounds the testes and is divided into 2 compartments?", options: ["Vas deferens", "Corpus cavernosum", "Scrotum", "Prostate"], answer: "Scrotum", sourcePage: "P4: Scrotum", summary: "The **Scrotum** is a thick sack of skin that surrounds the testes and is divided into two compartments."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is **Testicular Torsion** classified as?", options: ["A chronic inflammatory condition", "A urological emergency", "A sexually transmitted infection", "A common adolescent discomfort"], answer: "A urological emergency", sourcePage: "P6: Testicular torsion", summary: "**Testicular Torsion** is a severe twisting of the testicle and spermatic cord, which reduces blood supply and is a **urological emergency**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the primary risk associated with testicular torsion due to the twisting of the spermatic cord?", options: ["Nausea and vomiting", "Reduced blood supply to the testicle", "Abdominal pain", "Scrotal inflammation"], answer: "Reduced blood supply to the testicle", sourcePage: "P6: Testicular torsion", summary: "The twisting cuts off the blood supply, leading to **ischemia** (reduced blood flow)."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which layer of the testicle is the innermost, consisting of a network of capillaries that aids temperature regulation?", options: ["Tunica Albuginea", "Tunica Vaginalis", "Tunica Vasculosa", "Spermatic Cord"], answer: "Tunica Vasculosa", sourcePage: "P5: Tunica Vasculosa", summary: "The innermost capillary network is the **Tunica Vasculosa**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The sperm cell's maturation process in the Epididymis can take up to how long?", options: ["5 days", "14 days", "75 days", "12 weeks"], answer: "75 days", sourcePage: "P9: Epididymis", summary: "Sperm maturation takes a lengthy **75 days**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Uterine tubes** are also known by which two other names mentioned in the slides?", options: ["Cervical Canal and Ureter", "Fallopian Tube and Oviduct", "Fundus and Myometrium", "Urethra and Vas deferens"], answer: "Fallopian Tube and Oviduct", sourcePage: "P7: Uterine tubes", summary: "They are also called the **Fallopian Tube and Oviduct**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Where does implantation of a fertilised egg typically occur?", options: ["Ovary", "Uterine tube", "Vagina", "Uterus"], answer: "Uterus", sourcePage: "P7: Uterus", summary: "The fertilised egg implants in the wall of the **Uterus**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Cervix** allows menstrual blood to flow from the uterus and serves as a pathway for what to enter the uterus?", options: ["Urine", "Ova", "Sperm", "Hormones"], answer: "Sperm", sourcePage: "P7: Cervix", summary: "The **Cervix** provides a pathway for **sperm** to enter the uterus."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which external female organ corresponds to the penis in males and contains sensory nerve endings and erectile tissue?", options: ["Labia Minora", "Perineal area", "Vestibular gland", "Clitoris"], answer: "Clitoris", sourcePage: "P8: Clitoris", summary: "The **Clitoris** contains erectile tissue and sensory nerve endings."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Perineal area** provides structural support to which three groups of organs?", options: ["Lungs, Heart, and Brain", "Bladder, Colon, and Reproductive organs", "Stomach, Spleen, and Liver", "Kidneys, Ureters, and Bladder"], answer: "Bladder, Colon, and Reproductive organs", sourcePage: "P8: Perineal area", summary: "The Perineal area structurally supports the **bladder, colon, and reproductive organs**."},
+            { topic: "Revision & Comprehensive Concepts", question: "During the **Menstruation phase** (Days 1-5), the uterus lining is shed due to low levels of which two hormones?", options: ["FSH and LH", "Oestrogen and Progesterone", "Testosterone and Adrenaline", "Prolactin and Oxytocin"], answer: "Oestrogen and Progesterone", sourcePage: "P14: Menstruation phase", summary: "The shedding of the lining occurs when the **Corpus Luteum degenerates**, causing a drop in **oestrogen and progesterone** levels."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Proliferation phase** (Uterine cycle, Days 5-14) is characterized by a significant increase in which hormone, causing the uterus lining (**endometrium**) to thicken?", options: ["Progesterone", "LH", "FSH", "Oestrogen"], answer: "Oestrogen", sourcePage: "P14: Proliferation phase", summary: "Increasing levels of **Oestrogen** secreted by the maturing follicle cause the uterus lining to regrow and thicken."},
+            { topic: "Revision & Comprehensive Concepts", question: "What event occurs specifically at Day 14, triggered by a surge of LH?", options: ["Menstruation begins", "The Corpus Luteum degenerates", "Ovulation", "Fertilisation"], answer: "Ovulation", sourcePage: "P14: Luteal phase", summary: "**Ovulation** is the release of a mature egg, which is triggered by the surge in Luteinising Hormone (LH) on Day 14."},
+            { topic: "Revision & Comprehensive Concepts", question: "During the **Luteal phase** (Ovarian cycle, Day 14-28), what structure produces Progesterone?", options: ["Primary follicle", "Corpus Albicans", "Oviduct", "Corpus Luteum"], answer: "Corpus Luteum", sourcePage: "P14: Luteal phase", summary: "The ruptured follicle becomes the **Corpus Luteum**, which then secretes large amounts of **progesterone**."},
+            { topic: "Revision & Comprehensive Concepts", question: "If pregnancy does **not** occur, which structure breaks down into the Corpus Albicans?", options: ["Primary follicle", "Follicle of Graaf", "Corpus Luteum", "Oocyte"], answer: "Corpus Luteum", sourcePage: "P14: Ovarian hormones and follicle development", summary: "If the egg is not fertilised, the **Corpus Luteum** degenerates into the Corpus Albicans."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the primary role of **FSH (Follicle Stimulating Hormone)** in the menstrual cycle?", options: ["Triggering ovulation", "Thickening the uterus lining", "Promoting ovarian follicles to mature", "Maintaining pregnancy"], answer: "Promoting ovarian follicles to mature", sourcePage: "P13: FSH", summary: "**FSH** stimulates the development of ovarian follicles, which contain the immature egg cells, and also triggers oestrogen production."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which hormone is responsible for thickening the uterus lining (endometrium)?", options: ["Progesterone", "LH", "Oestrogen", "FSH"], answer: "Oestrogen", sourcePage: "P13: Oestrogen", summary: "**Oestrogen** thickens the uterus lining (Proliferative phase)."},
+            { topic: "Revision & Comprehensive Concepts", question: "The pituitary gland releases hormones that stimulate the growth of ovarian follicles during which phases?", options: ["Luteal and Secretory Phase", "Ovulation Phase", "Follicular and Proliferative Phase", "Menstruation Phase"], answer: "Follicular and Proliferative Phase", sourcePage: "P11: Follicular and Proliferative Phase", summary: "Pituitary hormones (FSH/LH) stimulate growth during the **Follicular and Proliferative Phase**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which hormone, secreted by the Corpus Luteum, is crucial for embryo implantation preparation?", options: ["FSH", "LH", "Progesterone", "E2"], answer: "Progesterone", sourcePage: "P13: Progesterone", summary: "Progesterone is the key hormone for **embryo implantation** preparation."},
+            { topic: "Revision & Comprehensive Concepts", question: "Where do sperm mature, a process that can take up to 75 days?", options: ["Testes", "Vas deferens", "Epididymis", "Urethra"], answer: "Epididymis", sourcePage: "P9: Epididymis", summary: "Sperm mature in the **Epididymis**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What type of tissue makes up the Vas Deferens that helps transport sperm?", options: ["Nerve tissue", "Fibrous tissue", "Smooth muscle", "Erectile tissue"], answer: "Smooth muscle", sourcePage: "P4: Vas deferens", summary: "The Vas Deferens is made of **smooth muscle**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Tunica Vaginalis** forms due to the testicles descending during which period?", options: ["Puberty", "Infancy", "First 12 weeks of life", "First 12 months of life"], answer: "First 12 weeks of life", sourcePage: "P5: Tunica Vaginalis", summary: "The descent occurs in the **first 12 weeks of life**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which organ completely surrounds the Urethra in the male anatomy?", options: ["Seminal Vesicle", "Epididymis", "Prostate", "Testis"], answer: "Prostate", sourcePage: "P4: Prostate", summary: "The **Prostate** completely surrounds the Urethra."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the key clinical sign of Testicular Torsion?", options: ["Fever", "Subsides pain (late sign of necrosis)", "Nausea and vomiting (alongside pain)", "Rash"], answer: "Nausea and vomiting (alongside pain)", sourcePage: "P6: Testicular torsion", summary: "Symptoms include testicular/abdominal pain, **nausea, and vomiting**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the primary function of the **Tunica Vasculosa** layer?", options: ["Ensuring correct pressure", "Aiding temperature regulation", "Dividing the testis into lobules", "Transporting sperm"], answer: "Aiding temperature regulation", sourcePage: "P5: Tunica Vasculosa", summary: "The network of capillaries aids **temperature regulation**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Corpus Luteum primarily produces hormones that prepare the uterus for possible:", options: ["Menstruation", "Ovulation", "Embryo implantation", "Fertilisation in the oviduct"], answer: "Embryo implantation", sourcePage: "P11: Luteal and Secretory Phase", summary: "The corpus luteum prepares the uterus for **embryo implantation**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What specific fluid component provides energy for sperm motility?", options: ["Clotting enzyme", "Water", "Fructose", "Prostatic fluid"], answer: "Fructose", sourcePage: "P4: Seminal Vesicle", summary: "Fructose provides energy for sperm."},
+            { topic: "Revision & Comprehensive Concepts", question: "The final exit for semen in the male system is the Urethra, which also serves as a passageway for what?", options: ["Blood", "Lymph", "Urine", "Faeces"], answer: "Urine", sourcePage: "P4: Urethra", summary: "The Urethra is shared by semen and **urine**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which two openings are protected by the Labia Minora?", options: ["Uterine and Rectal", "Vaginal and Urethral", "Cervical and Oviduct", "Bladder and Colon"], answer: "Vaginal and Urethral", sourcePage: "P8: Labia Minora", summary: "They protect the **vaginal and urethral openings**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the source (gland) of Oestrogen and Progesterone?", options: ["Pituitary gland", "Hypothalamus", "Ovary/Corpus Luteum", "Adrenal gland"], answer: "Ovary/Corpus Luteum", sourcePage: "P7, P13", summary: "Oestrogen comes from the follicle/Ovary; Progesterone comes from the **Corpus Luteum**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The rise in Oestrogen during the follicular phase acts as a positive feedback mechanism on which hormone?", options: ["FSH", "Progesterone", "LH", "Inhibin"], answer: "LH", sourcePage: "P13: Oestrogen", summary: "Oestrogen stimulates the release of **LH** (positive feedback)."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which hormone's level is highest immediately before the LH surge?", options: ["LH", "FSH", "E2 (Oestrogen)", "P4 (Progesterone)"], answer: "E2 (Oestrogen)", sourcePage: "P14: E2 Peak", summary: "The **E2 (Oestrogen) peak** precedes and causes the LH surge."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Perineal area** is an erogenous zone that aids in which process?", options: ["Hormone production", "Childbirth", "Sperm transport", "Ovulation"], answer: "Childbirth", sourcePage: "P8: Perineal area", summary: "It is an erogenous zone and aids **childbirth**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which layer of fibrous tissue ensures the correct pressure is within the testes?", options: ["Tunica Vaginalis", "Tunica Vasculosa", "Tunica Albuginea", "Scrotum"], answer: "Tunica Albuginea", sourcePage: "P5: Tunica Albuginea", summary: "The **Tunica Albuginea** helps regulate internal pressure."},
+            { topic: "Revision & Comprehensive Concepts", question: "The purpose of the menstrual cycle is to prepare the uterus for what?", options: ["Ovulation", "Menstruation", "Possible pregnancy", "Hormone secretion"], answer: "Possible pregnancy", sourcePage: "P10: Purpose", summary: "The menstrual cycle prepares the uterus for **possible pregnancy**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Prostate secretes prostatic fluid that contains what proportion of semen?", options: ["10%", "30%", "60%", "90%"], answer: "30%", sourcePage: "P4: Prostate", summary: "Prostatic fluid makes up **30%** of semen."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the primary content of the Corpus Cavernosum?", options: ["Smooth muscle", "Blood vessels", "Fibrous tissue", "Sperm"], answer: "Blood vessels", sourcePage: "P4: Corpus cavernosum", summary: "It contains **blood vessels** for erections."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Vestibular Glands** secrete mucus to perform what function?", options: ["Promote fertilisation", "Moisten the vulva", "Clot the semen", "Transport sperm"], answer: "Moisten the vulva", sourcePage: "P8: Vestibular gland", summary: "They secrete mucus so that the vulva is **moist**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The final structure the sperm enters before Fertilisation (in the oviducts) is the:", options: ["Vagina", "Cervix", "Uterus", "Ovary"], answer: "Uterus", sourcePage: "P9: Uterus", summary: "The sperm must swim through the **Uterus** to reach the Oviducts."},
+            { topic: "Revision & Comprehensive Concepts", question: "What event occurs exactly at Day 14 of the cycle?", options: ["Menstruation begins", "The Corpus Luteum breaks down", "Ovulation (LH surge)", "The uterus lining is shed"], answer: "Ovulation (LH surge)", sourcePage: "P14: Luteal phase", summary: "**Ovulation** occurs on Day 14, triggered by the LH surge."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which layer is the innermost of the testis and consists of a network of capillaries?", options: ["Tunica Albuginea", "Tunica Vaginalis", "Tunica Vasculosa", "Rete Testis"], answer: "Tunica Vasculosa", sourcePage: "P5: Tunica Vasculosa", summary: "The inner capillary network is the **Tunica Vasculosa**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Uterus is usually leaning forwards at almost a right angle to the **Vagina**.", options: ["True", "False"], answer: "True", sourcePage: "P7: Uterus", summary: "The Uterus's position is usually leaning forwards, almost at a right angle to the **Vagina**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the specific pathological cause of Testicular Torsion mentioned in the slides?", options: ["A trauma injury", "Bell clapper deformity of the scrotum", "Infection", "High blood pressure"], answer: "Bell clapper deformity of the scrotum", sourcePage: "P6: Testicular torsion", summary: "It is usually caused by a **bell clapper deformity**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What specific type of enzyme does the prostatic fluid contain?", options: ["Digestive enzyme", "Clotting enzyme", "Lytic enzyme", "Transport enzyme"], answer: "Clotting enzyme", sourcePage: "P4: Prostate", summary: "Prostatic fluid contains a **clotting enzyme**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Follicle of Graaf is the mature stage of the follicle that contains what?", options: ["The Corpus Luteum", "The Corpus Albicans", "The oocyte (egg)", "The Seminal fluid"], answer: "The oocyte (egg)", sourcePage: "P14: Oocyte", summary: "The Follicle of Graaf contains the mature **oocyte (egg)**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which hormone is secreted by the Corpus Luteum to maintain the lining of the uterus if someone is pregnant?", options: ["Oestrogen", "FSH", "LH", "Progesterone"], answer: "Progesterone", sourcePage: "P13: Progesterone", summary: "**Progesterone** maintains the lining."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Labia Majora** are mainly made of skin, fibrous tissue, and what else?", options: ["Bone", "Fat", "Cartilage", "Muscle"], answer: "Fat", sourcePage: "P8: Labia Majora", summary: "The Labia Majora are made of skin, fibrous tissue, and **fat**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The pituitary gland releases hormones that stimulate the growth of ovarian follicles during which phases?", options: ["Luteal and Secretory Phase", "Ovulation Phase", "Follicular and Proliferative Phase", "Menstruation Phase"], answer: "Follicular and Proliferative Phase", sourcePage: "P11: Follicular and Proliferative Phase", summary: "Pituitary hormones (FSH/LH) stimulate growth during the **Follicular and Proliferative Phase**."},
+            { topic: "Revision & Comprehensive Concepts", question: "The final outcome of Testicular Torsion if untreated is likely what?", options: ["Infection", "Hormone imbalance", "Necrosis (tissue death) of the testicle", "Reduced semen volume"], answer: "Necrosis (tissue death) of the testicle", sourcePage: "P6: Testicular torsion", summary: "The reduced blood supply can lead to **necrosis** (tissue death)."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Labia Minora** contain sweat glands and primarily serve to protect which two openings?", options: ["Uterine and Rectal openings", "Vaginal and Urethral openings", "Vaginal and Cervical openings", "Bladder and Colon openings"], answer: "Vaginal and Urethral openings", sourcePage: "P8: Labia Minora", summary: "The **Labia Minora** protect the more delicate **vaginal and urethral openings**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which hormone is the main stimulus for the growth and development of ovarian follicles?", options: ["Progesterone", "Oestrogen", "FSH", "LH"], answer: "FSH", sourcePage: "P13: FSH", summary: "**FSH (Follicle Stimulating Hormone)** directly promotes the maturation of the ovarian follicles."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Tunica Vaginalis** is a peritoneal downgrowth caused by the testicles descending during which period of life?", options: ["First 12 months", "First 12 weeks", "First 12 years", "During puberty"], answer: "First 12 weeks", sourcePage: "P5: Tunica Vaginalis", summary: "The descent and formation occur in the **first 12 weeks of life**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the specific role of Progesterone in pregnancy regarding the uterus lining?", options: ["To shed the lining", "To thicken the lining rapidly", "Maintain the lining of the uterus", "To make the lining thinner"], answer: "Maintain the lining of the uterus", sourcePage: "P13: Progesterone", summary: "Progesterone's role is to **maintain the lining** for the embryo."},
+            { topic: "Revision & Comprehensive Concepts", question: "The uterine tubes provide the site for what process involving the sperm and egg?", options: ["Implantation", "Ovulation", "Fertilisation", "Menstruation"], answer: "Fertilisation", sourcePage: "P7: Uterine tubes", summary: "The uterine tubes provide the site for **fertilisation** by the sperm."},
+            { topic: "Revision & Comprehensive Concepts", question: "The Uterus is described as having how many layers of tissue?", options: ["One layer", "Two layers", "Three layers", "Four layers"], answer: "Three layers", sourcePage: "P7: Uterus", summary: "The Uterus has **3 layers of tissue**."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the purpose of the seminal fluid being alkalotic (alkaline)?", options: ["To provide energy to sperm", "To neutralise the acidic environment of the vagina", "To clot the semen", "To lubricate the urethra"], answer: "To neutralise the acidic environment of the vagina", sourcePage: "P4: Seminal Vesicle", summary: "The alkalotic nature helps sperm survive the vaginal acidity."},
+            { topic: "Revision & Comprehensive Concepts", question: "What is the term for the mature ovarian follicle containing the egg just before ovulation?", options: ["Primary follicle", "Corpus Luteum", "Follicle of Graaf", "Secondary follicle"], answer: "Follicle of Graaf", sourcePage: "P11: Follicle of Graaf", summary: "The final mature follicle is the **Follicle of Graaf**."},
+            { topic: "Revision & Comprehensive Concepts", question: "Which hormone is responsible for triggering **ovulation**?", options: ["FSH", "Progesterone", "Oestrogen", "LH"], answer: "LH", sourcePage: "P13: LH", summary: "The dramatic surge in **LH (Luteinising Hormone)** triggers ovulation."},
+            { topic: "Revision & Comprehensive Concepts", question: "What happens to FSH levels towards the end of the Luteal phase if pregnancy does **not** occur?", options: ["FSH levels lower", "FSH levels surge", "FSH levels increase", "FSH levels stay low"], answer: "FSH levels increase", sourcePage: "P14: Luteal phase", summary: "**FSH levels increase** to start a new follicular cycle."},
+            { topic: "Revision & Comprehensive Concepts", question: "The **Perineal area** is an erogenous zone that provides structural support to which three groups of organs?", options: ["Lungs, Heart, and Brain", "Bladder, Colon, and Reproductive organs", "Stomach, Spleen, and Liver", "Kidneys, Ureters, and Bladder"], answer: "Bladder, Colon, and Reproductive organs", sourcePage: "P8: Perineal area", summary: "The Perineal area structurally supports the **bladder, colon, and reproductive organs**."},
+        ];
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [
+                "General Functions & Systems",
+                "Male Anatomy & Structure",
+                "Female Anatomy & Structure",
+                "Menstrual Cycle Phases & Events",
+                "Hormones - Roles and Source",
+                "Revision & Comprehensive Concepts"
+            ];
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                // Use secondary color for buttons
+                button.className = 'w-full text-lg font-bold text-white bg-secondary p-4 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatText(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatText(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-primary/50 text-gray-700 font-medium bg-white hover:bg-primary/10 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Check for exact string match
+            const isCorrect = selectedOption === correctAnswer;
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-primary/10'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.textContent.trim() === correctAnswer.replace(/\*\*/g, '')) { 
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                const formattedCorrectAnswer = formatText(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatText(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>
