@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscular System Revision Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom styles for background and font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fef2f2; /* Light professional red fallback */
+            position: relative;
+            overflow-x: hidden; /* Hide horizontal overflow */
+        }
+        
+        /* --- ANIMATED GRADIENT BACKGROUND STYLES (Red/Maroon Theme) --- */
+        .gradient {
+            position: fixed; /* Keep it fixed so it covers the viewport regardless of scroll */
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* New Red/Maroon Gradient */
+            background: linear-gradient(334deg, #fee2e2, #fef2f2, #fee2e2); /* Red-100 to Red-50 */
+            background-size: 140% 140%;
+            animation: gradient-animation 12s ease infinite;
+            z-index: -1; /* Place behind all content */
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- QUIZ STYLES --- */
+        .quiz-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent white to show background */
+            position: relative;
+            z-index: 10;
+        }
+        .answer-button {
+            transition: all 0.2s ease;
+            height: auto; /* Allow button to expand for longer text */
+            min-height: 4rem; /* Minimum height for touch target */
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            text-align: left;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Overriding red/pink classes with green for correctness */
+        .correct {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-color: #10b981 !important; /* Green 500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+        }
+        /* Ensure the feedback area can expand */
+        #feedback {
+            min-height: 3rem; 
+        }
+        
+    </style>
+    <script>
+        // Customizing Tailwind theme colors to Red/Maroon
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#881337',   /* Red/Maroon-900 */
+                        'secondary': '#b91c1c', /* Red-700 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="gradient">
+        </div>
+    
+    <header class="w-full max-w-4xl mb-8 flex items-center justify-center p-4 bg-primary text-white rounded-xl shadow-lg relative z-10">
+        <div class="flex items-center space-x-4">
+            <!-- Muscle Emoji -->
+            <span class="text-5xl sm:text-7xl" role="img" aria-label="Biceps">💪</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-center">
+                Muscular System Quiz (Science for Nursing)
+            </h1>
+        </div>
+    </header>
+
+    <main id="quiz-card" class="quiz-card w-full max-w-4xl p-6 sm:p-10 rounded-xl relative z-10">
+        
+        <div id="selection-screen" class="text-center py-4">
+            <h2 class="text-2xl sm:text-3xl font-bold text-secondary mb-8">Select a Revision Topic</h2>
+            <div id="topic-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Topic options injected here -->
+            </div>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="progress-bar" class="w-full h-2 bg-gray-200 rounded-full mb-6">
+                <div id="progress" class="h-2 bg-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="question-index" class="text-sm font-medium text-primary mb-2"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                <!-- Question options injected here -->
+            </div>
+            
+            <div id="feedback-area" class="mt-8 pt-6 border-t border-gray-100 flex flex-col justify-between items-center sm:items-end">
+                <p id="feedback" class="text-lg font-medium w-full text-center sm:text-left mb-4"></p>
+                
+                <div class="w-full flex justify-between items-center">
+                    <button id="deep-dive-button" onclick="showDeepDive()" class="bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-400 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Deep Dive 💡
+                    </button>
+                    <button id="next-button" onclick="nextQuestion()" class="bg-secondary text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all duration-300 opacity-0 cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+                
+                <div id="deep-dive-content" class="mt-4 p-4 bg-red-50 rounded-lg border border-red-200 w-full hidden">
+                    <h4 class="text-xl font-bold text-red-800 mb-2">Deep Dive Summary:</h4>
+                    <p id="deep-dive-text" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-extrabold text-primary mb-4">Quiz Complete!</h2>
+            <p class="text-xl text-gray-700 mb-6">Your Score:</p>
+            <p id="final-score" class="text-6xl font-black text-secondary mb-10"></p>
+            <button onclick="showSelectionScreen()" class="bg-primary text-white font-bold py-3 px-10 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+                Choose New Topic
+            </button>
+        </div>
+    </main>
+
+    <div class="w-full max-w-4xl mt-6">
+        <a href="index.html" class="block w-full text-center bg-primary text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-opacity-90 transition-all duration-300">
+            ← Back to Index
+        </a>
+    </div>
+
+    <script>
+        // Helper function to handle basic formatting and bolding for quiz text
+        function formatText(text) {
+            // Convert bold markdown (**) to HTML strong tags
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        // --- QUIZ DATA (238 questions across 5 sections) ---
+        const allQuizData = [
+            // --- Topic: Muscle Types & Physiology (36 Questions) ---
+            { topic: "Muscle Types & Physiology", question: "Which of the following is NOT one of the three main types of muscle?", options: ["Skeletal Muscle", "Connective Muscle", "Smooth Muscle", "Cardiac Muscle"], answer: "Connective Muscle", sourcePage: "Can you Name the 3 Types of Muscle?", summary: "The three types of muscle are **Skeletal, Smooth, and Cardiac** muscle. Connective tissue (like tendons) supports muscle, but is not a type of muscle itself." },
+            { topic: "Muscle Types & Physiology", question: "The basic contractile unit of a muscle fiber is the:", options: ["Myofibril", "Actin Filament", "Sarcomere", "Tendon"], answer: "Sarcomere", sourcePage: "Sarcomere", summary: "A **sarcomere** is the basic contractile unit of a muscle fiber, composed of actin and myosin protein filaments." },
+            { topic: "Muscle Types & Physiology", question: "Which two main protein filaments are the active structures responsible for muscular contraction?", options: ["Collagen and Elastin", "Actin and Myosin", "Keratin and Fibrin", "Troponin and Tropomyosin"], answer: "Actin and Myosin", sourcePage: "Sarcomere", summary: "The active structures responsible for contraction are the two main protein filaments, **actin and myosin**." },
+            { topic: "Muscle Types & Physiology", question: "Which type of muscle is characterized by a lack of sarcomeres and, therefore, lacks a striped appearance?", options: ["Skeletal Muscle", "Cardiac Muscle", "Smooth Muscle", "Striated Muscle"], answer: "Smooth Muscle", sourcePage: "Smooth Muscle", summary: "**Smooth Muscle** does not contain sarcomeres and therefore lacks the striped (striated) appearance." },
+            { topic: "Muscle Types & Physiology", question: "What gives striated muscle (skeletal and cardiac) its striped appearance?", options: ["Random fiber arrangement", "Repeating bands of fat and water", "Repeating bands of lighter actin and darker myosin protein-rich areas", "The presence of a single, central nucleus"], answer: "Repeating bands of lighter actin and darker myosin protein-rich areas", sourcePage: "Striated Muscle", summary: "**Striated muscle** contains sarcomeres, which are repeating bands of lighter actin and darker myosin protein-rich areas, giving the striped appearance." },
+            { topic: "Muscle Types & Physiology", question: "Which type of muscle is under **voluntary** control?", options: ["Smooth Muscle", "Cardiac Muscle", "Skeletal Muscle", "Artery Walls"], answer: "Skeletal Muscle", sourcePage: "Skeletal Muscle", summary: "**Skeletal Muscle** is the only type of muscle under voluntary (conscious) control." },
+            { topic: "Muscle Types & Physiology", question: "Skeletal muscle fibers are connected to bones by:", options: ["Ligaments", "Fascia", "Cartilage", "Tendons"], answer: "Tendons", sourcePage: "Skeletal Muscle", summary: "Skeletal muscle is **attached to bones by tendons**." },
+            { topic: "Muscle Types & Physiology", question: "Skeletal muscle fibers are typically multi-nucleated, with the nuclei located where?", options: ["Centrally in the fiber", "At the edge of the fiber/cell", "Outside the sarcolemma", "In the myofibril"], answer: "At the edge of the fiber/cell", sourcePage: "Skeletal Muscle", summary: "Skeletal muscle is **multi-nucleated** with nuclei typically positioned **at the edge of the fiber/cell**." },
+            { topic: "Muscle Types & Physiology", question: "Skeletal muscle fibers are organized into sheathed bundles called:", options: ["Sarcomeres", "Fascia", "Myofibrils", "Fascicles"], answer: "Fascicles", sourcePage: "Skeletal Muscle", summary: "Fibers/cells of skeletal muscle are organized into sheathed bundles known as **fascicles**." },
+            { topic: "Muscle Types & Physiology", question: "Which characteristic makes skeletal muscle specialized for rapid contraction and relaxation?", options: ["Single nucleus", "Intercalated discs", "Involuntary control", "Quick contract and release"], answer: "Quick contract and release", sourcePage: "Skeletal Muscle", summary: "Skeletal muscle is specialized to **contract and release quickly** to facilitate rapid voluntary movement." },
+            { topic: "Muscle Types & Physiology", question: "Cardiac muscle is found only in which organ?", options: ["Lungs", "Digestive System", "Heart", "Blood Vessels"], answer: "Heart", sourcePage: "Cardiac Muscle", summary: "**Cardiac Muscle** is found exclusively in the wall of the heart." },
+            { topic: "Muscle Types & Physiology", question: "Cardiac muscle is under which type of control?", options: ["Voluntary control", "Somatic control", "Involuntary control", "Hormonal control only"], answer: "Involuntary control", sourcePage: "Cardiac Muscle", summary: "Cardiac muscle is under **involuntary control**, regulated by nodes, the autonomic nervous system, and hormones." },
+            { topic: "Muscle Types & Physiology", question: "What structures connect cardiac muscle cells, allowing them to work together during a contraction?", options: ["Sarcomeres", "M-lines", "Intercalated Discs", "Fascicles"], answer: "Intercalated Discs", sourcePage: "Cardiac Muscle", summary: "**Intercalated Discs** are regions of close attachment between cardiac cells, enabling coordinated contractions." },
+            { topic: "Muscle Types & Physiology", question: "Which muscle type is organized into a branching network of cells?", options: ["Skeletal Muscle", "Smooth Muscle", "Cardiac Muscle", "Striated Muscle"], answer: "Cardiac Muscle", sourcePage: "Cardiac Muscle", summary: "Cardiac muscle is organized into a **branching network of cells** connected by intercalated discs." },
+            { topic: "Muscle Types & Physiology", question: "Smooth muscle is primarily regulated by the autonomic nervous system and:", options: ["Conscious thought", "Hormones", "Tendons", "Reflexes"], answer: "Hormones", sourcePage: "Smooth Muscle", summary: "Smooth muscle is under involuntary control, regulated by the autonomic nervous system and **hormones**." },
+            { topic: "Muscle Types & Physiology", question: "Smooth muscle is found lining all of the following hollow organs EXCEPT:", options: ["The uterus", "The respiratory tract", "The bladder", "The bicep brachii"], answer: "The bicep brachii", sourcePage: "Smooth Muscle", summary: "Smooth muscle lines hollow organs: digestive system, respiratory tract, uterus, bladder and blood vessel walls. The bicep brachii is skeletal muscle." },
+            { topic: "Muscle Types & Physiology", question: "In the skin, smooth muscle causes a physical response to fear and cold temperatures by:", options: ["Constricting blood vessels", "Causing the hairs on the skin to stand up", "Generating sweat", "Increasing blood flow"], answer: "Causing the hairs on the skin to stand up", sourcePage: "Smooth Muscle", summary: "Smooth muscle in the skin causes the **hairs on the skin to stand up** (piloerection) in response to fear and cold." },
+            { topic: "Muscle Types & Physiology", question: "Skeletal muscle cells have multiple nuclei, while smooth and cardiac muscle cells typically have:", options: ["No nuclei", "Two nuclei", "A single nucleus", "Varying numbers of nuclei"], answer: "A single nucleus", sourcePage: "Cardiac Muscle, Smooth Muscle", summary: "Both cardiac and smooth muscle cells typically have a **single nucleus** (cardiac) or a single central nucleus (smooth), unlike the multi-nucleated skeletal muscle." },
+            { topic: "Muscle Types & Physiology", question: "What is the primary function of smooth muscle in the walls of blood vessels?", options: ["To produce new blood cells", "To apply pressure to vessels and organs", "To coordinate muscle movement", "To store glycogen"], answer: "To apply pressure to vessels and organs", sourcePage: "Smooth Muscle", summary: "The smooth muscle in vessels and organs is specialized to **apply pressure** to regulate flow and movement." },
+            { topic: "Muscle Types & Physiology", question: "What is the dense fibrous collagen tissue that attaches muscle to bone?", options: ["Ligament", "Fascia", "Tendon", "Cartilage"], answer: "Tendon", sourcePage: "Tendon", summary: "A **Tendon** is fibrous collagen tissue that attaches muscle to bone." },
+            { topic: "Muscle Types & Physiology", question: "Which muscle attachment point remains relatively fixed during contraction and tends to be closer to the midline?", options: ["Insertion", "Origin", "Tendon", "Synergist"], answer: "Origin", sourcePage: "Origin", summary: "The **Origin** is the point of attachment that remains relatively fixed during contraction and is usually closer to the midline." },
+            { topic: "Muscle Types & Physiology", question: "The point of attachment of a muscle that tends to move towards the origin during contraction (further from the midline) is called the:", options: ["Tendon", "Insertion", "Agonist", "Fascicle"], answer: "Insertion", sourcePage: "Insertion", summary: "The **Insertion** is the point of attachment that moves towards the origin during contraction and is typically further from the midline." },
+            { topic: "Muscle Types & Physiology", question: "Which structure disappears or shortens significantly when a sarcomere is contracted?", options: ["A-band", "M-line", "Z-line", "H-zone"], answer: "H-zone", sourcePage: "Sarcomere Diagram", summary: "The **H-zone** is the central region of the A-band that contains only thick (myosin) filaments; it shortens when the muscle contracts." },
+            { topic: "Muscle Types & Physiology", question: "Which line or band marks the boundary between adjacent sarcomeres?", options: ["M-line", "Z-line", "A-band", "H-zone"], answer: "Z-line", sourcePage: "Sarcomere Diagram", summary: "The **Z-line** (Z-disc) anchors the thin (actin) filaments and defines the end points of the sarcomere." },
+            { topic: "Muscle Types & Physiology", question: "The dark band of the sarcomere, which contains the entire length of the thick (myosin) filaments, is the:", options: ["I-band", "H-zone", "Z-line", "A-band"], answer: "A-band", sourcePage: "Sarcomere Diagram", summary: "The **A-band** is the dark region that encompasses the entire length of the thick myosin filaments." },
+            { topic: "Muscle Types & Physiology", question: "The light band of the sarcomere, which contains only thin (actin) filaments, is the:", options: ["A-band", "I-band", "H-zone", "M-line"], answer: "I-band", sourcePage: "Sarcomere Diagram", summary: "The **I-band** is the light region, containing only thin actin filaments anchored to the Z-line." },
+            { topic: "Muscle Types & Physiology", question: "What anchors the thick (myosin) filaments in the very center of the sarcomere?", options: ["Z-line", "I-band", "M-line", "H-zone"], answer: "M-line", sourcePage: "Sarcomere Diagram", summary: "The **M-line** is the exact center of the sarcomere, anchoring the thick myosin filaments in place." },
+            { topic: "Muscle Types & Physiology", question: "During the sliding filament model of contraction, which component is pulled towards the M-line?", options: ["Myosin filaments", "Titin proteins", "Actin filaments", "M-line structures"], answer: "Actin filaments", sourcePage: "Sarcomere Diagram", summary: "The thick myosin filaments pull the thin **actin filaments** toward the center of the sarcomere (M-line), causing contraction." },
+            { topic: "Muscle Types & Physiology", question: "Skeletal muscle fibers are described as being specialized to contract and release:", options: ["Persistently", "Slowly", "Quickly", "Automatically"], answer: "Quickly", sourcePage: "Skeletal Muscle", summary: "Skeletal muscle is specialized for **quick** contraction and release to facilitate movement." },
+            { topic: "Muscle Types & Physiology", question: "Unlike skeletal muscle, the contraction of cardiac muscle is self-regulated by specialized cells known as:", options: ["T-tubules", "Sarcomeres", "Nodes", "A-bands"], answer: "Nodes", sourcePage: "Cardiac Muscle", summary: "Cardiac muscle contraction is intrinsic and self-regulated by pacemaker cells or **nodes**." },
+            { topic: "Muscle Types & Physiology", question: "The primary force applied by smooth muscle is to vessels and organs, enabling them to:", options: ["Generate heat", "Store glycogen", "Apply pressure", "Coordinate voluntary movement"], answer: "Apply pressure", sourcePage: "Smooth Muscle", summary: "Smooth muscle applies pressure to regulate the contents and flow within hollow organs and blood vessels." },
+            { topic: "Muscle Types & Physiology", question: "When not stimulated, muscles naturally enter a state of relaxation where they:", options: ["Get shorter and wider", "Get shorter and thicker", "Passively get longer and thinner", "Convert length into width"], answer: "Passively get longer and thinner", sourcePage: "How Skeletal Muscle Works", summary: "When relaxed, muscles return to their original state and **passively get longer and thinner**." },
+            { topic: "Muscle Types & Physiology", question: "The energy source stored in the muscles that is converted into glucose for muscular energy is:", options: ["Lactic acid", "Myoglobin", "Glycogen", "Adipose tissue"], answer: "Glycogen", sourcePage: "Resource storage", summary: "**Glycogen** is the primary stored carbohydrate resource converted into glucose within the muscles." },
+            { topic: "Muscle Types & Physiology", question: "Cardiac muscle circulates blood primarily because it is found only in the:", options: ["Lungs", "Arteries", "Veins", "Heart"], answer: "Heart", sourcePage: "Cardiac Muscle", summary: "Cardiac muscle's location in the **heart** allows it to circulate blood throughout the body." },
+            { topic: "Muscle Types & Physiology", question: "The connective tissue within skeletal muscle that organizes fibers into sheathed bundles is the:", options: ["Tendon", "Epineurium", "Perimysium", "Fascicle"], answer: "Fascicle", sourcePage: "Skeletal Muscle", summary: "The muscle fibers themselves are organized into sheathed bundles called a **fascicle**." },
+            { topic: "Muscle Types & Physiology", question: "The presence of sarcomeres in skeletal muscle means it is classified as:", options: ["Smooth", "Visceral", "Non-striated", "Striated"], answer: "Striated", sourcePage: "Striated Muscle", summary: "Sarcomeres cause the characteristic striped appearance, classifying skeletal muscle as **striated**." },
+
+
+            // --- Topic: Movement Descriptors & Action (38 Questions) ---
+            { topic: "Movement Descriptors & Action", question: "**Flexion** is defined as:", options: ["Increasing the angle between bones", "Movement away from the midline", "Turning the sole of the foot outwards", "Decreasing the angle between bones"], answer: "Decreasing the angle between bones", sourcePage: "Muscle Movement: Flexion and Extension", summary: "**Flexion** is the movement that decreases the angle between bones (e.g., bending the elbow)." },
+            { topic: "Movement Descriptors & Action", question: "**Extension** is defined as:", options: ["Decreasing the angle between bones", "Movement towards the midline", "Turning the palm downwards", "Increasing the angle between bones"], answer: "Increasing the angle between bones", sourcePage: "Muscle Movement: Flexion and Extension", summary: "**Extension** is the movement that increases the angle between bones (e.g., straightening the elbow)." },
+            { topic: "Movement Descriptors & Action", question: "Performing a bicep curl is an example of which movement at the elbow joint?", options: ["Extension", "Flexion", "Adduction", "Supination"], answer: "Flexion", sourcePage: "Muscle Movement: Flexion and Extension", summary: "A bicep curl involves bending the elbow, which is a reduction in the joint angle, or **flexion**." },
+            { topic: "Movement Descriptors & Action", question: "**Dorsiflexion** involves:", options: ["Increasing the angle between the foot and shin", "Turning the sole of the foot inwards", "Decreasing the angle between the foot and shin", "Movement away from the midline"], answer: "Decreasing the angle between the foot and shin", sourcePage: "Movement Descriptors: Dorsiflexion and Plantar Flexion", summary: "**Dorsiflexion** is decreasing the angle between the foot and the shin (e.g., lifting the toes towards the ceiling)." },
+            { topic: "Movement Descriptors & Action", question: "**Plantar Flexion** involves:", options: ["Decreasing the angle between the foot and shin", "Increasing the angle between the foot and shin", "Bending the torso sideways", "Turning the sole of the foot outwards"], answer: "Increasing the angle between the foot and shin", sourcePage: "Movement Descriptors: Dorsiflexion and Plantar Flexion", summary: "**Plantar Flexion** is increasing the angle between the foot and the shin (e.g., pointing the toes down, standing on tiptoes)." },
+            { topic: "Movement Descriptors & Action", question: "Standing on your toes is achieved by which movement at the ankle?", options: ["Dorsiflexion", "Inversion", "Plantar Flexion", "Eversion"], answer: "Plantar Flexion", sourcePage: "Movement Descriptors: Dorsiflexion and Plantar Flexion", summary: "Pushing off with your feet, as in standing on your toes, increases the angle between the foot and shin, which is **plantar flexion**." },
+            { topic: "Movement Descriptors & Action", question: "The movement that involves bending a body part, mainly the torso and neck, sideways is called:", options: ["Flexion", "Lateral Flexion", "Abduction", "Circumduction"], answer: "Lateral Flexion", sourcePage: "Movement Descriptors: Lateral Flexion", summary: "**Lateral flexion** involves bending a body part, usually the trunk or neck, sideways." },
+            { topic: "Movement Descriptors & Action", question: "Bending your trunk to the right while keeping your feet fixed is an example of:", options: ["Retraction", "Rotation", "Lateral Flexion", "Adduction"], answer: "Lateral Flexion", sourcePage: "Movement Descriptors: Lateral Flexion", summary: "Side bending of the torso or neck is described by the term **lateral flexion**." },
+            { topic: "Movement Descriptors & Action", question: "**Adduction** is defined as:", options: ["Movement away from the midline", "Movement towards the midline", "Turning the palm upwards", "Movement around an axis"], answer: "Movement towards the midline", sourcePage: "Movement Descriptors: Abduction and Adduction", summary: "**Adduction** is movement towards the midline of the body (e.g., bringing the arm back down to the side)." },
+            { topic: "Movement Descriptors & Action", question: "**Abduction** is defined as:", options: ["Movement towards the midline", "Movement away from the midline", "Turning the sole of the foot inwards", "Movement superiorly (up)"], answer: "Movement away from the midline", sourcePage: "Movement Descriptors: Abduction and Adduction", summary: "**Abduction** is movement away from the midline of the body (e.g., lifting the arm out to the side)." },
+            { topic: "Movement Descriptors & Action", question: "Lifting your arm straight out to the side until it's parallel to the floor is an example of:", options: ["Adduction", "Flexion", "Abduction", "Elevation"], answer: "Abduction", sourcePage: "Movement Descriptors: Abduction and Adduction", summary: "Moving a limb away from the midline of the body is referred to as **abduction**." },
+            { topic: "Movement Descriptors & Action", question: "**Pronation** is the movement of the forearm/hand that involves:", options: ["Turning the palm of the hand upwards", "Turning the sole of the foot inwards", "Turning the palm of the hand downwards", "Bending the neck sideways"], answer: "Turning the palm of the hand downwards", sourcePage: "Movement Descriptors: Pronation and Supination", summary: "**Pronation** is the action of turning the palm of the hand downwards." },
+            { topic: "Movement Descriptors & Action", question: "**Supination** is the movement of the forearm/hand that involves:", options: ["Turning the sole of the foot outwards", "Turning the palm of the hand upwards", "Movement in a circular motion", "Movement anteriorly (forward)"], answer: "Turning the palm of the hand upwards", sourcePage: "Movement Descriptors: Pronation and Supination", summary: "**Supination** is the action of turning the palm of the hand upwards (e.g., holding a bowl of soup)." },
+            { topic: "Movement Descriptors & Action", question: "When your hand is open and your palm is facing the sky, the forearm is in a state of:", options: ["Pronation", "Eversion", "Supination", "Retraction"], answer: "Supination", sourcePage: "Movement Descriptors: Pronation and Supination", summary: "The anatomical term for turning the palm upwards is **supination**." },
+            { topic: "Movement Descriptors & Action", question: "**Inversion** of the foot involves:", options: ["Turning the sole of the foot outwards", "Decreasing the angle between the foot and shin", "Turning the sole of the foot inwards", "Movement superiorly (up)"], answer: "Turning the sole of the foot inwards", sourcePage: "Movement Descriptors: Inversion and Eversion", summary: "**Inversion** is the movement of turning the sole of the foot inwards, toward the midline." },
+            { topic: "Movement Descriptors & Action", question: "**Eversion** of the foot involves:", options: ["Turning the sole of the foot inwards", "Turning the sole of the foot outwards", "Increasing the angle between the foot and shin", "Movement posterior (backward)"], answer: "Turning the sole of the foot outwards", sourcePage: "Movement Descriptors: Inversion and Eversion", summary: "**Eversion** is the movement of turning the sole of the foot outwards, away from the midline." },
+            { topic: "Movement Descriptors & Action", question: "A common ankle sprain injury often involves excessive:", options: ["Eversion", "Dorsiflexion", "Inversion", "Plantar Flexion"], answer: "Inversion", sourcePage: "Movement Descriptors: Inversion and Eversion", summary: "Ankle sprains, particularly lateral ones, are most often caused by excessive **inversion** of the foot." },
+            { topic: "Movement Descriptors & Action", question: "Movement in a circular motion (e.g., drawing a circle with the arm) is known as:", options: ["Rotation", "Protraction", "Circumduction", "Lateral Flexion"], answer: "Circumduction", sourcePage: "Movement Descriptors: Circumduction and Rotation", summary: "**Circumduction** combines flexion, extension, abduction, and adduction to create movement in a circular cone-like path." },
+            { topic: "Movement Descriptors & Action", question: "Movement around an axis (e.g., turning the head from side to side) is known as:", options: ["Circumduction", "Rotation", "Inversion", "Elevation"], answer: "Rotation", sourcePage: "Movement Descriptors: Circumduction and Rotation", summary: "**Rotation** is the movement of a body part around its own axis." },
+            { topic: "Movement Descriptors & Action", question: "**Elevation** is movement in which direction?", options: ["Inferior (down)", "Anterior (forward)", "Posterior (backward)", "Superior (up)"], answer: "Superior (up)", sourcePage: "Movement Descriptors: Elevation and Depression", summary: "**Elevation** is movement superiorly (up), such as shrugging the shoulders." },
+            { topic: "Movement Descriptors & Action", question: "**Depression** is movement in which direction?", options: ["Superior (up)", "Anterior (forward)", "Posterior (backward)", "Inferior (down)"], answer: "Inferior (down)", sourcePage: "Movement Descriptors: Elevation and Depression", summary: "**Depression** is movement inferiorly (down), such as lowering the shoulders." },
+            { topic: "Movement Descriptors & Action", question: "Shrugging your shoulders uses the movement descriptor:", options: ["Protraction", "Depression", "Elevation", "Retraction"], answer: "Elevation", sourcePage: "Movement Descriptors: Elevation and Depression", summary: "The act of raising the shoulders is referred to as **elevation**." },
+            { topic: "Movement Descriptors & Action", question: "**Protraction** is movement in which direction?", options: ["Anterior (forward)", "Superior (up)", "Inferior (down)", "Posterior (backward)"], answer: "Anterior (forward)", sourcePage: "Movement Descriptors: Retraction and Protraction", summary: "**Protraction** is movement anteriorly (forward), such as thrusting the jaw forward." },
+            { topic: "Movement Descriptors & Action", question: "**Retraction** is movement in which direction?", options: ["Anterior (forward)", "Superior (up)", "Inferior (down)", "Posterior (backward)"], answer: "Posterior (backward)", sourcePage: "Movement Descriptors: Retraction and Protraction", summary: "**Retraction** is movement posteriorly (backward), such as pulling the jaw or shoulders back." },
+            { topic: "Movement Descriptors & Action", question: "Muscles can only shorten and widen; they cannot actively push. This necessitates a pair of muscles to move a bone back and forth, called:", options: ["Synergistic pair", "Tension pair", "Antagonistic pair", "Insertion pair"], answer: "Antagonistic pair", sourcePage: "How Skeletal Muscle Works", summary: "Because muscles can only pull, they must work in an **antagonistic pair** to reverse a movement." },
+            { topic: "Movement Descriptors & Action", question: "In the example of bending the elbow, the biceps contracts. The biceps is acting as the:", options: ["Antagonist", "Synergist", "Fixator", "Agonist"], answer: "Agonist", sourcePage: "Antagonistic Pair of Muscle", summary: "The **agonist** is the muscle that contracts to cause the primary movement." },
+            { topic: "Movement Descriptors & Action", question: "In the example of bending the elbow, the triceps relaxes. The triceps is acting as the:", options: ["Agonist", "Synergist", "Antagonist", "Origin"], answer: "Antagonist", sourcePage: "Antagonistic Pair of Muscle", summary: "The **antagonist** is the muscle that relaxes to permit the primary movement." },
+            { topic: "Movement Descriptors & Action", question: "A muscle that works together with the agonist to assist in the movement or stabilize the joint is called a:", options: ["Antagonist", "Fixator", "Synergist", "Insertion"], answer: "Synergist", sourcePage: "How Skeletal Muscle Works", summary: "A **synergist** muscle aids the action of the agonist." },
+            { topic: "Movement Descriptors & Action", question: "When the triceps contracts to straighten the arm, the triceps is the agonist, and the biceps is the:", options: ["Synergist", "Fixator", "Antagonist", "Origin"], answer: "Antagonist", sourcePage: "Antagonistic Pair of Muscle", summary: "In arm extension, the triceps is the agonist and the biceps must relax, acting as the **antagonist**." },
+            { topic: "Movement Descriptors & Action", question: "The point of muscle attachment that tends to move towards the midline during contraction is the:", options: ["Insertion", "Agonist", "Origin", "Tendon"], answer: "Origin", sourcePage: "Origin", summary: "The **Origin** is the more fixed and medial attachment point." },
+            { topic: "Movement Descriptors & Action", question: "To move a bone back and forth, skeletal muscles must function in at least:", options: ["A single unit", "A synergistic group", "An antagonistic pair", "Three coordinated muscles"], answer: "An antagonistic pair", sourcePage: "How Skeletal Muscle Works", summary: "The fact that muscles can only pull necessitates coordination within an **antagonistic pair**." },
+            { topic: "Movement Descriptors & Action", question: "The movement of the shoulder when throwing a frisbee in a large circle is an example of:", options: ["Rotation", "Abduction", "Circumduction", "Flexion"], answer: "Circumduction", sourcePage: "Movement Descriptors: Circumduction and Rotation", summary: "**Circumduction** is the complex movement that allows the distal end of a limb to move in a circle." },
+            { topic: "Movement Descriptors & Action", question: "When your forearm moves from a palm-down position to a palm-up position, the movement is called:", options: ["Pronation", "Retraction", "Inversion", "Supination"], answer: "Supination", sourcePage: "Movement Descriptors: Pronation and Supination", summary: "The shift from palm-down to palm-up is the movement of **supination**." },
+            { topic: "Movement Descriptors & Action", question: "Lowering your shoulders from a shrugging position is the movement of:", options: ["Elevation", "Depression", "Retraction", "Flexion"], answer: "Depression", sourcePage: "Movement Descriptors: Elevation and Depression", summary: "The act of lowering a body part, such as the shoulders or jaw, is **depression**." },
+            { topic: "Movement Descriptors & Action", question: "Pulling your head backward to tuck your chin is an example of neck:", options: ["Protraction", "Flexion", "Retraction", "Lateral Flexion"], answer: "Retraction", sourcePage: "Movement Descriptors: Retraction and Protraction", summary: "Moving the head or jaw posteriorly is known as **retraction**." },
+            { topic: "Movement Descriptors & Action", question: "The primary purpose of movement, as a function of the muscular system, is to enable all of the following EXCEPT:", options: ["Breathing", "Reflexes", "Conscious thought", "Childbirth"], answer: "Conscious thought", sourcePage: "Movement", summary: "**Conscious thought** is a function of the brain's nervous system, not the muscular system's function of enabling physical movement." },
+            { topic: "Movement Descriptors & Action", question: "Skeletal muscles hold the skeleton together using tendons to maintain:", options: ["Flexion", "Circulation", "Posture", "Heat generation"], answer: "Posture", sourcePage: "Stabilisation", summary: "Holding the skeleton together for body positioning is vital for **posture** and stabilisation." },
+            { topic: "Movement Descriptors & Action", question: "The type of movement that rotates the head from side to side is specifically defined as:", options: ["Circumduction", "Lateral Flexion", "Rotation", "Abduction"], answer: "Rotation", sourcePage: "Movement Descriptors: Circumduction and Rotation", summary: "**Rotation** is movement around an axis, like turning the head." },
+
+
+            // --- Topic: Anatomy: Leg & Hip Muscles (71 Questions) ---
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is labeled on the lateral side of the hip/thigh, positioned superior to the Gluteus Maximus?", options: ["Rectus Femoris", "Gluteus Medius", "Adductor Magnus", "Bicep Femoris"], answer: "Gluteus Medius", sourcePage: "Muscles: Leg", summary: "The **Gluteus Medius** is located on the outer surface of the pelvis and is crucial for hip abduction and stabilization during walking." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which large muscle is primarily responsible for hip extension and external rotation, forming the bulk of the buttock?", options: ["Gluteus Medius", "Vastus Lateralis", "Gluteus Maximus", "Sartorius Muscle"], answer: "Gluteus Maximus", sourcePage: "Muscles: Leg", summary: "The **Gluteus Maximus** is the largest and most superficial gluteal muscle, primarily functioning in hip extension (e.g., climbing stairs)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Rectus Femoris** is one of the four muscles that make up which major muscle group?", options: ["Hamstrings", "Gluteals", "Quadriceps Femoris", "Adductors"], answer: "Quadriceps Femoris", sourcePage: "Muscles: Leg", summary: "The **Rectus Femoris** is one of the four quadriceps muscles, responsible for knee extension and hip flexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located deep to the Rectus Femoris on the anterior thigh and contributes to knee extension?", options: ["Vastus Intermedius", "Bicep Femoris", "Gastrocnemius", "Tibialis Anterior"], answer: "Vastus Intermedius", sourcePage: "Muscles: Leg", summary: "The **Vastus Intermedius** is one of the vasti muscles of the quadriceps group, situated between the Vastus Lateralis and Vastus Medialis." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is a strong adductor of the thigh, helping to pull the legs together?", options: ["Gluteus Medius", "Adductor Magnus", "Vastus Lateralis", "Extensor Digitorum Longus"], answer: "Adductor Magnus", sourcePage: "Muscles: Leg", summary: "The **Adductor Magnus** is the largest of the adductor group in the medial thigh." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The Sartorius muscle runs obliquely across the thigh; its primary actions are hip flexion and what other movement?", options: ["Knee extension", "Hip adduction", "Knee flexion and external rotation of the hip", "Ankle plantar flexion"], answer: "Knee flexion and external rotation of the hip", sourcePage: "Muscles: Leg", summary: "The **Sartorius muscle** is the longest muscle in the body and acts to flex the hip and knee, crossing the legs like a tailor." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The muscle labeled on the anterior, lateral side of the thigh, part of the quadriceps group, is the:", options: ["Vastus Medialis", "Vastus Lateralis", "Bicep Femoris", "Semitendonosus"], answer: "Vastus Lateralis", sourcePage: "Muscles: Leg", summary: "The **Vastus Lateralis** is the largest and most lateral part of the quadriceps." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The muscle labeled on the anterior, medial side of the thigh, part of the quadriceps group, is the:", options: ["Vastus Intermedius", "Adductor Magnus", "Vastus Medialis", "Gluteus Medius"], answer: "Vastus Medialis", sourcePage: "Muscles: Leg", summary: "The **Vastus Medialis** is the most medial muscle of the quadriceps group." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is part of the Hamstring group, located on the posterior thigh, responsible for knee flexion?", options: ["Rectus Femoris", "Bicep Femoris", "Sartorius", "Tibialis Anterior"], answer: "Bicep Femoris", sourcePage: "Muscles: Leg", summary: "The **Bicep Femoris** is one of the three hamstring muscles, essential for bending the knee." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gastrocnemius** muscle is the major muscle of the calf, primarily responsible for:", options: ["Dorsiflexion", "Knee extension", "Plantar Flexion", "Eversion"], answer: "Plantar Flexion", sourcePage: "Muscles: Leg", summary: "The **Gastrocnemius**, along with the Soleus, is the main muscle involved in **plantar flexion** (pointing the toes)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The deep calf muscle that also contributes to plantar flexion, located deep to the Gastrocnemius, is the:", options: ["Soleus", "Peroneus Longus", "Tibialis Anterior", "Extensor Muscles"], answer: "Soleus", sourcePage: "Muscles: Leg", summary: "The **Soleus** is a broad muscle located beneath the gastrocnemius, contributing significantly to plantar flexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located on the anterior aspect of the lower leg and is the primary muscle for dorsiflexion?", options: ["Gastrocnemius", "Soleus", "Tibialis Anterior", "Peroneus Longus"], answer: "Tibialis Anterior", sourcePage: "Muscles: Leg", summary: "The **Tibialis Anterior** is the main muscle responsible for lifting the foot, or **dorsiflexion**." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Semitendonosus** is one of the three muscles that form the:", options: ["Quadriceps group", "Hamstring group", "Adductor group", "Calf group"], answer: "Hamstring group", sourcePage: "Muscles: Leg", summary: "The **Semitendonosus** is a medial hamstring muscle, along with the Semimembranosus and Biceps Femoris." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Iliotibial Tract** (IT Band) is a thick strip of fascia that runs down the lateral side of the thigh. It helps stabilize the knee during:", options: ["Flexion", "Running and standing", "Rotation", "Inversion"], answer: "Running and standing", sourcePage: "Muscles: Leg", summary: "The **Iliotibial Tract** provides stability to the knee, particularly when bearing weight during activities like running and standing." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle originates on the fibula and is involved in foot eversion and plantar flexion?", options: ["Tibialis Anterior", "Peroneus Longus", "Rectus Femoris", "Extensor Digitorum Longus"], answer: "Peroneus Longus", sourcePage: "Muscles: Leg", summary: "The **Peroneus Longus** (or Fibularis Longus) is a lateral muscle of the leg responsible for eversion and assisting with plantar flexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The muscle responsible for extending the toes (other than the big toe) is the:", options: ["Tibialis Anterior", "Soleus", "Extensor Digitorum Longus", "Gastrocnemius"], answer: "Extensor Digitorum Longus", sourcePage: "Muscles: Leg", summary: "The **Extensor Digitorum Longus** acts to dorsiflex the foot and extend the four lateral toes." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle of the quadriceps group crosses both the hip and knee joints?", options: ["Vastus Lateralis", "Vastus Medialis", "Rectus Femoris", "Vastus Intermedius"], answer: "Rectus Femoris", sourcePage: "Muscles: Leg", summary: "The **Rectus Femoris** is unique among the quadriceps as it originates on the pelvis, allowing it to flex the hip in addition to extending the knee." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The vasti muscles (Lateralis, Medialis, Intermedius) primarily function to:", options: ["Flex the hip", "Adduct the thigh", "Extend the knee", "Plantar flex the ankle"], answer: "Extend the knee", sourcePage: "Muscles: Leg", summary: "The three **vasti muscles** are powerful knee extensors, working primarily on the knee joint." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Damage to the Gluteus Medius can result in a Trendelenburg gait, characterized by:", options: ["Inability to flex the hip", "Inability to plantar flex the foot", "A drooping hip on the unsupported side during walking", "A lack of knee extension"], answer: "A drooping hip on the unsupported side during walking", sourcePage: "Gluteus Medius Function", summary: "The Gluteus Medius is vital for pelvic stabilization; weakness leads to the characteristic dipping of the pelvis when the opposite foot is lifted." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The common action shared by the Gluteus Maximus and the Bicep Femoris is:", options: ["Knee extension", "Hip flexion", "Hip extension", "Ankle dorsiflexion"], answer: "Hip extension", sourcePage: "Muscles: Leg", summary: "Both the **Gluteus Maximus** and the **Hamstrings** (including Bicep Femoris) are powerful hip extensors." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is antagonistic to the Gastrocnemius (performing the opposite action at the ankle)?", options: ["Soleus", "Peroneus Longus", "Tibialis Anterior", "Vastus Medialis"], answer: "Tibialis Anterior", sourcePage: "Muscles: Leg", summary: "The Gastrocnemius performs plantar flexion; the **Tibialis Anterior** performs the antagonistic action of dorsiflexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The term 'Extensor Muscles' in the lower leg primarily refers to muscles that perform:", options: ["Knee flexion", "Plantar flexion", "Toe extension and dorsiflexion", "Hip adduction"], answer: "Toe extension and dorsiflexion", sourcePage: "Muscles: Leg", summary: "The anterior muscles of the lower leg are often grouped as extensors because they extend the toes and dorsiflex the ankle." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Adductor Magnus** muscle is located on the medial side of the thigh, implying its primary movement is towards the:", options: ["Lateral side", "Anterior side", "Midline", "Posterior side"], answer: "Midline", sourcePage: "Adductor Magnus Function", summary: "Adductor muscles are responsible for moving a limb **towards the midline** of the body (adduction)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle contributes to the actions of the Quadriceps group, located on the anterior thigh?", options: ["Sartorius", "Semitendonosus", "Vastus Medialis", "Gastrocnemius"], answer: "Vastus Medialis", sourcePage: "Muscles: Leg", summary: "The **Vastus Medialis** is one of the four components of the powerful quadriceps femoris group." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which hamstring muscle is labeled on the lateral side of the posterior thigh?", options: ["Semitendonosus", "Vastus Lateralis", "Bicep Femoris", "Rectus Femoris"], answer: "Bicep Femoris", sourcePage: "Muscles: Leg", summary: "The **Bicep Femoris** is the lateral-most muscle of the hamstring group." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Soleus** and **Gastrocnemius** muscles together insert into the calcaneus (heel bone) via the:", options: ["Patellar tendon", "Iliotibial tract", "Achilles tendon", "Semitendonosus tendon"], answer: "Achilles tendon", sourcePage: "Muscles: Leg", summary: "Both the Soleus and Gastrocnemius share the common insertion point of the calcaneal tendon, commonly known as the **Achilles tendon**." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle acts to abduct the hip (move the leg away from the midline) and is important for stability?", options: ["Adductor Magnus", "Gluteus Medius", "Bicep Femoris", "Vastus Medialis"], answer: "Gluteus Medius", sourcePage: "Muscles: Leg", summary: "The **Gluteus Medius** is a primary abductor of the hip." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "If the Tibialis Anterior is contracting, the foot is performing:", options: ["Plantar Flexion", "Eversion", "Dorsiflexion", "Inversion"], answer: "Dorsiflexion", sourcePage: "Tibialis Anterior Function", summary: "The **Tibialis Anterior** is the main muscle for dorsiflexion of the ankle." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Lateralis** is situated on the lateral side of the thigh and performs:", options: ["Hip flexion", "Knee extension", "Knee flexion", "Hip adduction"], answer: "Knee extension", sourcePage: "Vastus Lateralis Function", summary: "As part of the quadriceps, the **Vastus Lateralis** is a dedicated knee extensor." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Sartorius Muscle** is unique because it is the only muscle to perform both hip flexion and **knee flexion**.", options: ["True", "False"], answer: "True", sourcePage: "Sartorius Function", summary: "The **Sartorius** is the only hip flexor that also contributes significantly to knee flexion (bending the knee)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "A hamstring strain most commonly affects which of the following labeled muscles?", options: ["Rectus Femoris", "Sartorius", "Bicep Femoris", "Gastrocnemius"], answer: "Bicep Femoris", sourcePage: "Muscles: Leg", summary: "The hamstrings, including the **Bicep Femoris**, are commonly strained during running or sudden stops." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The function of the **Extensor Digitorum Longus** is primarily to move the toes and:", options: ["Plantar flex the foot", "Dorsiflex the foot", "Invert the foot", "Evert the foot"], answer: "Dorsiflex the foot", sourcePage: "Extensor Digitorum Longus Function", summary: "The **Extensor Digitorum Longus** also assists the Tibialis Anterior in dorsiflexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located deep on the posterior thigh, medial to the Bicep Femoris?", options: ["Gluteus Medius", "Rectus Femoris", "Semitendonosus", "Adductor Magnus"], answer: "Semitendonosus", sourcePage: "Muscles: Leg", summary: "The **Semitendonosus** is one of the medial hamstring muscles." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The quadriceps muscle group is crucial for which movement required to stand up from a chair?", options: ["Hip flexion", "Knee flexion", "Knee extension", "Hip adduction"], answer: "Knee extension", sourcePage: "Quadriceps Function", summary: "The quadriceps, including the four vasti and Rectus Femoris, are the primary muscles for **knee extension**." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which large muscle is primarily active during walking, helping to lift the foot during the swing phase?", options: ["Gastrocnemius", "Gluteus Maximus", "Tibialis Anterior", "Soleus"], answer: "Tibialis Anterior", sourcePage: "Tibialis Anterior Function", summary: "The **Tibialis Anterior** is essential for clearing the foot during the walking swing phase by performing dorsiflexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Intermedius** is completely covered by which other labeled muscle?", options: ["Adductor Magnus", "Sartorius", "Gluteus Medius", "Rectus Femoris"], answer: "Rectus Femoris", sourcePage: "Muscles: Leg", summary: "The **Rectus Femoris** sits superficial (anterior) to the Vastus Intermedius." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle acts to extend the hip and flex the knee?", options: ["Rectus Femoris", "Adductor Magnus", "Bicep Femoris", "Vastus Medialis"], answer: "Bicep Femoris", sourcePage: "Hamstring Function", summary: "The **Bicep Femoris** (hamstring) is a biarticular muscle performing hip extension and knee flexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is responsible for providing the necessary force for running and jumping (powerful hip extension)?", options: ["Rectus Femoris", "Gluteus Medius", "Gluteus Maximus", "Tibialis Anterior"], answer: "Gluteus Maximus", sourcePage: "Gluteus Maximus Function", summary: "The **Gluteus Maximus** is the most powerful extensor of the hip, crucial for explosive leg movements." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Peroneus Longus** is primarily involved in which movement of the foot?", options: ["Inversion", "Dorsiflexion", "Eversion", "Plantar Flexion"], answer: "Eversion", sourcePage: "Peroneus Longus Function", summary: "The **Peroneus Longus** (or Fibularis Longus) is a major foot evertor." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Medialis** is responsible for the final degrees of knee extension, helping to stabilize the:", options: ["Hip joint", "Ankle joint", "Patella", "Tibia"], answer: "Patella", sourcePage: "Vastus Medialis Function", summary: "The angle of the **Vastus Medialis** fibers makes it a key stabilizer of the kneecap (**patella**)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle's name indicates that it is long and located on the anterior surface of the tibia?", options: ["Peroneus Longus", "Gastrocnemius", "Tibialis Anterior", "Extensor Digitorum Longus"], answer: "Tibialis Anterior", sourcePage: "Tibialis Anterior Function", summary: "The name **Tibialis Anterior** literally means 'muscle on the anterior side of the tibia'." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Adductor Magnus** contributes to which movement besides adduction?", options: ["Hip flexion", "Hip extension", "Knee flexion", "Dorsiflexion"], answer: "Hip extension", sourcePage: "Adductor Magnus Function", summary: "The posterior fibers of the **Adductor Magnus** can assist the hamstrings in hip extension." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which quadriceps muscle is situated on the medial side of the thigh?", options: ["Vastus Lateralis", "Vastus Medialis", "Rectus Femoris", "Semitendonosus"], answer: "Vastus Medialis", sourcePage: "Muscles: Leg", summary: "The **Vastus Medialis** is the medial component of the quadriceps." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Medius** is primarily responsible for preventing the opposite side of the pelvis from dropping when walking. This is the action of:", options: ["Lateral flexion", "Abduction", "Adduction", "Extension"], answer: "Abduction", sourcePage: "Gluteus Medius Function", summary: "The Gluteus Medius contracts to abduct and stabilize the hip, preventing pelvic drop." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which hamstring muscle is labeled on the posterior view of the leg?", options: ["Sartorius", "Bicep Femoris", "Rectus Femoris", "Tibialis Anterior"], answer: "Bicep Femoris", sourcePage: "Muscles: Leg", summary: "The **Bicep Femoris** is prominently displayed in the posterior view as a hamstring muscle." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is positioned directly superior to the Gluteus Maximus on the lateral hip?", options: ["Adductor Magnus", "Gluteus Medius", "Rectus Femoris", "Semitendonosus"], answer: "Gluteus Medius", sourcePage: "Muscles: Leg", summary: "The **Gluteus Medius** sits superior and partially deep to the Gluteus Maximus." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gastrocnemius** muscle has two heads and originates above the knee joint, meaning it assists with:", options: ["Knee extension", "Hip flexion", "Knee flexion", "Hip adduction"], answer: "Knee flexion", sourcePage: "Gastrocnemius Function", summary: "Because it crosses the knee joint, the **Gastrocnemius** is a secondary knee flexor (bending the knee)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located on the most lateral side of the anterior thigh?", options: ["Vastus Medialis", "Sartorius", "Vastus Lateralis", "Rectus Femoris"], answer: "Vastus Lateralis", sourcePage: "Muscles: Leg", summary: "The **Vastus Lateralis** is the large muscle on the outer thigh." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The muscle that allows you to point your toes is the **Gastrocnemius**, whose action is called:", options: ["Dorsiflexion", "Inversion", "Eversion", "Plantar Flexion"], answer: "Plantar Flexion", sourcePage: "Gastrocnemius Function", summary: "**Plantar Flexion** is the movement of pointing the toes, powered primarily by the calf muscles." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located deep to the Gastrocnemius and is often targeted when seated calf raises are performed?", options: ["Tibialis Anterior", "Peroneus Longus", "Soleus", "Extensor Digitorum Longus"], answer: "Soleus", sourcePage: "Soleus Function", summary: "The **Soleus** is a powerful plantar flexor, especially when the knee is bent." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Sartorius Muscle** is known for its ability to:", options: ["Powerfully extend the hip", "Adduct the leg strongly", "Cross the leg (flex, abduct, and externally rotate the hip)", "Invert the foot"], answer: "Cross the leg (flex, abduct, and externally rotate the hip)", sourcePage: "Sartorius Function", summary: "The combined actions of the **Sartorius** allow for the crossing of one leg over the other (tailor's position)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is the most superficial muscle on the anterior thigh, running straight down the center?", options: ["Vastus Lateralis", "Sartorius", "Rectus Femoris", "Vastus Medialis"], answer: "Rectus Femoris", sourcePage: "Muscles: Leg", summary: "The **Rectus Femoris** runs centrally and superficially on the thigh." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Maximus** primarily acts on which joint?", options: ["Knee", "Ankle", "Hip", "Sacroiliac"], answer: "Hip", sourcePage: "Gluteus Maximus Function", summary: "The **Gluteus Maximus** is a powerful muscle that acts across the hip joint." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Semitendonosus** primarily performs what function at the knee joint?", options: ["Extension", "Internal Rotation", "Flexion", "External Rotation"], answer: "Flexion", sourcePage: "Semitendonosus Function", summary: "As a hamstring muscle, the **Semitendonosus** is a primary knee flexor." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Tibialis Anterior** works in opposition to the calf muscles and is essential for preventing:", options: ["Hip flexion", "Foot drop", "Knee hyperextension", "Inversion"], answer: "Foot drop", sourcePage: "Tibialis Anterior Function", summary: "By performing dorsiflexion, the **Tibialis Anterior** prevents the toe from dragging during the swing phase of walking (**foot drop**)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Intermedius** is an extensor of the knee and is located:", options: ["Posterior thigh", "Anterior thigh (deep)", "Lateral calf", "Medial ankle"], answer: "Anterior thigh (deep)", sourcePage: "Vastus Intermedius Function", summary: "The **Vastus Intermedius** is the deepest muscle of the quadriceps group on the anterior thigh." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is part of the deep posterior compartment of the calf and is solely a plantar flexor?", options: ["Gastrocnemius", "Tibialis Anterior", "Soleus", "Bicep Femoris"], answer: "Soleus", sourcePage: "Soleus Function", summary: "The **Soleus** is a dedicated plantar flexor and does not cross the knee joint." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle group is located on the posterior thigh and is antagonistic to the Quadriceps Femoris group?", options: ["Adductors", "Gluteals", "Hamstrings", "Peroneals"], answer: "Hamstrings", sourcePage: "Muscles: Leg", summary: "The **Hamstrings** (flex the knee) are antagonistic to the Quadriceps (extend the knee)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Medius** can also internally and externally rotate the hip, but its most critical function for gait is:", options: ["Hip extension", "Hip adduction", "Pelvic stabilization", "Knee flexion"], answer: "Pelvic stabilization", sourcePage: "Gluteus Medius Function", summary: "The **Gluteus Medius** is critical for keeping the pelvis level when standing on one leg (pelvic stabilization)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located on the anterior side of the lower leg, lateral to the Tibialis Anterior?", options: ["Soleus", "Gastrocnemius", "Peroneus Longus", "Adductor Magnus"], answer: "Peroneus Longus", sourcePage: "Muscles: Leg", summary: "The **Peroneus Longus** is located on the lateral (outer) side of the lower leg." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Medialis** is responsible for which phase of movement in the knee?", options: ["Initial flexion", "Hip rotation", "Final extension lock", "Ankle eversion"], answer: "Final extension lock", sourcePage: "Vastus Medialis Function", summary: "The **Vastus Medialis** is crucial for the terminal (final) extension of the knee and tracking the patella." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The primary function of the **Iliotibial Tract** (IT Band) is:", options: ["Hip flexion", "Knee extension", "Lateral stabilization of the knee", "Ankle inversion"], answer: "Lateral stabilization of the knee", sourcePage: "Iliotibial Tract Function", summary: "The **Iliotibial Tract** is a massive tendinous band providing structural and lateral support to the knee." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Rectus Femoris** is the only quadriceps muscle involved in:", options: ["Knee extension", "Hip flexion", "Hip extension", "Knee flexion"], answer: "Hip flexion", sourcePage: "Rectus Femoris Function", summary: "Because it crosses the hip joint, the **Rectus Femoris** is the only quadriceps muscle that assists in hip flexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is a powerful adductor on the medial side of the thigh?", options: ["Sartorius", "Bicep Femoris", "Adductor Magnus", "Gluteus Medius"], answer: "Adductor Magnus", sourcePage: "Muscles: Leg", summary: "The **Adductor Magnus** is the largest and most medial of the adductor group." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The muscle that allows for the fine movement of extending the fingers of the foot (toes) is the:", options: ["Gastrocnemius", "Soleus", "Extensor Digitorum Longus", "Tibialis Anterior"], answer: "Extensor Digitorum Longus", sourcePage: "Extensor Digitorum Longus Function", summary: "The **Extensor Digitorum Longus** provides the motor control to extend the toes." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Lateralis** is located on the lateral side of the thigh, implying it contributes to which rotational movement?", options: ["Internal rotation of the hip", "External rotation of the hip", "Knee rotation", "No rotational movement"], answer: "No rotational movement", sourcePage: "Vastus Lateralis Function", summary: "As a uniaxial knee extensor, the **Vastus Lateralis** does not primarily contribute to hip or knee rotation." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "If the **Soleus** muscle were damaged, which movement would be most severely impaired?", options: ["Dorsiflexion", "Plantar Flexion", "Inversion", "Hip flexion"], answer: "Plantar Flexion", sourcePage: "Soleus Function", summary: "The **Soleus** is a major engine for plantar flexion, especially non-explosive activities like standing." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is visible in the posterior view of the leg and is part of the Hamstring group?", options: ["Sartorius", "Bicep Femoris", "Rectus Femoris", "Tibialis Anterior"], answer: "Bicep Femoris", sourcePage: "Muscles: Leg", summary: "The **Bicep Femoris** is clearly visible as one of the hamstring muscles in the posterior view." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Maximus** muscle is primarily involved in which movement of the hip?", options: ["Flexion", "Abduction", "Adduction", "Extension"], answer: "Extension", sourcePage: "Gluteus Maximus Function", summary: "The **Gluteus Maximus** is the most powerful extensor of the hip." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Tibialis Anterior** is essential for eccentric control during which activity?", options: ["Knee extension", "Lowering the foot after dorsiflexion", "Hip adduction", "Calf raises"], answer: "Lowering the foot after dorsiflexion", sourcePage: "Tibialis Anterior Function", summary: "The **Tibialis Anterior** works eccentrically to slow the foot's descent after lifting it (dorsiflexion)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle runs obliquely from the hip to the medial side of the knee (tailor's muscle)?", options: ["Rectus Femoris", "Adductor Magnus", "Sartorius", "Semitendonosus"], answer: "Sartorius", sourcePage: "Muscles: Leg", summary: "The **Sartorius** is the long, strap-like muscle responsible for the 'crossing' motion of the legs." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gastrocnemius** muscle is primarily active during which explosive activity?", options: ["Walking", "Jumping and sprinting", "Hip flexion", "Toe extension"], answer: "Jumping and sprinting", sourcePage: "Gastrocnemius Function", summary: "The **Gastrocnemius** is a fast-twitch, powerful plantar flexor essential for explosive movements like jumping." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which part of the **Quadriceps Femoris** group is situated on the lateral side of the thigh?", options: ["Vastus Medialis", "Rectus Femoris", "Vastus Lateralis", "Semitendonosus"], answer: "Vastus Lateralis", sourcePage: "Muscles: Leg", summary: "The **Vastus Lateralis** is the component of the quadriceps on the outer thigh." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Bicep Femoris** is primarily located on the posterior thigh and performs:", options: ["Knee extension", "Knee flexion", "Hip flexion", "Ankle dorsiflexion"], answer: "Knee flexion", sourcePage: "Bicep Femoris Function", summary: "As a hamstring muscle, the **Bicep Femoris**'s primary action at the knee is flexion (bending)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Medius** is considered the workhorse of the hip for maintaining level hips during single-leg stance. Its primary action is:", options: ["Hip extension", "Hip flexion", "Hip abduction", "Hip adduction"], answer: "Hip abduction", sourcePage: "Gluteus Medius Function", summary: "Hip **abduction** (moving the leg away from the midline) is the key action for pelvic stability during gait." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Adductor Magnus** muscle's main function is movement towards the midline, which is termed:", options: ["Abduction", "Flexion", "Adduction", "Extension"], answer: "Adduction", sourcePage: "Adductor Magnus Function", summary: "**Adduction** is the medical term for moving a body part toward the midline." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is located directly anterior to the fibula, alongside the Tibialis Anterior?", options: ["Gastrocnemius", "Soleus", "Peroneus Longus", "Semitendonosus"], answer: "Peroneus Longus", sourcePage: "Muscles: Leg", summary: "The **Peroneus Longus** runs down the lateral compartment, anterior to the fibula." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Vastus Intermedius** assists the Rectus Femoris in performing:", options: ["Hip flexion", "Knee extension", "Knee flexion", "Hip extension"], answer: "Knee extension", sourcePage: "Vastus Intermedius Function", summary: "All vasti muscles are dedicated **knee extensors**." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Extensor Digitorum Longus** is responsible for which action at the ankle?", options: ["Inversion", "Plantar Flexion", "Dorsiflexion", "Eversion"], answer: "Dorsiflexion", sourcePage: "Extensor Digitorum Longus Function", summary: "The **Extensor Digitorum Longus** contributes to lifting the foot, or dorsiflexion." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Iliotibial Tract** is a continuation of the fascia of which two muscles?", options: ["Quadriceps and Hamstrings", "Adductors and Gluteus Maximus", "Gluteus Maximus and Tensor Fasciae Latae", "Gastrocnemius and Soleus"], answer: "Gluteus Maximus and Tensor Fasciae Latae", sourcePage: "Iliotibial Tract Function", summary: "The **Iliotibial Tract** receives fascial contributions from the Gluteus Maximus and the Tensor Fasciae Latae." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle has its fibers running in a highly oblique, strap-like fashion across the anterior thigh?", options: ["Rectus Femoris", "Vastus Lateralis", "Sartorius", "Bicep Femoris"], answer: "Sartorius", sourcePage: "Muscles: Leg", summary: "The **Sartorius** is noted for its diagonal orientation across the thigh." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Maximus** is one of the muscles that protect which structures, as mentioned in the general function slide?", options: ["Abdominal organs", "Arteries", "The brain", "Entrances/Exits"], answer: "Arteries", sourcePage: "Protection", summary: "Skeletal muscles, including the gluteals, help protect major blood vessels (**arteries**)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The three muscles that insert into the calcaneal tendon (Achilles) are the Gastrocnemius, Soleus, and the deep muscle called:", options: ["Tibialis Anterior", "Plantaris", "Peroneus Longus", "Extensor Digitorum Longus"], answer: "Plantaris", sourcePage: "Calf Muscles", summary: "The calf muscles inserting into the Achilles tendon are the Gastrocnemius, Soleus, and the small **Plantaris** muscle." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle's name suggests it is the medial head of the muscle group on the front of the thigh?", options: ["Vastus Lateralis", "Rectus Femoris", "Vastus Medialis", "Adductor Magnus"], answer: "Vastus Medialis", sourcePage: "Muscles: Leg", summary: "The term '**Medialis**' implies a location closer to the midline (medial)." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Semitendonosus** is located on the posterior thigh and is a key component of:", options: ["Hip flexion", "Knee extension", "Knee flexion", "Plantar flexion"], answer: "Knee flexion", sourcePage: "Semitendonosus Function", summary: "The **Semitendonosus** is a primary knee flexor, working with the other hamstrings." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle is antagonistic to the Gluteus Maximus at the hip joint?", options: ["Tibialis Anterior", "Rectus Femoris", "Gastrocnemius", "Bicep Femoris"], answer: "Rectus Femoris", sourcePage: "Rectus Femoris Function", summary: "The **Rectus Femoris** performs hip flexion, which is the opposite of the Gluteus Maximus's hip extension." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gluteus Medius** can perform internal rotation of the hip; its location is primarily:", options: ["Anterior thigh", "Lateral hip", "Medial thigh", "Posterior calf"], answer: "Lateral hip", sourcePage: "Muscles: Leg", summary: "The **Gluteus Medius** is located high up on the lateral aspect of the hip/pelvis." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Peroneus Longus** assists with which movement, along with plantar flexion?", options: ["Inversion", "Dorsiflexion", "Eversion", "Hip flexion"], answer: "Eversion", sourcePage: "Peroneus Longus Function", summary: "The lateral location of the **Peroneus Longus** makes it a powerful foot evertor." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The muscle that helps to extend the toes and dorsiflex the foot is the **Extensor Digitorum Longus**. This is located in which compartment of the lower leg?", options: ["Posterior", "Lateral", "Anterior", "Medial"], answer: "Anterior", sourcePage: "Extensor Digitorum Longus Function", summary: "Muscles that perform dorsiflexion and toe extension are found in the **anterior compartment** of the lower leg." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "Which muscle runs straight down the center of the anterior thigh, covering the Vastus Intermedius?", options: ["Vastus Lateralis", "Vastus Medialis", "Rectus Femoris", "Sartorius"], answer: "Rectus Femoris", sourcePage: "Muscles: Leg", summary: "The **Rectus Femoris** is the most central and superficial quadriceps muscle." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Gastrocnemius** muscle is a strong plantar flexor and assists the Soleus, primarily during which activity?", options: ["Standing still", "Walking up stairs", "Sitting", "Hip flexion"], answer: "Walking up stairs", sourcePage: "Gastrocnemius Function", summary: "The **Gastrocnemius** is most active and powerful during high-force or dynamic activities like climbing or running." },
+            { topic: "Anatomy: Leg & Hip Muscles", question: "The **Soleus** muscle is crucial for maintaining posture and balance, particularly during:", options: ["Plantar Flexion", "Dorsiflexion", "Inversion", "Eversion"], answer: "Plantar Flexion", sourcePage: "Soleus Function", summary: "The **Soleus** is a slow-twitch, postural muscle that is always active during standing to counteract the body's forward sway (Plantar Flexion)." },
+
+            
+            // --- Topic: Anatomy: Arm, Trunk & Neck Muscles (72 Questions) ---
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The large, fan-shaped muscle on the upper chest that is the primary mover for arm flexion and adduction is the:", options: ["Latissimus Dorsi", "Serratus Anterior", "Pectoralis Major", "Rectus Sheath"], answer: "Pectoralis Major", sourcePage: "Muscles: Trunk", summary: "The **Pectoralis Major** is the large chest muscle responsible for pushing movements, arm flexion, and adduction." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which large, superficial muscle covers the posterior lower back and is the primary mover for arm extension, adduction, and internal rotation?", options: ["Trapezius", "Pectoralis Major", "Latissimus Dorsi", "External Oblique"], answer: "Latissimus Dorsi", sourcePage: "Muscles: Trunk, Back", summary: "The **Latissimus Dorsi** is the widest muscle of the back, essential for pulling movements." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The muscle deep to the Pectoralis Major that helps to protract the scapula (punching muscle) is the:", options: ["Rectus Abdominis", "Transverse Abdominal", "Serratus Anterior", "External Oblique"], answer: "Serratus Anterior", sourcePage: "Muscles: Trunk", summary: "The **Serratus Anterior** is vital for stabilizing and protracting the shoulder blade." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The vertical muscle on the anterior abdomen, often referred to as the 'six-pack' muscle, is the:", options: ["External Oblique", "Transverse Abdominal", "Linea Alba", "Rectus Abdominis"], answer: "Rectus Abdominis", sourcePage: "Muscles: Trunk", summary: "The **Rectus Abdominis** runs vertically and performs trunk flexion (bending forward)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The deep, innermost abdominal muscle that acts like a girdle to stabilize the trunk is the:", options: ["Rectus Abdominis", "Transverse Abdominal", "Internal Abdominal Oblique", "External Abdominal Oblique"], answer: "Transverse Abdominal", sourcePage: "Muscles: Trunk", summary: "The **Transverse Abdominal** is the deepest abdominal muscle, compressing the abdomen." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The abdominal muscle with fibers running diagonally and inferiorly, located superficially, is the:", options: ["Internal Abdominal Oblique", "Transverse Abdominal", "External Abdominal Oblique", "Rectus Abdominis"], answer: "External Abdominal Oblique", sourcePage: "Muscles: Trunk", summary: "The **External Abdominal Oblique** is the most superficial side muscle, crucial for lateral flexion and rotation." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The abdominal muscle with fibers running diagonally and superiorly, located deep to the external oblique, is the:", options: ["External Abdominal Oblique", "Rectus Abdominis", "Internal Abdominal Oblique", "Transverse Abdominal"], answer: "Internal Abdominal Oblique", sourcePage: "Muscles: Trunk", summary: "The **Internal Abdominal Oblique** works with the external oblique to rotate the trunk." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The tough fibrous sheath of connective tissue that encases the Rectus Abdominis muscle is the:", options: ["Linea Alba", "Tendinous Intersection", "Rectus Sheath", "Umbilicus"], answer: "Rectus Sheath", sourcePage: "Muscles: Trunk", summary: "The **Rectus Sheath** is the aponeurotic envelope surrounding the rectus abdominis." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The tendinous midline band separating the left and right Rectus Abdominis muscles is the:", options: ["Rectus Sheath", "Linear Semilunaris", "Tendinous Intersection", "Linea Alba"], answer: "Linea Alba", sourcePage: "Muscles: Trunk", summary: "The **Linea Alba** (white line) is the central seam where the abdominal aponeuroses meet." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The large, diamond-shaped muscle on the upper back and neck, responsible for shrugging (elevation) and head extension, is the:", options: ["Deltoid", "Latissimus Dorsi", "Trapezius", "Sternocleidomastoid"], answer: "Trapezius", sourcePage: "Muscles: Back", summary: "The **Trapezius** is a broad superficial muscle that controls the scapula and neck." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The prominent muscle on the side of the neck that acts to flex and rotate the head is the:", options: ["Deltoid", "Trapezius", "Sternocleidomastoid", "Serratus Posterior Inferior"], answer: "Sternocleidomastoid", sourcePage: "Muscles: Back", summary: "The **Sternocleidomastoid** (SCM) is the large strap-like neck muscle visible during head turning." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is the major superficial muscle of the shoulder, primarily responsible for arm abduction?", options: ["Pectoralis Major", "Biceps Brachii", "Deltoid", "Triceps"], answer: "Deltoid", sourcePage: "Muscles: Arm, Back", summary: "The **Deltoid** is the triangular shoulder muscle with anterior, medial, and posterior heads." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The primary muscle responsible for elbow flexion, located on the anterior upper arm, is the:", options: ["Brachialis", "Triceps", "Anconeus", "Long head of biceps brachii"], answer: "Long head of biceps brachii", sourcePage: "Muscles: Arm", summary: "The **Biceps Brachii** is the main muscle that flexes the elbow and supinates the forearm." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is a powerful elbow flexor that lies deep to the Biceps Brachii?", options: ["Triceps", "Brachialis", "Brachioradialis", "Deltoid"], answer: "Brachialis", sourcePage: "Muscles: Arm", summary: "The **Brachialis** is the true workhorse of elbow flexion, providing pure flexion." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The large muscle on the posterior upper arm responsible for elbow extension is the:", options: ["Biceps Brachii", "Triceps", "Brachioradialis", "Pronator Teres"], answer: "Triceps", sourcePage: "Muscles: Arm", summary: "The **Triceps** (having three heads) is the primary antagonist to the biceps, performing elbow extension." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The muscle that pronates the forearm (turns the palm down) and is located on the anterior forearm is the:", options: ["Flexor Carpi Ulnaris", "Pronator Teres", "Extensor Digitorum", "Brachialis"], answer: "Pronator Teres", sourcePage: "Muscles: Arm", summary: "The **Pronator Teres** is a superficial muscle that helps to turn the palm down." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle performs flexion of the wrist and ulnar deviation?", options: ["Flexor Carpi Radialis", "Flexor Carpi Ulnaris", "Extensor Carpi Ulnaris", "Brachioradialis"], answer: "Flexor Carpi Ulnaris", sourcePage: "Muscles: Arm", summary: "The **Flexor Carpi Ulnaris** flexes the wrist and adducts the hand toward the ulnar side." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle performs flexion of the wrist and radial deviation?", options: ["Flexor Carpi Radialis", "Flexor Carpi Ulnaris", "Extensor Carpi Radialis Longus", "Pronator Teres"], answer: "Flexor Carpi Radialis", sourcePage: "Muscles: Arm", summary: "The **Flexor Carpi Radialis** flexes the wrist and abducts the hand toward the radial side." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located on the posterior forearm and performs extension of the wrist and radial deviation?", options: ["Flexor Carpi Radialis", "Extensor Carpi Radialis Longus", "Flexor Digitorum", "Abductor Pollicis Brevis"], answer: "Extensor Carpi Radialis Longus", sourcePage: "Muscles: Arm", summary: "The **Extensor Carpi Radialis Longus** is an extensor of the wrist, located on the radial (lateral) side." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located on the posterior forearm and is responsible for extending the fingers (digits)?", options: ["Flexor Carpi Ulnaris", "Extensor Digitorum", "Abductor Pollicis Longus", "Brachioradialis"], answer: "Extensor Digitorum", sourcePage: "Muscles: Arm", summary: "The **Extensor Digitorum** extends all four fingers." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Brachioradialis** muscle is unique because it is primarily an elbow flexor that is located in the:", options: ["Posterior upper arm", "Anterior forearm", "Posterior forearm", "Anterior upper arm"], answer: "Anterior forearm", sourcePage: "Muscles: Arm", summary: "The **Brachioradialis** is a powerful flexor of the elbow, located in the forearm, especially when the forearm is in a neutral (thumb up) position." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located on the anterior upper arm and assists in elbow flexion and is slightly shorter than the long head?", options: ["Long head of biceps brachii", "Short head of biceps brachii", "Brachialis", "Anconeus"], answer: "Short head of biceps brachii", sourcePage: "Muscles: Arm", summary: "The **Short head of biceps brachii** is the medial part of the biceps muscle." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Long head of biceps brachii** is unique because it crosses the shoulder joint, assisting in arm:", options: ["Extension", "Internal Rotation", "Flexion", "Adduction"], answer: "Flexion", sourcePage: "Muscles: Arm", summary: "The **Long head of biceps brachii** is a secondary shoulder flexor because its tendon passes over the shoulder joint." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located in the upper back and assists in forced exhalation and extension of the trunk?", options: ["External Oblique", "Rectus Abdominis", "Serratus Posterior Inferior", "Pectoralis Major"], answer: "Serratus Posterior Inferior", sourcePage: "Muscles: Back", summary: "The **Serratus Posterior Inferior** is a thin muscle on the lower back that can help pull the ribs down during forced expiration." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The muscle that runs along the side of the trunk and contributes to lateral flexion and contralateral rotation is the:", options: ["Rectus Abdominis", "Latissimus Dorsi", "External Oblique", "Serratus Anterior"], answer: "External Oblique", sourcePage: "Muscles: Trunk", summary: "The **External Oblique** is the most superficial side muscle, critical for twisting the trunk." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The Deltoid muscle's middle fibers are the primary movers for which arm movement?", options: ["Flexion", "Extension", "Abduction", "Adduction"], answer: "Abduction", sourcePage: "Muscles: Arm", summary: "The middle (acromial) head of the **Deltoid** is the most powerful arm abductor." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Anconeus** is a small muscle near the elbow that assists the Triceps in:", options: ["Elbow flexion", "Elbow extension", "Forearm pronation", "Wrist flexion"], answer: "Elbow extension", sourcePage: "Muscles: Arm", summary: "The **Anconeus** assists the triceps in the terminal phase of elbow extension." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Lumbricalis** muscles are found in the hand and primarily function to:", options: ["Extend the wrist", "Flex the metacarpophalangeal joints and extend the interphalangeal joints", "Pronate the forearm", "Abduct the thumb"], answer: "Flex the metacarpophalangeal joints and extend the interphalangeal joints", sourcePage: "Muscles: Arm", summary: "The four **Lumbricalis** muscles are critical for fine motor control of the fingers." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Abductor Pollicis Longus** muscle performs which action?", options: ["Finger extension", "Wrist flexion", "Thumb abduction", "Forearm supination"], answer: "Thumb abduction", sourcePage: "Muscles: Arm", summary: "The **Abductor Pollicis Longus** is responsible for moving the thumb away from the palm (abduction)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Trapezius** muscle's upper fibers are primarily responsible for the movement of:", options: ["Depression of the scapula", "Elevation of the scapula (shrugging)", "Protraction of the scapula", "Arm adduction"], answer: "Elevation of the scapula (shrugging)", sourcePage: "Muscles: Back", summary: "The descending (upper) fibers of the **Trapezius** elevate the shoulder girdle." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Damage to the **Sternocleidomastoid** on the right side would primarily impair the ability to:", options: ["Flex the trunk", "Rotate the head to the right", "Rotate the head to the left", "Elevate the shoulders"], answer: "Rotate the head to the left", sourcePage: "Muscles: Back", summary: "The **Sternocleidomastoid** rotates the head to the **opposite** side, so damage on the right impairs rotation to the left." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is antagonistic to the **Latissimus Dorsi** for the action of arm flexion?", options: ["Deltoid (Anterior Head)", "Triceps", "Trapezius", "External Oblique"], answer: "Deltoid (Anterior Head)", sourcePage: "Muscles: Arm, Back", summary: "The Latissimus Dorsi extends the arm, while the **Anterior Deltoid** flexes the arm, making them antagonists." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The main function of the **Rectus Abdominis** is to perform trunk:", options: ["Rotation", "Lateral Flexion", "Flexion", "Stabilization"], answer: "Flexion", sourcePage: "Muscles: Trunk", summary: "The **Rectus Abdominis** is the primary muscle for flexing the spine (e.g., sit-ups)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located deep to the internal oblique and acts to compress the abdominal contents (transverse plane)?", options: ["External Oblique", "Transverse Abdominal", "Rectus Abdominis", "Serratus Anterior"], answer: "Transverse Abdominal", sourcePage: "Muscles: Trunk", summary: "The **Transverse Abdominal** is the deepest muscle, wrapping around the abdomen like a corset." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Brachioradialis** muscle acts as a strong elbow flexor, particularly when the forearm is in which position?", options: ["Pronated", "Supinated", "Neutral (thumb up)", "Extended"], answer: "Neutral (thumb up)", sourcePage: "Brachioradialis Function", summary: "The **Brachioradialis** is most effective as an elbow flexor when the forearm is in the mid-position (neutral)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Linea Alba** runs down the center of the abdomen and is made of:", options: ["Muscle fibers", "Bone", "Nerve tissue", "Fibrous collagen tissue"], answer: "Fibrous collagen tissue", sourcePage: "Muscles: Trunk", summary: "The **Linea Alba** is an aponeurosis, which is made of strong, fibrous connective tissue." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Deltoid** muscle, due to its three heads, is capable of all of the following arm movements EXCEPT:", options: ["Abduction", "Flexion", "Extension", "Supination of the forearm"], answer: "Supination of the forearm", sourcePage: "Deltoid Function", summary: "The **Deltoid** acts on the shoulder joint, not the forearm. Supination is performed by the Biceps Brachii and Supinator." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is antagonistic to the **Pronator Teres** (performing the opposite movement)?", options: ["Flexor Carpi Radialis", "Brachialis", "Triceps", "Biceps Brachii"], answer: "Biceps Brachii", sourcePage: "Muscles: Arm", summary: "The **Biceps Brachii** is a powerful supinator, directly opposing the pronation action of the Pronator Teres." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Extensor Carpi Ulnaris** is an extensor of the wrist, located on the posterior forearm, and contributes to:", options: ["Radial deviation", "Ulnar deviation", "Finger flexion", "Thumb adduction"], answer: "Ulnar deviation", sourcePage: "Muscles: Arm", summary: "The **Extensor Carpi Ulnaris** moves the hand toward the ulnar side (medially)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Pectoralis Major** primarily acts to move the arm across the chest, which is also called:", options: ["Horizontal abduction", "Vertical extension", "Horizontal adduction", "Lateral flexion"], answer: "Horizontal adduction", sourcePage: "Pectoralis Major Function", summary: "The **Pectoralis Major**'s primary action is to pull the arm across the body (horizontal adduction)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located deep on the lower back and is involved in controlling the ribs during breathing (involuntary muscle)?", options: ["External Oblique", "Serratus Posterior Inferior", "Latissimus Dorsi", "Trapezius"], answer: "Serratus Posterior Inferior", sourcePage: "Muscles: Back", summary: "The **Serratus Posterior Inferior** is an accessory muscle of respiration." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Triceps** muscle is the primary muscle for:", options: ["Elbow flexion", "Shoulder rotation", "Elbow extension", "Forearm supination"], answer: "Elbow extension", sourcePage: "Muscles: Arm", summary: "The **Triceps** is the sole elbow extensor on the posterior arm." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which abdominal muscle's fibers run perpendicular to the Rectus Abdominis?", options: ["External Oblique", "Internal Oblique", "Transverse Abdominal", "Serratus Anterior"], answer: "Transverse Abdominal", sourcePage: "Muscles: Trunk", summary: "The fibers of the **Transverse Abdominal** run horizontally, roughly perpendicular to the vertical Rectus Abdominis." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Latissimus Dorsi** is the primary muscle for powerful downward pull of the arm, such as when performing a:", options: ["Push-up", "Bench press", "Pull-up", "Shoulder press"], answer: "Pull-up", sourcePage: "Latissimus Dorsi Function", summary: "The **Latissimus Dorsi** is a powerful muscle of arm extension and adduction, crucial for pull-ups and rowing movements." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Sternocleidomastoid** muscle is located on the side of the neck and is responsible for head:", options: ["Extension", "Flexion and rotation", "Elevation", "Retraction"], answer: "Flexion and rotation", sourcePage: "Muscles: Back", summary: "Unilaterally, the **Sternocleidomastoid** rotates the head; bilaterally, it flexes the neck (chin tuck)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Extensor Carpi Radialis Longus** is an extensor of the wrist, located on the posterior forearm, which performs which deviation?", options: ["Ulnar deviation", "Radial deviation", "No deviation", "Palmar deviation"], answer: "Radial deviation", sourcePage: "Muscles: Arm", summary: "The radial location of the **Extensor Carpi Radialis Longus** causes the wrist to move toward the thumb side (radial deviation)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle performs wrist flexion and is located on the ulnar side of the forearm?", options: ["Flexor Carpi Radialis", "Pronator Teres", "Flexor Carpi Ulnaris", "Extensor Digitorum"], answer: "Flexor Carpi Ulnaris", sourcePage: "Muscles: Arm", summary: "The **Flexor Carpi Ulnaris** is the most medial wrist flexor." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Abductor Pollicis Longus** moves which digit?", options: ["Pinky finger", "Ring finger", "Index finger", "Thumb"], answer: "Thumb", sourcePage: "Muscles: Arm", summary: "The term '**Pollicis**' refers to the thumb." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located on the posterior upper arm and has three heads?", options: ["Biceps Brachii", "Brachialis", "Triceps", "Deltoid"], answer: "Triceps", sourcePage: "Muscles: Arm", summary: "The name **Triceps** literally means 'three heads'." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Brachialis** is a powerful flexor of the elbow and inserts onto the:", options: ["Humerus", "Radius", "Ulna", "Scapula"], answer: "Ulna", sourcePage: "Brachialis Function", summary: "The **Brachialis** inserts on the ulna, making it the purest elbow flexor." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The muscle that wraps around the shoulder joint and is the primary muscle for arm abduction is the:", options: ["Pectoralis Major", "Latissimus Dorsi", "Deltoid", "Trapezius"], answer: "Deltoid", sourcePage: "Muscles: Arm", summary: "The **Deltoid** is the primary muscle of the shoulder, performing abduction, flexion, and extension." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **External Oblique** muscle runs downward and forward. It is antagonistic to the **Internal Oblique** on the same side for which movement?", options: ["Trunk flexion", "Lateral flexion", "Rotation", "Abdominal compression"], answer: "Rotation", sourcePage: "Obliques Function", summary: "Rotation of the trunk requires the **External Oblique** on one side and the **Internal Oblique** on the opposite side (contralateral rotation)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Rectus Sheath** is formed by the fused aponeuroses of which muscles?", options: ["Triceps and Biceps", "Gluteals", "Internal and External Obliques and Transverse Abdominal", "Pectoralis Major and Latissimus Dorsi"], answer: "Internal and External Obliques and Transverse Abdominal", sourcePage: "Muscles: Trunk", summary: "The aponeuroses of the three side abdominal muscles converge to form the **Rectus Sheath**." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is responsible for the movement of **Protraction** (thrusting the shoulder forward) of the scapula?", options: ["Trapezius", "Rhomboids", "Serratus Anterior", "Latissimus Dorsi"], answer: "Serratus Anterior", sourcePage: "Serratus Anterior Function", summary: "The **Serratus Anterior** pulls the scapula forward and around the ribcage (protraction), giving it the nickname 'boxer's muscle'." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Tendinous Intersection** divides the Rectus Abdominis into segments, forming the visible:", options: ["Linea Alba", "Vastus Medialis", "Six-pack", "Inguinal Ligament"], answer: "Six-pack", sourcePage: "Muscles: Trunk", summary: "The horizontal divisions that create the visible 'six-pack' are the **Tendinous Intersections**." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Long head of biceps brachii** is named for its origin location which is furthest from the shoulder joint.", options: ["True", "False"], answer: "False", sourcePage: "Muscles: Arm", summary: "The long head is named for its length, not its origin. It originates on the supraglenoid tubercle, which is superior (proximal) to the short head's origin." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is primarily involved in neck extension (looking up)?", options: ["Sternocleidomastoid", "Deltoid", "Pectoralis Major", "Trapezius (Upper Fibers)"], answer: "Trapezius (Upper Fibers)", sourcePage: "Muscles: Back", summary: "The upper fibers of the **Trapezius** are strong extensors of the neck." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is antagonistic to the **Triceps** (performing the opposite movement)?", options: ["Pronator Teres", "Brachialis", "Anconeus", "Flexor Carpi Ulnaris"], answer: "Brachialis", sourcePage: "Muscles: Arm", summary: "The **Brachialis** is the purest elbow flexor and is therefore the antagonist to the Triceps (elbow extensor)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Flexor Carpi Radialis** is located on the anterior forearm and performs:", options: ["Wrist extension and ulnar deviation", "Wrist flexion and radial deviation", "Thumb abduction", "Finger extension"], answer: "Wrist flexion and radial deviation", sourcePage: "Muscles: Arm", summary: "The **Flexor Carpi Radialis** flexes the wrist and moves it towards the radial (thumb) side." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **External Abdominal Oblique** is the most superficial of the side abdominal muscles.", options: ["True", "False"], answer: "True", sourcePage: "Muscles: Trunk", summary: "The layers from superficial to deep are External Oblique, Internal Oblique, and Transverse Abdominal." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle's name indicates that it is long and located on the lateral side of the forearm (radial side)?", options: ["Flexor Carpi Ulnaris", "Extensor Carpi Radialis Longus", "Pronator Teres", "Brachialis"], answer: "Extensor Carpi Radialis Longus", sourcePage: "Muscles: Arm", summary: "The name **Extensor Carpi Radialis Longus** specifies its action, location (radialis), and length (longus)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Latissimus Dorsi** is critical for swimming, especially the powerful stroke that pulls the arm:", options: ["Forward", "Upward", "Inward and downward", "Outward and upward"], answer: "Inward and downward", sourcePage: "Latissimus Dorsi Function", summary: "The **Latissimus Dorsi** powers the pull phase of swimming (extension, adduction, and internal rotation)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Trapezius** muscle is involved in all of the following scapular movements EXCEPT:", options: ["Elevation", "Depression", "Retraction", "Protraction"], answer: "Protraction", sourcePage: "Muscles: Back", summary: "The **Trapezius** retracts the scapula; **Protraction** is performed by the Serratus Anterior." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The primary action of the **Biceps Brachii** is:", options: ["Elbow extension", "Elbow flexion and forearm supination", "Wrist flexion", "Arm adduction"], answer: "Elbow flexion and forearm supination", sourcePage: "Muscles: Arm", summary: "The **Biceps Brachii** is a dual-action muscle, combining elbow flexion with forearm supination." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located on the most lateral side of the elbow joint, often injured by overuse in tennis players?", options: ["Pronator Teres", "Brachialis", "Extensor Carpi Radialis Longus", "Flexor Carpi Ulnaris"], answer: "Extensor Carpi Radialis Longus", sourcePage: "Muscles: Arm", summary: "Lateral elbow pain (Tennis Elbow) often involves inflammation of the tendons of the lateral forearm extensors, such as the **Extensor Carpi Radialis Longus**." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Internal Abdominal Oblique** runs upward and forward. It is on the same side as the **External Oblique** for which movement?", options: ["Trunk flexion", "Contralateral rotation", "Ipsilateral rotation", "Lateral flexion"], answer: "Lateral flexion", sourcePage: "Obliques Function", summary: "The **Internal Oblique** and **External Oblique** work together on the same side to perform **lateral flexion** (side bending)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Pectoralis Major** is antagonistic to the **Latissimus Dorsi** for which action?", options: ["Rotation", "Flexion/Extension of the arm", "Abduction", "Lateral flexion"], answer: "Flexion/Extension of the arm", sourcePage: "Muscles: Arm, Back", summary: "Pectoralis Major performs arm flexion; Latissimus Dorsi performs arm extension (opposite actions)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Sternocleidomastoid** muscle primarily acts on which part of the body?", options: ["Shoulder", "Trunk", "Head and neck", "Jaw"], answer: "Head and neck", sourcePage: "Muscles: Back", summary: "The **Sternocleidomastoid** is a major muscle of the neck." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Serratus Anterior** prevents a condition known as 'winging' of the:", options: ["Elbow", "Scapula", "Hip", "Rib cage"], answer: "Scapula", sourcePage: "Serratus Anterior Function", summary: "The **Serratus Anterior** stabilizes the scapula against the rib cage, and its paralysis leads to the medial border protruding (winging)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which muscle is located deep to the Rectus Sheath?", options: ["External Oblique", "Internal Oblique", "Transverse Abdominal", "Rectus Abdominis"], answer: "Rectus Abdominis", sourcePage: "Muscles: Trunk", summary: "The **Rectus Abdominis** is encased by the Rectus Sheath." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Triceps** muscle is responsible for extending the elbow, using one of its three heads to assist in arm:", options: ["Flexion", "Extension", "Abduction", "Rotation"], answer: "Extension", sourcePage: "Muscles: Arm", summary: "The long head of the **Triceps** crosses the shoulder joint and assists in arm extension." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Brachioradialis** is an elbow flexor that originates on the distal lateral humerus and inserts near the wrist, making it a powerful force for:", options: ["Fine motor control", "Speed over power", "Power over speed", "Rotation"], answer: "Power over speed", sourcePage: "Brachioradialis Function", summary: "Its long muscle belly gives the **Brachioradialis** great mechanical advantage for generating power." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "The **Deltoid** muscle performs all three major shoulder movements: flexion, extension, and:", options: ["Pronation", "Adduction", "Supination", "Abduction"], answer: "Abduction", sourcePage: "Muscles: Arm", summary: "The three heads of the **Deltoid** allow it to cover the three main planes of movement: forward, backward, and side-to-side (abduction)." },
+            { topic: "Anatomy: Arm, Trunk & Neck Muscles", question: "Which abdominal muscle contributes most to creating the **Linea Alba** at the midline?", options: ["Rectus Abdominis", "Transverse Abdominal", "External Oblique", "Internal Oblique"], answer: "External Oblique", sourcePage: "Muscles: Trunk", summary: "The aponeuroses of the **External Oblique** and the other side muscles fuse to form the Linea Alba." },
+
+            // --- Topic: Lifespan, Homeostasis & Pathology (20 Questions) ---
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The muscular system's contribution to homeostasis includes all of the following EXCEPT:", options: ["Pumping the heart", "Movement away from danger", "Filtering toxins from the blood", "Heat generation"], answer: "Filtering toxins from the blood", sourcePage: "Homeostasis", summary: "Muscles contribute to homeostasis through movement (heart, vessels, escaping danger) and heat generation, but the liver and kidneys filter toxins." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Muscles help in circulation by the heart pumping blood and by skeletal muscle activity compressing veins, aiding in:", options: ["Arterial pressure regulation", "Venous return", "Lymphatic drainage", "Blood cell production"], answer: "Venous return", sourcePage: "Circulation", summary: "Skeletal muscle compression of veins is crucial for forcing blood back up to the heart, known as **venous return**." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "In adolescence, the surge in growth hormones, testosterone, and estrogen triggers muscle growth primarily by:", options: ["Increasing the number of muscle fibers", "Increasing the diameter of muscle fibers", "Reducing the elasticity of fibers", "Replacing damaged tissue with fibrous tissue"], answer: "Increasing the diameter of muscle fibers", sourcePage: "Adolescence", summary: "Adolescent muscle growth occurs as muscle fibers **increase in diameter**, leading to a significant rise in strength." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Boys typically gain proportionally more muscle mass than girls during adolescence due to higher levels of:", options: ["Estrogen", "Testosterone", "Insulin", "Growth Hormone"], answer: "Testosterone", sourcePage: "Adolescence", summary: "Higher **testosterone levels** in boys promote muscle protein synthesis and mass accumulation." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "As a part of the aging process, skeletal muscle fibers become:", options: ["Larger and less elastic", "Smaller and more elastic", "Larger and more elastic", "Smaller and less elastic"], answer: "Smaller and less elastic", sourcePage: "Ageing", summary: "With age, skeletal muscle fibers naturally become **smaller and less elastic** (a process known as sarcopenia)." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The time required for muscle to repair itself:", options: ["Stays the same throughout life", "Increases with age", "Decreases with age", "Is dependent on diet alone"], answer: "Increases with age", sourcePage: "Ageing", summary: "As people age, muscle takes **longer to repair** following injury or damage." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "When damaged muscle is replaced with fibrous tissue in older adults, what is the consequence?", options: ["Increased strength of contraction", "Increased elasticity and flexibility", "Reduced strength of contraction", "Improved glucose storage"], answer: "Reduced strength of contraction", sourcePage: "Ageing", summary: "Replacement of damaged muscle with inelastic **fibrous tissue** significantly **reduces the strength of contraction**." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Exercise tolerance reduces in older adults partly because each muscle stores less:", options: ["Water and minerals", "Fat and protein", "Glucose and myoglobin", "Collagen and elastin"], answer: "Glucose and myoglobin", sourcePage: "Ageing", summary: "Older muscles store less **glucose and myoglobin**, reducing their capacity for sustained activity." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Declining cardiovascular function with age leads to less efficient regulation of:", options: ["Nerve impulse transmission", "Coordination and balance", "Blood supply to muscle", "Skeletal repair"], answer: "Blood supply to muscle", sourcePage: "Ageing", summary: "Less efficient cardiovascular function results in poorer regulation of **blood supply to muscle** during exercise." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Older adults cannot lose heat generated by working muscles as effectively as younger adults, increasing the risk of:", options: ["Hypothermia", "Heat stroke", "Dehydration", "Muscle cramps"], answer: "Heat stroke", sourcePage: "Ageing", summary: "Ineffective thermoregulation puts older adults at higher risk for **heat stroke**." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The protection function of the muscular system includes guarding entrances and exits of the body, such as via:", options: ["The tongue and lips", "Sphincter muscles", "The diaphragm", "The intercostal muscles"], answer: "Sphincter muscles", sourcePage: "Protection", summary: "**Sphincter muscles** (smooth and skeletal) are crucial for guarding internal and external entrances and exits." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The loss of muscle mass associated with aging is medically known as:", options: ["Osteopenia", "Sarcopenia", "Aplasia", "Dysplasia"], answer: "Sarcopenia", sourcePage: "Ageing", summary: "**Sarcopenia** is the progressive loss of skeletal muscle mass and strength with age." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "In adolescence, which biological change directly leads to accelerated muscle fiber growth in diameter?", options: ["Increased calcium absorption", "Surge in growth hormones", "Increased aerobic capacity", "Reduced fat storage"], answer: "Surge in growth hormones", sourcePage: "Adolescence", summary: "The hormonal surge, especially **growth hormones**, accelerates the growth and strength of muscle fibers." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Why does damaged muscle being replaced by inelastic fibrous tissue reduce contraction strength?", options: ["Fibrous tissue is thicker than muscle", "Fibrous tissue cannot contract", "Fibrous tissue is too elastic", "Fibrous tissue consumes more energy"], answer: "Fibrous tissue cannot contract", sourcePage: "Ageing", summary: "Muscle tissue's unique feature is contraction; **fibrous (scar) tissue** is inelastic and non-contractile, reducing overall muscle power." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The muscular system generates heat through metabolic activity. An involuntary action to increase heat generation is:", options: ["Vasoconstriction", "Sweating", "Shivering", "Increased heart rate"], answer: "Shivering", sourcePage: "Heat generation", summary: "**Shivering** is the rapid, involuntary contraction of skeletal muscles to maximize heat production." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Which term describes the muscles that hold the skeleton together with tendons for stabilization and posture?", options: ["Voluntary muscles", "Involuntary muscles", "Skeletal muscles", "Smooth muscles"], answer: "Skeletal muscles", sourcePage: "Stabilisation", summary: "**Skeletal muscles** are responsible for actively maintaining the stability and posture of the skeleton." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "As skeletal muscle fibers become less elastic with age, this primarily contributes to reduced:", options: ["Bone density", "Range of motion", "Heart rate", "Glucose storage"], answer: "Range of motion", sourcePage: "Ageing", summary: "Less elastic muscle fibers and their replacement by fibrous tissue directly contribute to a reduced **range of motion** (flexibility)." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The storage of glycogen in muscle is an example of the muscular system's role in:", options: ["Circulation", "Protection", "Resource storage", "Stabilisation"], answer: "Resource storage", sourcePage: "Resource storage", summary: "**Resource storage** of fuel molecules like glycogen is a key metabolic function of muscle." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "The regulation of blood supply to muscle becomes less efficient in older adults primarily because of decline in the function of the:", options: ["Nervous system", "Skeletal system", "Endocrine system", "Cardiovascular system"], answer: "Cardiovascular system", sourcePage: "Ageing", summary: "Age-related decline in **cardiovascular function** impairs the body's ability to shunt blood where it is needed during exercise." },
+            { topic: "Lifespan, Homeostasis & Pathology", question: "Movement is listed as a function of the muscular system under Homeostasis because the ability to physically move away from danger contributes to:", options: ["Resource storage", "Stabilisation", "Survival", "Circulation"], answer: "Survival", sourcePage: "Homeostasis", summary: "The ability to move away from danger is a fundamental component of **survival** and maintaining a safe internal state (homeostasis)." },
+        ];
+
+
+        // --- GLOBAL STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedQuizData = []; // Holds the filtered questions for the current quiz
+
+        // --- DOM REFERENCES ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const topicOptionsContainer = document.getElementById('topic-options-container');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const feedback = document.getElementById('feedback');
+        const resultsScreen = document.getElementById('results-screen');
+        const finalScore = document.getElementById('final-score');
+        const progressBar = document.getElementById('progress');
+        const questionIndexP = document.getElementById('question-index');
+        const deepDiveButton = document.getElementById('deep-dive-button');
+        const deepDiveContent = document.getElementById('deep-dive-content');
+        const deepDiveText = document.getElementById('deep-dive-text');
+
+        // --- CORE FUNCTIONS ---
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showSelectionScreen() {
+            // Hide all other screens
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+            deepDiveContent.classList.add('hidden'); // Ensure deep dive is hidden
+            
+            topicOptionsContainer.innerHTML = '';
+            
+            // Get unique topics and sort them alphabetically
+            const topics = [...new Set(allQuizData.map(q => q.topic))].sort();
+            
+            topics.forEach(topic => {
+                const count = allQuizData.filter(q => q.topic === topic).length;
+                const button = document.createElement('button');
+                button.innerHTML = `${topic} <span>(${count} Questions)</span>`;
+                button.className = 'w-full text-lg font-bold text-white bg-primary p-4 rounded-lg shadow-md hover:bg-secondary transition-all duration-200 transform hover:scale-[1.02]';
+                button.onclick = () => startQuiz(topic);
+                topicOptionsContainer.appendChild(button);
+            });
+        }
+
+        function startQuiz(topic) {
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            // Filter questions for the selected topic
+            if (topic === 'All Topics') {
+                selectedQuizData = [...allQuizData]; // Use all questions
+            } else {
+                selectedQuizData = allQuizData.filter(q => q.topic === topic);
+            }
+            
+            // Shuffle the filtered questions
+            shuffleArray(selectedQuizData); 
+
+            // Switch screens
+            selectionScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            answered = false;
+            nextButton.classList.add('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = true;
+            deepDiveButton.classList.add('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = true;
+            deepDiveContent.classList.add('hidden'); // Hide deep dive content
+            feedback.innerHTML = '';
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            if (currentQuestionIndex < selectedQuizData.length) {
+                const q = selectedQuizData[currentQuestionIndex];
+                questionIndexP.textContent = `Topic: ${q.topic} | Question ${currentQuestionIndex + 1} of ${selectedQuizData.length}`;
+                
+                // Set and render question text
+                questionText.innerHTML = formatText(q.question);
+
+                // Shuffle options for the current question
+                const shuffledOptions = [...q.options];
+                shuffleArray(shuffledOptions);
+
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    
+                    // Set text
+                    button.innerHTML = formatText(option);
+                    
+                    button.className = 'answer-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 font-medium bg-white hover:bg-gray-100 transition-all duration-200';
+                    button.onclick = () => selectAnswer(button, option, q);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(selectedButton, selectedOption, q) {
+            if (answered) return; // Prevent double-clicking
+            answered = true;
+
+            const correctAnswer = q.answer;
+            const sourcePage = q.sourcePage;
+            
+            // Check for exact string match
+            const isCorrect = selectedOption === correctAnswer;
+            
+            // Disable all buttons immediately
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-100'); // Remove hover effect after selection
+            });
+
+            // Provide enhanced feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct', 'border-4', 'border-green-500');
+                feedback.innerHTML = `<span class="text-green-600 font-bold">CORRECT!</span> (Source: ${sourcePage})`;
+            } else {
+                selectedButton.classList.add('incorrect', 'border-4', 'border-red-500');
+                
+                // Highlight the correct answer in green
+                Array.from(optionsContainer.children).forEach(btn => {
+                    // Normalize comparison by removing formatting tags for text comparison
+                    const buttonText = btn.textContent.trim().replace(/\*\*/g, '');
+                    const correctText = correctAnswer.replace(/\*\*/g, '');
+                    
+                    if (buttonText === correctText) { 
+                        btn.classList.add('correct', 'border-4', 'border-green-500', 'shadow-md');
+                    }
+                });
+                
+                const formattedCorrectAnswer = formatText(correctAnswer);
+
+                feedback.innerHTML = `<span class="text-red-600 font-bold">INCORRECT.</span> The correct answer was: <strong>${formattedCorrectAnswer}</strong>. (Source: ${sourcePage})`;
+            }
+
+            // Enable next and deep dive buttons
+            nextButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            nextButton.disabled = false;
+            deepDiveButton.classList.remove('opacity-0', 'cursor-not-allowed');
+            deepDiveButton.disabled = false;
+        }
+        
+        function showDeepDive() {
+            const q = selectedQuizData[currentQuestionIndex];
+            
+            if (deepDiveContent.classList.contains('hidden')) {
+                // Show the content
+                deepDiveText.innerHTML = formatText(q.summary);
+                deepDiveContent.classList.remove('hidden');
+            } else {
+                // Hide the content
+                deepDiveContent.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            // Clear feedback immediately upon moving to the next question.
+            feedback.innerHTML = '';
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / selectedQuizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            const finalPercentage = Math.round((score / selectedQuizData.length) * 100);
+            finalScore.textContent = `${score} / ${selectedQuizData.length} (${finalPercentage}%)`;
+        }
+        
+        // Initialize the selection screen when the page loads
+        window.onload = showSelectionScreen;
+    </script>
+</body>
+</html>
